@@ -123,6 +123,16 @@ const listOf = (item: JsonSchema, extra: JsonSchema = {}) => ({
   }
 })
 
+const withBackOfficeLinks = (schema: any, what: string, preview = '') => ({
+  ...schema,
+  required: [...(schema.required ?? []), 'page', 'editPage'],
+  properties: {
+    ...schema.properties,
+    page: { type: 'string', description: `The back-office screen of the ${what}: the link to give to manage it.` },
+    editPage: { type: 'string', description: `The back-office editor of the ${what}${preview ? ', previewed ' + preview : ''}: the link to give to edit its content.` }
+  }
+})
+
 const schemas = {
   portal: docSchema(portalSchema),
   // GET /portals/{id} adds the public address of the portal
@@ -136,6 +146,9 @@ const schemas = {
   })(),
   page: docSchema(pageSchema),
   reuse: docSchema(reuseSchema),
+  // GET /pages, /pages/{id}, /reuses and /reuses/{id} add the back-office links of the page or reuse
+  pageRead: withBackOfficeLinks(docSchema(pageSchema), 'page', 'with the theme of the first portal it is attached to'),
+  reuseRead: withBackOfficeLinks(docSchema(reuseSchema), 'reuse'),
   group: docSchema(groupSchema),
   fontAsset: (() => {
     const schema = docSchema(fontAssetSchema)
@@ -370,7 +383,7 @@ const paths = {
         ...paginationParams,
         selectParam
       ],
-      responses: ok('The pages of the active account.', listOf(ref('page'), { facets: { type: 'object', description: 'Counts per type, portal, group and owner.' } }))
+      responses: ok('The pages of the active account.', listOf(ref('pageRead'), { facets: { type: 'object', description: 'Counts per type, portal, group and owner.' } }))
     }),
     post: operation('createPage', 'Pages', 'Create a page', {
       description: 'portals needs the admin tier.',
@@ -381,7 +394,7 @@ const paths = {
   '/pages/{id}': {
     get: operation('getPage', 'Pages', 'Get a page', {
       parameters: [idParam('Id of the page.')],
-      responses: ok('The page.', ref('page'))
+      responses: ok('The page, with its back-office links.', ref('pageRead'))
     }),
     patch: operation('updatePage', 'Pages', 'Update a page', {
       description: 'portals, requestedPortals and owner need the admin tier.',
@@ -481,7 +494,7 @@ const paths = {
         ...paginationParams,
         selectParam
       ],
-      responses: ok('The reuses of the active account.', listOf(ref('reuse'), { facets: { type: 'object', description: 'Counts per portal.' } }))
+      responses: ok('The reuses of the active account.', listOf(ref('reuseRead'), { facets: { type: 'object', description: 'Counts per portal.' } }))
     }),
     post: operation('createReuse', 'Reuses', 'Create a reuse', {
       description: 'portals needs the admin tier.',
@@ -492,7 +505,7 @@ const paths = {
   '/reuses/{id}': {
     get: operation('getReuse', 'Reuses', 'Get a reuse', {
       parameters: [idParam('Id of the reuse.')],
-      responses: ok('The reuse.', ref('reuse'))
+      responses: ok('The reuse, with its back-office links.', ref('reuseRead'))
     }),
     patch: operation('updateReuse', 'Reuses', 'Update a reuse', {
       description: 'config (the live configuration), portals, requestedPortals and owner need the admin tier.',

@@ -1,7 +1,7 @@
 import { test } from '../../fixtures/login.ts'
 import assert from 'node:assert/strict'
 import 'dotenv/config'
-import { clean, axiosAuth } from '../../support/axios.ts'
+import { clean, axiosAuth, baseURL } from '../../support/axios.ts'
 
 const orgAdmin = await axiosAuth({ email: 'test_portals_admin@test.com', org: 'test_portals_org1' })
 const otherUser = await axiosAuth('test_portals_alone@test.com')
@@ -28,6 +28,17 @@ test.describe('reuses list', () => {
     assert.equal(pending.count, 1)
     assert.deepEqual(pending.results, [])
     assert.deepEqual(pending.facets.requestedPortals, { [portal._id]: 1 })
+  })
+
+  test('a reuse gives its back-office and editing links', async () => {
+    const siteUrl = new URL(baseURL).origin
+    const reuse = (await orgAdmin.post('/api/reuses', { config: { title: 'Reuse' } })).data
+    const read = (await orgAdmin.get(`/api/reuses/${reuse._id}`)).data
+    assert.equal(read.page, `${siteUrl}/data-fair/reuses/${reuse._id}`)
+    assert.equal(read.editPage, `${siteUrl}/data-fair/reuses/${reuse._id}/edit-config`)
+    const listed = (await orgAdmin.get('/api/reuses', { params: { select: '_id,title' } })).data.results[0]
+    assert.equal(listed.page, read.page)
+    assert.equal(listed.editPage, read.editPage)
   })
 
   test('a reuse is attached only to the portals of its owner', async () => {

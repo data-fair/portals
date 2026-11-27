@@ -10,6 +10,7 @@ import { createPage, validatePageDraft, cancelPageDraft, getPageAsContrib, patch
 import { pageFacets } from './aggregations.ts'
 import { assertNbPagesLimit } from '../limits/service.ts'
 import { requireOperationScope } from '../scopes.ts'
+import { backOfficeLinks } from '../portals/service.ts'
 import { assertPreviewConfigured, previewTarget, pseudoSessionCookie, inspect, consumePreview } from './preview.ts'
 
 const router = Router()
@@ -52,7 +53,8 @@ router.get('', requireOperationScope('listPages'), async (req, res, next) => {
     mongo.pages.aggregate(pageFacets(query, showAll)).toArray()
   ])
 
-  res.json({ results, count, facets: facets[0] })
+  const siteUrl = reqSiteUrl(req)
+  res.json({ results: results.map(page => ({ ...page, ...backOfficeLinks(siteUrl, 'pages', page as Page) })), count, facets: facets[0] })
 })
 
 router.post('', requireOperationScope('createPage'), async (req, res, next) => {
@@ -113,7 +115,8 @@ router.post('', requireOperationScope('createPage'), async (req, res, next) => {
 })
 
 router.get('/:id', requireOperationScope('getPage'), async (req, res, next) => {
-  res.send(await getPageAsContrib(reqSessionAuthenticated(req), req.params.id))
+  const page = await getPageAsContrib(reqSessionAuthenticated(req), req.params.id)
+  res.send({ ...page, ...backOfficeLinks(reqSiteUrl(req), 'pages', page) })
 })
 
 router.patch('/:id', requireOperationScope('updatePage'), async (req, res, next) => {

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { createReadStream } from 'node:fs'
 import FormData from 'form-data'
 import 'dotenv/config'
-import { clean, axiosAuth } from '../../support/axios.ts'
+import { clean, axiosAuth, baseURL } from '../../support/axios.ts'
 
 const user1 = await axiosAuth('test_portals_admin@test.com')
 const orgAdmin = await axiosAuth({ email: 'test_portals_admin@test.com', org: 'test_portals_org1' })
@@ -32,6 +32,27 @@ test.describe('pages management', () => {
     assert.deepEqual(list.results.map((p: any) => p._id), [page._id])
     await assert.rejects(orgContrib.get('/api/pages', { params: { isReference: 'true' } }), (err: any) => err.status === 403)
     await assert.rejects(orgUser.get('/api/pages'), (err: any) => err.status === 403)
+  })
+
+  // an agent asked for the link to a page or to its editor guessed the back-office address: the API gives both
+  test('a page gives its back-office and editing links', async () => {
+    const siteUrl = new URL(baseURL).origin
+    const portal = (await orgAdmin.post('/api/portals', { config: { title: 'Org portal', menu: { children: [] } } })).data
+    const attached = (await orgAdmin.post('/api/pages', { type: 'generic', config: { title: 'Attached', elements: [], genericMetadata: {} } })).data
+    await orgAdmin.patch(`/api/pages/${attached._id}`, { portals: [portal._id] })
+    const detached = (await orgAdmin.post('/api/pages', { type: 'generic', config: { title: 'Detached', elements: [], genericMetadata: {} } })).data
+
+    const read = (await orgAdmin.get(`/api/pages/${attached._id}`)).data
+    assert.equal(read.page, `${siteUrl}/data-fair/pages/${attached._id}`)
+    assert.equal(read.editPage, `${siteUrl}/data-fair/pages/${attached._id}/edit-config?portal=${portal._id}`)
+    const readDetached = (await orgAdmin.get(`/api/pages/${detached._id}`)).data
+    assert.equal(readDetached.editPage, `${siteUrl}/data-fair/pages/${detached._id}/edit-config`)
+
+    // as list_pages selects its fields
+    const list = (await orgAdmin.get('/api/pages', { params: { select: '_id,title,portals' } })).data
+    const listed = list.results.find((p: any) => p._id === attached._id)
+    assert.equal(listed.page, read.page)
+    assert.equal(listed.editPage, read.editPage)
   })
 
   // the page previews draw a text block from its rendered _html: a judged simulation found the
