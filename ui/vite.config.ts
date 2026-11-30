@@ -66,6 +66,7 @@ export default defineConfig(({ command, isPreview }) => ({
     Vuetify({ styles: { configFile: settingsPath } }),
     AutoImport({
       dts: './dts/auto-imports.d.ts',
+      exclude: [/node_modules/, /\.git/, /[\\/]components[\\/]vjsf[\\/]/, /[\\/]\.type[\\/]/],
       vueTemplate: true,
       imports: [
         ...autoImports,
@@ -80,6 +81,7 @@ export default defineConfig(({ command, isPreview }) => ({
     }),
     Components({
       dts: './dts/components.d.ts',
+      exclude: [/node_modules/, /\.git/, /[\\/]components[\\/]vjsf[\\/]/],
       dirs: [
         'src/components',
         '../portal/app/components'
