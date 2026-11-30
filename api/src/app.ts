@@ -1,10 +1,10 @@
 import { resolve } from 'node:path'
-import { session, errorHandler, createSiteMiddleware, createSpaMiddleware, defaultNonceCSPDirectives, allowAnyScope } from '@data-fair/lib-express/index.js'
+import { session, errorHandler, createSiteMiddleware, createSpaMiddleware, defaultNonceCSPDirectives, allowAnyScope, createPingHandler } from '@data-fair/lib-express/index.js'
 import express from 'express'
 import helmet from 'helmet'
 import { uiConfig } from './ui-config.ts'
 import config from '#config'
-import { getStatus } from './admin/status.ts'
+import { ownChecks } from './admin/health.ts'
 import { scopeDescriptions } from './scopes.ts'
 import { apiRouters } from './routers.ts'
 import apiDocs from '../contract/api-docs.ts'
@@ -67,11 +67,7 @@ app.get('/api/agents/skills/:file', allowAnyScope, (req, res) => {
   res.type('text/markdown').send(body)
 })
 
-app.get('/api/ping', allowAnyScope, async (req, res) => {
-  const status = await getStatus(req)
-  if (status.status === 'error') res.status(500)
-  res.send(status.status)
-})
+app.get('/api/ping', allowAnyScope, createPingHandler(ownChecks))
 
 app.use('/api', (req, res) => res.status(404).send('unknown api endpoint'))
 
