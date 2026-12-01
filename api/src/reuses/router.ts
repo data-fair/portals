@@ -7,7 +7,8 @@ import findUtils from '../utils/find.ts'
 import { reuseFacets } from './aggregations.ts'
 import * as postReqBody from '#doc/reuses/post-req-body/index.ts'
 import * as patchReqBody from '#doc/reuses/patch-req-body/index.ts'
-import { reqSessionAuthenticated, assertAccountRole, httpError } from '@data-fair/lib-express/index.js'
+import { reqSessionAuthenticated, assertAccountRole, httpError, reqSiteUrl } from '@data-fair/lib-express/index.js'
+import { backOfficeLinks } from '../portals/service.ts'
 import { createReuse, getReuseAsAdmin, getReuseAsAdminOrSubmitter, patchReuse, deleteReuse, sendReuseEvent, validateReuseDraft, cancelReuseDraft, submitReuse } from './service.ts'
 import { requireOperationScope } from '../scopes.ts'
 
@@ -40,7 +41,8 @@ router.get('', requireOperationScope('listReuses'), async (req, res, next) => {
     mongo.reuses.aggregate(reuseFacets(query)).toArray()
   ])
 
-  res.json({ results, count, facets: facets[0] })
+  const siteUrl = reqSiteUrl(req)
+  res.json({ results: results.map(reuse => ({ ...reuse, ...backOfficeLinks(siteUrl, 'reuses', reuse as Reuse) })), count, facets: facets[0] })
 })
 
 router.post('', requireOperationScope('createReuse'), async (req, res, next) => {
@@ -92,7 +94,7 @@ router.post('', requireOperationScope('createReuse'), async (req, res, next) => 
 router.get('/:id', requireOperationScope('getReuse'), async (req, res, next) => {
   const session = reqSessionAuthenticated(req)
   const reuse = await getReuseAsAdminOrSubmitter(session, req.params.id)
-  res.send(reuse)
+  res.send({ ...reuse, ...backOfficeLinks(reqSiteUrl(req), 'reuses', reuse) })
 })
 
 router.patch('/:id', requireOperationScope('updateReuse'), async (req, res, next) => {

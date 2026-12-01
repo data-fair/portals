@@ -28,7 +28,7 @@ What the person's role on the owner allows (a scoped token never adds a right, i
 
 | Action | Role needed |
 | --- | --- |
-| Read a page, edit and save its draft, publish or discard the draft, request its publication | admin or contrib of the page's owner |
+| List and read the pages, edit and save a draft, publish or discard the draft, request its publication | admin or contrib of the page's owner |
 | Create a page, attach it to portals, delete it | admin of the page's owner |
 | Transfer a page | admin of the current **and** of the new owner |
 | Create, edit, delete a group | admin of the group's owner |
@@ -46,7 +46,7 @@ With a write-tier token, prepare everything, then tell the person exactly what r
 
 A tier is what **your token** may do, not the role a person needs: a contributor of the page's owner can publish its draft and request its publication, only attaching needs an administrator (table above). The conversation's state may give the role of the person you talk to (`person-role`): tell them which steps they can do themselves. Their real permissions can be finer than that role, so never tell them they cannot; without it, say who can do each step.
 
-Handing over to a person (once, in the reply that hands over: a later reply repeats it only when asked or when what remains to do changed), name where they do it in the back-office, with the link: the page's screen, `<site>/data-fair/pages/<id>`, with the address of the `site` fact of the conversation's state (else the address of the **Page URL** of portals_preview_portal_page), as a full link, where:
+Handing over to a person (once, in the reply that hands over: a later reply repeats it only when asked or when what remains to do changed), name where they do it in the back-office, with the link given by **portals_get_page** or **portals_list_pages**: `page`, the page's screen, or `editPage`, its editor (where its content is edited), as full links, never rebuilt by hand. On the page's screen:
 
 - « Aperçu (brouillon) » shows the draft;
 - « Valider le brouillon », in the actions panel on the right, publishes the draft (« Annuler le brouillon » discards it);
