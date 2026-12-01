@@ -69,6 +69,8 @@ const listResponse = (concise: string[]) => ({ rows: '/results', concise, detail
 
 const portalFields = ['_id', 'title', 'owner', 'staging', 'ingress', 'updatedAt']
 const pageFields = ['_id', 'title', 'type', 'portals', 'requestedPortals', 'owner', 'updatedAt']
+// the back-office links, computed by the API whatever the select: the links to give to the person
+const linkFields = ['page', 'editPage']
 const reuseFields = ['_id', 'title', 'slug', 'portals', 'requestedPortals', 'owner', 'updatedAt']
 
 const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageOperations, AgentOperation | AgentOperation[]>> = {
@@ -89,9 +91,9 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
   getPortal: {
     name: 'get_portal',
     title: { en: 'Get a portal', fr: 'Lire un portail' },
-    description: 'Read a portal: its title, owner, settings and address (ingress). Read its draft configuration with form_getData (form "portals_portal_config").',
+    description: 'Read a portal: its title, owner, settings and public address (url, the link to give to open the portal). Read its draft configuration with form_getData (form "portals_portal_config").',
     params: idParam('portal'),
-    response: { concise: ['_id', 'title', 'owner', 'staging', 'contributorDepartments', 'ingress', 'createdAt', 'updatedAt'], detailed: true }
+    response: { concise: ['_id', 'title', 'url', 'owner', 'staging', 'contributorDepartments', 'updatedAt'], detailed: true }
   },
   updatePortal: {
     name: 'update_portal_settings',
@@ -157,12 +159,12 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
   listPages: {
     name: 'list_pages',
     title: { en: 'List pages', fr: 'Lister les pages' },
-    description: 'List the pages of the active account, with optional text search and filters, page by page (count is the total). Returns their id, title, type and the portals they are attached to.',
+    description: 'List the pages of the active account, with optional text search and filters, page by page (count is the total). Returns their id, title, type, the portals they are attached to and their back-office links (page: its screen, editPage: its editor).',
     fixed: { select: pageFields.join(',') },
     params: {
       q: { description: 'Keywords searched in the titles and descriptions.' }
     },
-    response: listResponse(pageFields)
+    response: listResponse([...pageFields, ...linkFields])
   },
   // attaching at creation (body.portals, admin tier) is left out: a write token would be offered a field it is refused,
   // and portals_update_page_settings attaches the page right after
@@ -175,9 +177,9 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
   getPage: {
     name: 'get_page',
     title: { en: 'Get a page', fr: 'Lire une page' },
-    description: 'Read a page: its title, type, owner, and the portals it is attached to or requested on. Read its draft content with form_getData (form "portals_page_config").',
+    description: 'Read a page: its title, type, owner, the portals it is attached to or requested on, and its back-office links (page: its screen, editPage: its editor, the links to give to manage or edit it). Read its draft content with form_getData (form "portals_page_config").',
     params: idParam('page'),
-    response: { concise: [...pageFields, 'createdAt', 'configUpdatedAt'], detailed: true }
+    response: { concise: [...pageFields, ...linkFields, 'createdAt', 'configUpdatedAt'], detailed: true }
   },
   // one admin view for the fields that put a page live somewhere or change its hands, all at the admin tier: the
   // approval card tells them apart by the field sent (portals, requestedPortals, owner). The back-office title
@@ -253,12 +255,12 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
   listReuses: {
     name: 'list_reuses',
     title: { en: 'List reuses', fr: 'Lister les réutilisations' },
-    description: 'List the reuses of the active account, with optional text search and filters, page by page (count is the total). Returns their id, title and the portals they are attached to.',
+    description: 'List the reuses of the active account, with optional text search and filters, page by page (count is the total). Returns their id, title, the portals they are attached to and their back-office links (page: its screen, editPage: its editor).',
     fixed: { select: reuseFields.join(',') },
     params: {
       q: { description: 'Keywords searched in the titles, summaries, descriptions, authors and dataset titles.' }
     },
-    response: listResponse(reuseFields)
+    response: listResponse([...reuseFields, ...linkFields])
   },
   createReuse: {
     name: 'create_reuse',
@@ -270,7 +272,7 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     name: 'get_reuse',
     title: { en: 'Get a reuse', fr: 'Lire une réutilisation' },
     params: idParam('reuse'),
-    response: { concise: [...reuseFields, 'createdAt', 'submitter', 'draftConfig'], detailed: true }
+    response: { concise: [...reuseFields, ...linkFields, 'createdAt', 'submitter', 'draftConfig'], detailed: true }
   },
   updateReuse: [{
     name: 'update_reuse',

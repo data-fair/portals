@@ -28,7 +28,7 @@ What the person's role on the owner allows (a scoped token never adds a right, i
 
 | Action | Role needed |
 | --- | --- |
-| Read a page, edit and save its draft, publish or discard the draft, request its publication | admin or contrib of the page's owner |
+| List and read the pages, edit and save a draft, publish or discard the draft, request its publication | admin or contrib of the page's owner |
 | Create a page, attach it to portals, delete it | admin of the page's owner |
 | Transfer a page | admin of the current **and** of the new owner |
 | Create, edit, delete a group | admin of the group's owner |
@@ -46,7 +46,7 @@ With a write-tier token, prepare everything, then tell the person exactly what r
 
 A tier is what **your token** may do, not the role a person needs: a contributor of the page's owner can publish its draft and request its publication, only attaching needs an administrator (table above). The conversation's state may give the role of the person you talk to (`person-role`): tell them which steps they can do themselves. Their real permissions can be finer than that role, so never tell them they cannot; without it, say who can do each step.
 
-Handing over to a person (once, in the reply that hands over: a later reply repeats it only when asked or when what remains to do changed), name where they do it in the back-office, with the link: the page's screen, `<site>/data-fair/pages/<id>`, with the address of the `site` fact of the conversation's state (else the address of the **Page URL** of portals_preview_portal_page), as a full link, where:
+Handing over to a person (once, in the reply that hands over: a later reply repeats it only when asked or when what remains to do changed), name where they do it in the back-office, with the link given by **portals_get_page** or **portals_list_pages**: `page`, the page's screen, or `editPage`, its editor (where its content is edited), as full links, never rebuilt by hand. On the page's screen:
 
 - « Aperçu (brouillon) » shows the draft;
 - « Valider le brouillon », in the actions panel on the right, publishes the draft (« Annuler le brouillon » discards it);
@@ -88,12 +88,12 @@ The breadcrumb of the group's pages goes up to the group's **`rootPage`**, which
 
 The schema gives every field, its values and its constraints (form_describeState). What it does not say:
 
-- **Every block** has a `uuid` (hidden in the form): give each new block a short unique random string. Most blocks have `mb` (bottom margin, 0–16, default 4); `title` and `divider` have none: to space below a title, insert an empty `text` block carrying the `mb`.
+- **Every block** has a `uuid` (hidden in the form): give each new block a short unique random string. Most blocks have `mb` (bottom margin, 0–16): an absent `mb` renders as 4, while the editor form writes 0, so always write it; `title` and `divider` have none: to space below a title, insert an empty `text` block carrying the `mb`. Any other absent option renders as its schema default, as after a save of the editor form.
 - **Server-computed properties**: at each save the server renders the markdown of `text` and `alert` blocks to `_html`, computes `anchor._slug` of anchored titles and the table of contents `_toc`. Never write them; sending back what was read is fine.
 - **Unknown keys**: an unknown top-level key of the page configuration is refused (400 naming it); an unknown property of a block is dropped by the save. There is no page-level `toc` option.
 - **`text` / `alert`**: sanitized markdown (headings, lists, tables, bold, links, images, code, quotes). `<iframe>`, `<script>`, `<video>`, `style=""` and `<details>` are removed: embed with the `application` or `iframe` blocks. Prefer `title` blocks to markdown `#` headings, whose size and margins cannot be set. Mermaid fences in a `text` block stay raw code. `alertType: 'none'` lets you choose `icon` and `color`.
 - **`title`**: `titleSize` (the look, `h1`…`h6`) and `titleTag` (the HTML tag, `h1`…`h6` or `div`) are independent. The portal renders its own title as an `<h1>` when its header shows it (`header.show && header.showTitle && !header.logoPrimaryCentered` in the portal configuration, readable with **form_getData** and form "portals_portal_config"; ask the person when you cannot read it): then use `titleTag: 'h2'` for the page title to keep one `<h1>`. A `line` needs a `line.color`, or no line is drawn. A `link` with an `icon` makes a "text + arrow" link (the icon comes before the text).
-- **Table of contents**: enabled title by title with `anchor: { enabled: true, inToc: true, label? }`; one title in it is enough to show it. Write `inToc` explicitly (`true` or `false`). Anchor H2/H3 titles, not the page's H1.
+- **Table of contents**: enabled title by title with `anchor: { enabled: true, inToc: true, label? }`; one title in it is enough to show it. `inToc` defaults to `true`: set it to `false` to keep an anchored title out of the table of contents. Anchor H2/H3 titles, not the page's H1.
 - **Full width**: `fluid: true` on the page configuration (not on the portal, not on a block). On a fluid page the table of contents becomes a floating button with a side gutter; for a wide page without one (dashboard, embedded application), set `inToc: false` on every anchored title and check that `_toc` is empty after the save. `banner.fullWidth` / `image.banner` only extend a block's background to the edges.
 - **`image`**: `height` on a wide image crops it to that ratio. The content column is ~896 px wide: `height ≈ 896 × image height / image width`. For a very wide band (ratio above ~2.5) use `cover: true` without `height`; `cover: true` without `height` keeps the ratio, it crops nothing. `title` is the alt text; `isPresentation` marks a decorative image.
 - **`button`**: its label is `link.title`, `link` a link item (`external` with `href`, `standard` with `subtype`, `generic` with `pageRef { slug, title, group? }`, `event`, `news`). Page link suggestions do not work in editor sessions: read the slug of the target page (`genericMetadata.slug` with **form_getData** on that page) and its group, and set `pageRef` yourself. Variants are `default`, `outlined`, `tonal`: there is no text-only button, use a `title` with `link` or a markdown link. `usePortalConfig: true` takes the portal's button style.
