@@ -41,6 +41,13 @@
   </v-hover>
 </template>
 
+<i18n lang="yaml">
+  en:
+    newWindow: New window
+  fr:
+    newWindow: Nouvelle fenêtre
+</i18n>
+
 <script setup lang="ts">
 import type { LinkItem } from '#api/types/page-elements/index.ts'
 import type { ButtonConfig } from '#api/types/common-defs/index.ts'
@@ -73,10 +80,3 @@ const newWindow = computed(() => link.target ?? link.type === 'external')
   min-width: 0; /* needed for btn but not for chip ?!! */
 }
 </style>
-
-<i18n lang="yaml">
-  en:
-    newWindow: New window
-  fr:
-    newWindow: Nouvelle fenêtre
-</i18n>

@@ -61,10 +61,10 @@
         class="mb-4"
       >
         <slot
-          name="page-elements"
           :on-update="(newElements: PageElement[]) => ({ ...element, advancedFilters: newElements})"
           :elements="element.advancedFilters"
           :add-item-message="t('addAdvancedFilter')"
+          name="page-elements"
         />
       </div>
 
@@ -123,8 +123,8 @@
           cols="12"
         >
           <slot
-            name="item-card"
             :item="item"
+            name="item-card"
           />
         </v-col>
       </v-row>
@@ -136,9 +136,9 @@
         role="status"
       >
         <v-progress-circular
-          indeterminate
-          color="primary"
           :aria-label="t('loading')"
+          color="primary"
+          indeterminate
         />
       </div>
 
@@ -159,6 +159,25 @@
     </v-col>
   </v-row>
 </template>
+
+<i18n lang="yaml">
+  en:
+    resultsCount: 'No result | {count} result | {count} results'
+    loading: Loading results
+    sortAscending: ascending order
+    sortDescending: descending order
+    sortAnnouncement: 'Sorted by {sort}, {order}'
+    pageAnnouncement: 'Page {current} of {total}'
+    addAdvancedFilter: Add a filter (advanced mode)
+  fr:
+    resultsCount: 'Aucun résultat | {count} résultat | {count} résultats'
+    loading: Chargement des résultats
+    sortAscending: ordre croissant
+    sortDescending: ordre décroissant
+    sortAnnouncement: 'Tri par {sort}, {order}'
+    pageAnnouncement: 'Page {current} sur {total}'
+    addAdvancedFilter: Ajouter un filtre (mode avancé)
+</i18n>
 
 <script setup lang="ts" generic="T">
 import type { DatasetsCatalogElement, ApplicationsCatalogElement, ReusesCatalogElement, EventCatalogElement, NewsCatalogElement, PageElement } from '#api/types/page'
@@ -240,22 +259,3 @@ watch(() => props.currentPage, (newPage) => {
   actionAnnouncement.value = t('pageAnnouncement', { current: newPage, total: props.totalPages })
 })
 </script>
-
-<i18n lang="yaml">
-  en:
-    resultsCount: 'No result | {count} result | {count} results'
-    loading: Loading results
-    sortAscending: ascending order
-    sortDescending: descending order
-    sortAnnouncement: 'Sorted by {sort}, {order}'
-    pageAnnouncement: 'Page {current} of {total}'
-    addAdvancedFilter: Add a filter (advanced mode)
-  fr:
-    resultsCount: 'Aucun résultat | {count} résultat | {count} résultats'
-    loading: Chargement des résultats
-    sortAscending: ordre croissant
-    sortDescending: ordre décroissant
-    sortAnnouncement: 'Tri par {sort}, {order}'
-    pageAnnouncement: 'Page {current} sur {total}'
-    addAdvancedFilter: Ajouter un filtre (mode avancé)
-</i18n>

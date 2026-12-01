@@ -13,6 +13,20 @@
   </layout-page>
 </template>
 
+<i18n lang="yaml">
+  en:
+    news: News
+    emptyList: No news available
+    loadError: Error while loading news
+    seoDescription: 'Browse and discover the latest news. Stay informed about recent updates and announcements.'
+
+  fr:
+    news: Actualités
+    emptyList: Aucune actualité disponible
+    loadError: Erreur lors du chargement des actualités
+    seoDescription: 'Parcourez et découvrez les dernières actualités. Restez informé des mises à jour et annonces récentes.'
+</i18n>
+
 <script setup lang="ts">
 import type { PageConfig } from '#api/types/page'
 
@@ -45,17 +59,3 @@ useJsonLd(() => {
   })
 })
 </script>
-
-<i18n lang="yaml">
-  en:
-    news: News
-    emptyList: No news available
-    loadError: Error while loading news
-    seoDescription: 'Browse and discover the latest news. Stay informed about recent updates and announcements.'
-
-  fr:
-    news: Actualités
-    emptyList: Aucune actualité disponible
-    loadError: Erreur lors du chargement des actualités
-    seoDescription: 'Parcourez et découvrez les dernières actualités. Restez informé des mises à jour et annonces récentes.'
-</i18n>

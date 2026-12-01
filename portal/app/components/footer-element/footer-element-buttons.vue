@@ -43,6 +43,13 @@
   </div>
 </template>
 
+<i18n lang="yaml">
+  en:
+    newWindow: 'New window'
+  fr:
+    newWindow: 'Nouvelle fenêtre'
+</i18n>
+
 <script setup lang="ts">
 import type { FooterButtonsElement } from '#api/types/footer-elements/index.ts'
 
@@ -54,10 +61,3 @@ const variantOf = (index: number) => (index === 0 && props.element.firstVariant)
 const { t, locale } = useI18n()
 const { resolveLink, resolveLinkTitle, linkRel } = useNavigationStore()
 </script>
-
-<i18n lang="yaml">
-  en:
-    newWindow: 'New window'
-  fr:
-    newWindow: 'Nouvelle fenêtre'
-</i18n>

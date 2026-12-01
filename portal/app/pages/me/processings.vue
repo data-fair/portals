@@ -17,6 +17,13 @@
   />
 </template>
 
+<i18n lang="yaml">
+  en:
+    processings: My processings
+  fr:
+    processings: Mes traitements
+</i18n>
+
 <script setup lang="ts">
 import createStateChangeAdapter from '@data-fair/frame/lib/vue-router/state-change-adapter.js'
 
@@ -42,10 +49,3 @@ const onMessage = (message: { breadcrumbs?: { to?: string, text: string }[] }) =
 
 useHead({ title: t('processings') })
 </script>
-
-<i18n lang="yaml">
-  en:
-    processings: My processings
-  fr:
-    processings: Mes traitements
-</i18n>

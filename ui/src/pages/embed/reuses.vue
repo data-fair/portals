@@ -5,10 +5,10 @@
   >
     <h1 class="text-headline-medium mt-4">
       <v-icon
+        :icon="mdiPageNext"
         size="large"
         color="primary"
         style="top:-2px"
-        :icon="mdiPageNext"
       />
       {{ t('myReuses') }}
     </h1>
@@ -18,17 +18,17 @@
 
     <!-- Drafts -->
     <v-card
-      class="mb-4"
       :title="t('draftSection')"
+      class="mb-4"
     >
       <v-card-text>
         <!-- Create button -->
         <v-btn
-          block
-          color="primary"
-          class="mb-4"
           :loading="createReuse.loading.value"
           :disabled="!!editingReuseId"
+          color="primary"
+          class="mb-4"
+          block
           @click="createReuse.execute(presetConfig)"
         >
           {{ t('createNew') }}
@@ -75,18 +75,18 @@
 
               <template v-if="editingReuseId === reuse._id">
                 <v-btn
-                  size="small"
                   :disabled="saveReuse.loading.value"
+                  size="small"
                   @click="cancelEdit()"
                 >
                   {{ t('cancel') }}
                 </v-btn>
                 <v-btn
+                  :disabled="!formValid"
+                  :loading="saveReuse.loading.value"
                   size="small"
                   color="primary"
                   variant="elevated"
-                  :disabled="!formValid"
-                  :loading="saveReuse.loading.value"
                   @click="saveReuse.execute()"
                 >
                   {{ t('save') }}
@@ -112,20 +112,20 @@
                   <template #activator="{ props }">
                     <v-btn
                       v-bind="props"
+                      :loading="deleteReuse.loading.value && currentReuseId === reuse._id"
                       size="small"
                       variant="text"
                       color="warning"
-                      :loading="deleteReuse.loading.value && currentReuseId === reuse._id"
                     >
                       {{ t('delete') }}
                     </v-btn>
                   </template>
                   <template #default="{ isActive }">
                     <v-card
-                      variant="elevated"
                       :title="t('deletingReuse')"
                       :text="t('confirmDeleteReuse', { title: reuse.draftConfig?.title })"
                       :loading="deleteReuse.loading.value ? 'warning' : undefined"
+                      variant="elevated"
                     >
                       <v-card-actions>
                         <v-spacer />
@@ -136,9 +136,9 @@
                           {{ t('no') }}
                         </v-btn>
                         <v-btn
+                          :loading="deleteReuse.loading.value"
                           color="warning"
                           variant="flat"
-                          :loading="deleteReuse.loading.value"
                           @click="deleteReuse.execute(reuse._id)"
                         >
                           {{ t('yes') }}
@@ -155,10 +155,10 @@
                 >
                   <template #activator="{ props }">
                     <v-btn
+                      :loading="submitReuse.loading.value && currentReuseId === reuse._id"
                       size="small"
                       variant="text"
                       color="success"
-                      :loading="submitReuse.loading.value && currentReuseId === reuse._id"
                       v-bind="props"
                     >
                       {{ t('submit') }}
@@ -200,9 +200,9 @@
                           {{ t('cancel') }}
                         </v-btn>
                         <v-btn
+                          :loading="submitReuse.loading.value"
                           color="success"
                           variant="flat"
-                          :loading="submitReuse.loading.value"
                           @click="submitReuse.execute(reuse._id)"
                         >
                           {{ t('submitButton') }}
@@ -240,9 +240,9 @@
           >
             <template #append>
               <v-chip
-                size="small"
                 :color="getStatusColor(getSubmissionStatus(reuse))"
                 :text="t(`status.${getSubmissionStatus(reuse)}`)"
+                size="small"
               />
             </template>
           </v-card>
@@ -259,6 +259,92 @@
     </v-card>
   </v-container>
 </template>
+
+<i18n lang="yaml">
+  en:
+    cancel: Cancel
+    confirmDeleteReuse: Do you really want to delete the reuse "{title}"? Deletion is permanent and data cannot be recovered.
+    create: Create
+    createNew: Create a new reuse
+    createNewReuse: New reuse
+    delete: Delete
+    deletingReuse: Deleting reuse
+    draftSection: Workspace
+    edit: Edit
+    lastModified: Last modified
+    myReuses: My Reuses
+    no: No
+    noDrafts: No draft reuses yet. Create one to get started!
+    noSubmitted: No submitted reuses yet.
+    reuseDescription: Share with the community your projects and applications made from the data available on this portal.
+    save: Save
+    status:
+      accepted: Accepted
+      pending: Pending
+      rejected: Rejected
+    submit: Submit
+    submitButton: Submit
+    submitConfirm:
+      line1: Do you want to send this reuse for validation?
+      line2: "Warning! Before submitting, please note the following points:"
+      line3:
+        body: You will no longer be able to modify or delete this content directly from your personal space.
+        label: "Editing lock:"
+      line4:
+        body: The portal administrator may adjust content to finalize publication.
+        label: "Moderation:"
+      line5:
+        body: You will be able to follow the status of your submission (Pending, Accepted or Rejected) in the submissions section.
+        label: "Tracking:"
+      line6: For any modification request after sending, you must contact the portal team via the contact form.
+    submittedOn: Submitted
+    submittedSection: Submissions
+    submittingReuse: Submit reuse for validation
+    untitled: Untitled reuse
+    yes: Yes
+
+  fr:
+    cancel: Annuler
+    confirmDeleteReuse: Voulez-vous vraiment supprimer la réutilisation "{title}" ? La suppression est définitive et les données ne pourront pas être récupérées.
+    create: Créer
+    createNew: Créer une nouvelle réutilisation
+    createNewReuse: Nouvelle réutilisation
+    delete: Supprimer
+    deletingReuse: Suppression de la réutilisation
+    draftSection: Espace de travail
+    edit: Éditer
+    lastModified: Dernière modification
+    myReuses: Mes réutilisations
+    no: Non
+    noDrafts: Pas de brouillons pour le moment. Créez-en un pour commencer !
+    noSubmitted: Aucune réutilisation soumise pour le moment.
+    reuseDescription: Partagez à la communauté vos projets et applications réalisés à partir des données présentes sur ce portail.
+    save: Enregistrer
+    status:
+      accepted: Acceptée
+      pending: En attente
+      rejected: Rejetée
+    submit: Soumettre
+    submitButton: Soumettre
+    submitConfirm:
+      line1: Souhaitez-vous envoyer cette réutilisation pour validation ?
+      line2: "Attention ! Avant de soumettre, veuillez noter les points suivants :"
+      line3:
+        body: Vous ne pourrez plus modifier ou supprimer directement ce contenu depuis votre espace personnel.
+        label: "Verrouillage de l'édition :"
+      line4:
+        body: L'administrateur du portail pourra apporter des ajustements pour finaliser la mise en ligne.
+        label: "Modération :"
+      line5:
+        body: Vous pourrez suivre l'état de votre soumission (En attente, Acceptée ou Refusée) dans la section soumissions.
+        label: "Suivi :"
+      line6: Pour toute demande de modification après l'envoi, vous devrez contacter l'équipe du portail via le formulaire de contact.
+    submittedOn: Soumise
+    submittedSection: Soumissions
+    submittingReuse: Soumettre la réutilisation pour validation
+    untitled: Réutilisation sans titre
+    yes: Oui
+</i18n>
 
 <script setup lang="ts">
 import { renderMarkdown } from '@data-fair/portals-shared-markdown'
@@ -395,89 +481,3 @@ const cancelEdit = async () => {
 }
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    cancel: Cancel
-    confirmDeleteReuse: Do you really want to delete the reuse "{title}"? Deletion is permanent and data cannot be recovered.
-    create: Create
-    createNew: Create a new reuse
-    createNewReuse: New reuse
-    delete: Delete
-    deletingReuse: Deleting reuse
-    draftSection: Workspace
-    edit: Edit
-    lastModified: Last modified
-    myReuses: My Reuses
-    no: No
-    noDrafts: No draft reuses yet. Create one to get started!
-    noSubmitted: No submitted reuses yet.
-    reuseDescription: Share with the community your projects and applications made from the data available on this portal.
-    save: Save
-    status:
-      accepted: Accepted
-      pending: Pending
-      rejected: Rejected
-    submit: Submit
-    submitButton: Submit
-    submitConfirm:
-      line1: Do you want to send this reuse for validation?
-      line2: "Warning! Before submitting, please note the following points:"
-      line3:
-        body: You will no longer be able to modify or delete this content directly from your personal space.
-        label: "Editing lock:"
-      line4:
-        body: The portal administrator may adjust content to finalize publication.
-        label: "Moderation:"
-      line5:
-        body: You will be able to follow the status of your submission (Pending, Accepted or Rejected) in the submissions section.
-        label: "Tracking:"
-      line6: For any modification request after sending, you must contact the portal team via the contact form.
-    submittedOn: Submitted
-    submittedSection: Submissions
-    submittingReuse: Submit reuse for validation
-    untitled: Untitled reuse
-    yes: Yes
-
-  fr:
-    cancel: Annuler
-    confirmDeleteReuse: Voulez-vous vraiment supprimer la réutilisation "{title}" ? La suppression est définitive et les données ne pourront pas être récupérées.
-    create: Créer
-    createNew: Créer une nouvelle réutilisation
-    createNewReuse: Nouvelle réutilisation
-    delete: Supprimer
-    deletingReuse: Suppression de la réutilisation
-    draftSection: Espace de travail
-    edit: Éditer
-    lastModified: Dernière modification
-    myReuses: Mes réutilisations
-    no: Non
-    noDrafts: Pas de brouillons pour le moment. Créez-en un pour commencer !
-    noSubmitted: Aucune réutilisation soumise pour le moment.
-    reuseDescription: Partagez à la communauté vos projets et applications réalisés à partir des données présentes sur ce portail.
-    save: Enregistrer
-    status:
-      accepted: Acceptée
-      pending: En attente
-      rejected: Rejetée
-    submit: Soumettre
-    submitButton: Soumettre
-    submitConfirm:
-      line1: Souhaitez-vous envoyer cette réutilisation pour validation ?
-      line2: "Attention ! Avant de soumettre, veuillez noter les points suivants :"
-      line3:
-        body: Vous ne pourrez plus modifier ou supprimer directement ce contenu depuis votre espace personnel.
-        label: "Verrouillage de l'édition :"
-      line4:
-        body: L'administrateur du portail pourra apporter des ajustements pour finaliser la mise en ligne.
-        label: "Modération :"
-      line5:
-        body: Vous pourrez suivre l'état de votre soumission (En attente, Acceptée ou Refusée) dans la section soumissions.
-        label: "Suivi :"
-      line6: Pour toute demande de modification après l'envoi, vous devrez contacter l'équipe du portail via le formulaire de contact.
-    submittedOn: Soumise
-    submittedSection: Soumissions
-    submittingReuse: Soumettre la réutilisation pour validation
-    untitled: Réutilisation sans titre
-    yes: Oui
-</i18n>

@@ -90,6 +90,13 @@
   </v-overlay>
 </template>
 
+<i18n lang="yaml">
+  en:
+    newWindow: New window
+  fr:
+    newWindow: Nouvelle fenêtre
+</i18n>
+
 <script setup lang="ts">
 import type { ImageElement } from '#api/types/page-elements/index.ts'
 import { useElementSize } from '@vueuse/core'
@@ -172,13 +179,6 @@ const altLinkTitle = computed(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    newWindow: New window
-  fr:
-    newWindow: Nouvelle fenêtre
-</i18n>
 
 <style scoped>
 .banner-fluid {

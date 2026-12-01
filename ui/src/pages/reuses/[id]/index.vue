@@ -58,6 +58,27 @@
   </v-container>
 </template>
 
+<i18n lang="yaml">
+  en:
+    reuses: Reuses
+    pendingPublicationRequest: Pending publication request
+    tabs:
+      preview: Preview
+      previewDraft: Preview (draft)
+      publications: Publications
+      informations: Informations
+
+  fr:
+    reuses: Réutilisations
+    pendingPublicationRequest: Demande de publication en attente
+    tabs:
+      preview: Aperçu
+      previewDraft: Aperçu (brouillon)
+      publications: Publications
+      informations: Informations
+
+</i18n>
+
 <script lang="ts" setup>
 import NavigationRight from '@data-fair/lib-vuetify/navigation-right.vue'
 import { mdiAlertCircle } from '@mdi/js'
@@ -83,24 +104,3 @@ watch(reuse, (reuse) => {
 }, { immediate: true })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    reuses: Reuses
-    pendingPublicationRequest: Pending publication request
-    tabs:
-      preview: Preview
-      previewDraft: Preview (draft)
-      publications: Publications
-      informations: Informations
-
-  fr:
-    reuses: Réutilisations
-    pendingPublicationRequest: Demande de publication en attente
-    tabs:
-      preview: Aperçu
-      previewDraft: Aperçu (brouillon)
-      publications: Publications
-      informations: Informations
-
-</i18n>

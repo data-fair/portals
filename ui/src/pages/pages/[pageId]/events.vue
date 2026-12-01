@@ -8,6 +8,15 @@
   />
 </template>
 
+<i18n lang="yaml">
+  en:
+    events: Events
+    pages: Pages
+  fr:
+    events: Traçabilité
+    pages: Pages
+</i18n>
+
 <script setup lang="ts">
 
 const { t } = useI18n()
@@ -24,12 +33,3 @@ watch(page, (page) => {
 }, { immediate: true })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    events: Events
-    pages: Pages
-  fr:
-    events: Traçabilité
-    pages: Pages
-</i18n>

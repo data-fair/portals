@@ -2,10 +2,10 @@
   <v-container max-width="600">
     <h1 class="text-headline-medium mt-4">
       <v-icon
+        :icon="mdiCloudKey"
         size="large"
         color="primary"
         style="top:-2px"
-        :icon="mdiCloudKey"
       />
       {{ t('apiKeys') }}
     </h1>
@@ -13,9 +13,9 @@
       {{ t('apiKeysInfo') }}
     </p>
     <v-alert
+      :text="t('apiKeysAlert')"
       type="info"
       variant="outlined"
-      :text="t('apiKeysAlert')"
     />
     <d-frame-wrapper
       :iframe-title="t('apiKeys')"
@@ -23,14 +23,6 @@
     />
   </v-container>
 </template>
-
-<script setup lang="ts">
-import { mdiCloudKey } from '@mdi/js'
-const session = useSessionAuthenticated()
-const { t } = useI18n()
-useNavigationStore().clearBreadcrumbs()
-useHead({ title: t('apiKeys') })
-</script>
 
 <i18n lang="yaml">
   en:
@@ -43,3 +35,11 @@ useHead({ title: t('apiKeys') })
     apiKeysInfo: Les clés d'API sont utiles pour accéder aux données en levant certaines restrictions imposées aux utilisateurs anonymes ou pour exploiter des données privées auxquelles votre compte a accès.
     apiKeysAlert: Pour la plupart des usages simples sur un jeu de données public une clé d'API n'est pas nécessaire.
 </i18n>
+
+<script setup lang="ts">
+import { mdiCloudKey } from '@mdi/js'
+const session = useSessionAuthenticated()
+const { t } = useI18n()
+useNavigationStore().clearBreadcrumbs()
+useHead({ title: t('apiKeys') })
+</script>

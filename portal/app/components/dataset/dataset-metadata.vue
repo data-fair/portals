@@ -36,8 +36,8 @@
           <a
             :href="dataset.origin"
             :rel="linkRel(dataset.origin, true)"
-            target="_blank"
             :title="t('thisSource') + ' - ' + t('newWindow')"
+            target="_blank"
             class="simple-link"
           >
             {{ t('thisSource') }}
@@ -92,8 +92,8 @@
         <a
           :href="dataset.license.href"
           :rel="linkRel(dataset.license.href, true)"
-          target="_blank"
           :title="dataset.license.title + ' - ' + t('newWindow')"
+          target="_blank"
           class="simple-link"
         >
           {{ dataset.license.title }}
@@ -139,8 +139,8 @@
           v-if="customMeta.type === 'link' && /^https?:\/\//.test(customLink(customMeta.key).url)"
           :href="customLink(customMeta.key).url"
           :rel="linkRel(customLink(customMeta.key).url, true)"
-          target="_blank"
           :title="(customLink(customMeta.key).title || customLink(customMeta.key).url) + ' - ' + t('newWindow')"
+          target="_blank"
           class="simple-link"
         >
           {{ customLink(customMeta.key).title || customLink(customMeta.key).url }}
@@ -197,8 +197,8 @@
             v-if="dataset.conformsTo.url"
             :href="dataset.conformsTo.url"
             :rel="linkRel(dataset.conformsTo.url, true)"
-            target="_blank"
             :title="(dataset.conformsTo.title || dataset.conformsTo.url) + ' - ' + t('newWindow')"
+            target="_blank"
             class="simple-link"
           >
             {{ dataset.conformsTo.title || dataset.conformsTo.url }}
@@ -301,9 +301,9 @@
           :dataset="dataset"
         />
         <edit-resource-btn
-          kind="dataset"
           :resource="dataset"
           :action-style="metadataConfig.actionsStyle"
+          kind="dataset"
         />
       </v-col>
 
@@ -320,67 +320,6 @@
     </v-row>
   </v-card>
 </template>
-
-<script setup lang="ts">
-import type { Dataset } from '#api/types/index.ts'
-import type { ActionButtons } from '#api/types/portal-config'
-import { mdiLabel } from '@mdi/js'
-import OwnerAvatar from '@data-fair/lib-vuetify/owner-avatar.vue'
-import formatBytes from '@data-fair/lib-vue/format/bytes.js'
-
-const { dataset, fragments } = defineProps<{ dataset: Dataset, fragments?: Dataset[] }>()
-const { portalConfig } = usePortalStore()
-const { linkRel } = useNavigationStore()
-const { t, locale } = useI18n()
-const { dayjs } = useLocaleDayjs()
-const { departmentLabel } = useDisplayOwner()
-
-const metadataConfig = computed(() => ({ location: 'right', showDepartment: true, ...portalConfig.value.datasets.page.metadata }))
-const topicsConfig = computed(() => ({ show: true, ...portalConfig.value.datasets.page.topics }))
-const keywordsConfig = computed(() => ({ show: true, ...portalConfig.value.datasets.page.keywords }))
-const metadataColProps = computed(() => ({
-  class: 'py-0',
-  cols: 12,
-  md: metadataConfig.value.location !== 'right' ? 4 : 12
-}))
-
-const formattedSpatial = computed(() => {
-  const spatial = dataset.spatial
-  if (!spatial) return ''
-
-  const parts = spatial.split(';').map(part => part.trim()).filter(Boolean)
-  if (!parts.length) return spatial
-  if (parts.length === 1) return parts[0]
-
-  return new Intl.ListFormat(locale.value, { style: 'long', type: 'conjunction' }).format(parts)
-})
-
-const customOwnerLabel = portalConfig.value.labelsOverrides?.owner
-
-const shouldShowActionButton = (button: ActionButtons[number]) => metadataConfig.value.actionButtons?.includes(button)
-
-type BaseMetadataSettings = Partial<Record<'keywords' | 'frequency' | 'temporal' | 'spatial' | 'modified' | 'creator' | 'conformsTo',
-  { active?: boolean; title?: string }
->>
-
-type CustomMetadataDefinition = { key: string; title?: string; type?: 'string' | 'integer' | 'number' | 'date' | 'link'; multiple?: boolean }
-type MetadataSettings = BaseMetadataSettings & { custom?: CustomMetadataDefinition[] }
-const metadataSettings = useLocalFetch<MetadataSettings>('/data-fair/api/v1/datasets/' + dataset.id + '/metadata-settings')
-const metadataLabel = (key: keyof BaseMetadataSettings) => metadataSettings.data.value?.[key]?.title || t(key)
-
-// data-fair empties the values that no longer fit their definition, so the definition's type is trusted
-const customLink = (key: string) => dataset.customMetadata?.[key] as { url: string; title?: string }
-const formatCustomValue = (definition: CustomMetadataDefinition) => {
-  const value = dataset.customMetadata?.[definition.key]
-  if (Array.isArray(value)) return value.join(', ')
-  if (typeof value === 'number') return value.toLocaleString(locale.value)
-  if (definition.type === 'date') return dayjs(value as string).format('LL')
-  // a link whose URL is not http(s) is shown as text, never as an href
-  if (definition.type === 'link') return (value as { url: string }).url
-  return value
-}
-
-</script>
 
 <i18n lang="yaml">
   en:
@@ -468,3 +407,64 @@ const formatCustomValue = (definition: CustomMetadataDefinition) => {
     topics: 'Thématiques :'
     updatedAt: Mis à jour le
 </i18n>
+
+<script setup lang="ts">
+import type { Dataset } from '#api/types/index.ts'
+import type { ActionButtons } from '#api/types/portal-config'
+import { mdiLabel } from '@mdi/js'
+import OwnerAvatar from '@data-fair/lib-vuetify/owner-avatar.vue'
+import formatBytes from '@data-fair/lib-vue/format/bytes.js'
+
+const { dataset, fragments } = defineProps<{ dataset: Dataset, fragments?: Dataset[] }>()
+const { portalConfig } = usePortalStore()
+const { linkRel } = useNavigationStore()
+const { t, locale } = useI18n()
+const { dayjs } = useLocaleDayjs()
+const { departmentLabel } = useDisplayOwner()
+
+const metadataConfig = computed(() => ({ location: 'right', showDepartment: true, ...portalConfig.value.datasets.page.metadata }))
+const topicsConfig = computed(() => ({ show: true, ...portalConfig.value.datasets.page.topics }))
+const keywordsConfig = computed(() => ({ show: true, ...portalConfig.value.datasets.page.keywords }))
+const metadataColProps = computed(() => ({
+  class: 'py-0',
+  cols: 12,
+  md: metadataConfig.value.location !== 'right' ? 4 : 12
+}))
+
+const formattedSpatial = computed(() => {
+  const spatial = dataset.spatial
+  if (!spatial) return ''
+
+  const parts = spatial.split(';').map(part => part.trim()).filter(Boolean)
+  if (!parts.length) return spatial
+  if (parts.length === 1) return parts[0]
+
+  return new Intl.ListFormat(locale.value, { style: 'long', type: 'conjunction' }).format(parts)
+})
+
+const customOwnerLabel = portalConfig.value.labelsOverrides?.owner
+
+const shouldShowActionButton = (button: ActionButtons[number]) => metadataConfig.value.actionButtons?.includes(button)
+
+type BaseMetadataSettings = Partial<Record<'keywords' | 'frequency' | 'temporal' | 'spatial' | 'modified' | 'creator' | 'conformsTo',
+  { active?: boolean; title?: string }
+>>
+
+type CustomMetadataDefinition = { key: string; title?: string; type?: 'string' | 'integer' | 'number' | 'date' | 'link'; multiple?: boolean }
+type MetadataSettings = BaseMetadataSettings & { custom?: CustomMetadataDefinition[] }
+const metadataSettings = useLocalFetch<MetadataSettings>('/data-fair/api/v1/datasets/' + dataset.id + '/metadata-settings')
+const metadataLabel = (key: keyof BaseMetadataSettings) => metadataSettings.data.value?.[key]?.title || t(key)
+
+// data-fair empties the values that no longer fit their definition, so the definition's type is trusted
+const customLink = (key: string) => dataset.customMetadata?.[key] as { url: string; title?: string }
+const formatCustomValue = (definition: CustomMetadataDefinition) => {
+  const value = dataset.customMetadata?.[definition.key]
+  if (Array.isArray(value)) return value.join(', ')
+  if (typeof value === 'number') return value.toLocaleString(locale.value)
+  if (definition.type === 'date') return dayjs(value as string).format('LL')
+  // a link whose URL is not http(s) is shown as text, never as an href
+  if (definition.type === 'link') return (value as { url: string }).url
+  return value
+}
+
+</script>

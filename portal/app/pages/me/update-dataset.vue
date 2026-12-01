@@ -11,6 +11,13 @@
   />
 </template>
 
+<i18n lang="yaml">
+  en:
+    contribute: Contribute
+  fr:
+    contribute: Contribuer
+</i18n>
+
 <script setup lang="ts">
 
 const { t } = useI18n()
@@ -24,10 +31,3 @@ const portalOwner = computed(() => {
 useNavigationStore().clearBreadcrumbs()
 useHead({ title: t('contribute') })
 </script>
-
-<i18n lang="yaml">
-  en:
-    contribute: Contribute
-  fr:
-    contribute: Contribuer
-</i18n>

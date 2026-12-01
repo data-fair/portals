@@ -2,10 +2,10 @@
   <v-container max-width="600">
     <h1 class="text-headline-medium mt-4">
       <v-icon
+        :icon="mdiBellCircle"
         size="large"
         color="primary"
         style="top:-2px"
-        :icon="mdiBellCircle"
       />
       {{ t('notifications') }}
     </h1>
@@ -13,9 +13,9 @@
       {{ t('notificationsInfo') }}
     </p>
     <v-alert
+      :text="t('notificationsAlert')"
       type="info"
       variant="outlined"
-      :text="t('notificationsAlert')"
     />
     <d-frame-wrapper
       :iframe-title="t('notifications')"
@@ -30,6 +30,25 @@
     />
   </v-container>
 </template>
+
+<i18n lang="yaml">
+  en:
+    devices: Devices configured
+    devicesInfo: Devices configured to receive your notifications
+    notifications: Notifications
+    notificationsInfo: You can configure here global notifications on this data portal.
+    notificationsAlert: For targeted notifications on datasets visit their individual pages and click the bell.
+    datasetPublished: 'New dataset on {portal}'
+    datasetPublishedTopic: 'New dataset in the topic {topic} on {portal}'
+  fr:
+    devices: Appareils configurés
+    devicesInfo: Appareils configurés pour recevoir vos notifications
+    notifications: Notifications
+    notificationsInfo: Vous pouvez configurer ici des notifications globales sur ce portail de données.
+    notificationsAlert: Pour des notifications ciblées sur des jeux de données visitez leurs pages individuelles et cliquez sur la cloche.
+    datasetPublished: 'Nouveau jeu de données sur {portal}'
+    datasetPublishedTopic: 'Nouveau jeu de données dans la thématique {topic} sur {portal}'
+</i18n>
 
 <script setup lang="ts">
 import { mdiBellCircle } from '@mdi/js'
@@ -66,22 +85,3 @@ const topics = computed(() => topicsFetch.data.value?.facets.topics || [])
 useNavigationStore().clearBreadcrumbs()
 useHead({ title: t('notifications') })
 </script>
-
-<i18n lang="yaml">
-  en:
-    devices: Devices configured
-    devicesInfo: Devices configured to receive your notifications
-    notifications: Notifications
-    notificationsInfo: You can configure here global notifications on this data portal.
-    notificationsAlert: For targeted notifications on datasets visit their individual pages and click the bell.
-    datasetPublished: 'New dataset on {portal}'
-    datasetPublishedTopic: 'New dataset in the topic {topic} on {portal}'
-  fr:
-    devices: Appareils configurés
-    devicesInfo: Appareils configurés pour recevoir vos notifications
-    notifications: Notifications
-    notificationsInfo: Vous pouvez configurer ici des notifications globales sur ce portail de données.
-    notificationsAlert: Pour des notifications ciblées sur des jeux de données visitez leurs pages individuelles et cliquez sur la cloche.
-    datasetPublished: 'Nouveau jeu de données sur {portal}'
-    datasetPublishedTopic: 'Nouveau jeu de données dans la thématique {topic} sur {portal}'
-</i18n>

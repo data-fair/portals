@@ -108,9 +108,9 @@
           :application="application"
         />
         <edit-resource-btn
-          kind="application"
           :resource="application"
           :action-style="metadataConfig.actionsStyle"
+          kind="application"
         />
         <!-- TODO: Show applications attachments ? (not implemented in V1) -->
       </v-col>
@@ -124,6 +124,29 @@
     </v-row>
   </v-card>
 </template>
+
+<i18n lang="yaml">
+  en:
+    application: 'Application:'
+    owner: 'Owner:'
+    ownerOverride: '{owner}:'
+    share: 'Share:'
+    text: Fullscreen
+    tooltip: Open the application in full page
+    dataUpdatedAt: Data updated at
+    topics: 'Topics:'
+    updatedAt: Visualization updated at
+  fr:
+    application: 'Application :'
+    owner: 'Propriétaire :'
+    ownerOverride: '{owner} :'
+    share: 'Partager :'
+    text: Plein écran
+    tooltip: Ouvrir la visualisation en pleine page
+    dataUpdatedAt: Données mises à jour le
+    topics: 'Thématiques :'
+    updatedAt: Visualisation mise à jour le
+</i18n>
 
 <script setup lang="ts">
 import type { Application } from '#api/types/index.ts'
@@ -156,26 +179,3 @@ const metadataColProps = computed(() => ({
 const customOwnerLabel = portalConfig.value.labelsOverrides?.owner
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    application: 'Application:'
-    owner: 'Owner:'
-    ownerOverride: '{owner}:'
-    share: 'Share:'
-    text: Fullscreen
-    tooltip: Open the application in full page
-    dataUpdatedAt: Data updated at
-    topics: 'Topics:'
-    updatedAt: Visualization updated at
-  fr:
-    application: 'Application :'
-    owner: 'Propriétaire :'
-    ownerOverride: '{owner} :'
-    share: 'Partager :'
-    text: Plein écran
-    tooltip: Ouvrir la visualisation en pleine page
-    dataUpdatedAt: Données mises à jour le
-    topics: 'Thématiques :'
-    updatedAt: Visualisation mise à jour le
-</i18n>

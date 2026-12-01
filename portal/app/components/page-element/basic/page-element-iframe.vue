@@ -9,14 +9,6 @@
   />
 </template>
 
-<script setup lang="ts">
-import type { IFrame } from '#api/types/page-elements/index.ts'
-
-const { element } = defineProps<{ element: IFrame }>()
-const { t } = useI18n()
-
-</script>
-
 <i18n lang="yaml">
   en:
     iframeNoTitle: 'IFrame link: { url }'
@@ -25,3 +17,11 @@ const { t } = useI18n()
     iframeNoTitle: "Lien de l'iframe : { url }"
     iframeTitle: "IFrame - { title }"
 </i18n>
+
+<script setup lang="ts">
+import type { IFrame } from '#api/types/page-elements/index.ts'
+
+const { element } = defineProps<{ element: IFrame }>()
+const { t } = useI18n()
+
+</script>

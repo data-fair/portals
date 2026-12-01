@@ -9,8 +9,8 @@
       :elevation="hoverFx.elevation(isHovering, cardConfig.elevation ?? portalConfig.defaults?.elevation)"
       :color="hoverFx.background(isHovering)"
       :rounded="cardConfig.rounded ?? portalConfig.defaults?.rounded"
-      class="h-100 d-flex flex-column"
       :style="hoverFx.rootStyle(isHovering)"
+      class="h-100 d-flex flex-column"
       link
     >
       <!-- no link in preview -->
@@ -37,8 +37,8 @@
           >
             <template v-if="currentThumbnailUrl">
               <div
-                aria-hidden="true"
                 :style="[leftThumbnailStyle, hoverFx.imageStyle(isHovering)]"
+                aria-hidden="true"
               />
               <!-- background-image emits no error event, this hidden probe drives the fallback -->
               <img
@@ -72,9 +72,9 @@
             <v-img
               :src="currentThumbnailUrl"
               :cover="thumbnail.crop"
+              :style="hoverFx.imageStyle(isHovering)"
               height="170"
               alt=""
-              :style="hoverFx.imageStyle(isHovering)"
               @error="onThumbnailError"
             />
           </div>
@@ -95,9 +95,9 @@
             <v-img
               :src="currentThumbnailUrl"
               :cover="thumbnail.crop"
+              :style="hoverFx.imageStyle(isHovering)"
               height="170"
               alt=""
-              :style="hoverFx.imageStyle(isHovering)"
               @error="onThumbnailError"
             />
           </div>
@@ -268,6 +268,39 @@
   </v-hover>
 </template>
 
+<i18n lang="yaml">
+  en:
+    updatedAt: Updated at
+    contentTypes:
+      metadata: Metadata
+      data: Data
+      applications: Visualizations
+    text:
+      table: Table
+      map: Map
+      api: API
+    tooltip:
+      table: Open the table view in full page
+      map: Open the map view in full page
+      api: Open the API documentation in full page
+
+  fr:
+    updatedAt: Mis à jour le
+    contentTypes:
+      metadata: Métadonnées
+      data: Données
+      applications: Visualisations
+    text:
+      table: Tableau
+      map: Carte
+      api: API
+    tooltip:
+      table: Ouvrir la vue tableau en pleine page
+      map: Ouvrir la vue carte en pleine page
+      api: Ouvrir la documentation d'API en pleine page
+
+</i18n>
+
 <script setup lang="ts">
 import type { Dataset } from '#api/types/index.ts'
 import type { DatasetCard } from '#api/types/portal/index.js'
@@ -322,36 +355,3 @@ const leftThumbnailStyle = computed(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    updatedAt: Updated at
-    contentTypes:
-      metadata: Metadata
-      data: Data
-      applications: Visualizations
-    text:
-      table: Table
-      map: Map
-      api: API
-    tooltip:
-      table: Open the table view in full page
-      map: Open the map view in full page
-      api: Open the API documentation in full page
-
-  fr:
-    updatedAt: Mis à jour le
-    contentTypes:
-      metadata: Métadonnées
-      data: Données
-      applications: Visualisations
-    text:
-      table: Tableau
-      map: Carte
-      api: API
-    tooltip:
-      table: Ouvrir la vue tableau en pleine page
-      map: Ouvrir la vue carte en pleine page
-      api: Ouvrir la documentation d'API en pleine page
-
-</i18n>

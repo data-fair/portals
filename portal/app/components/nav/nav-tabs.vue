@@ -82,6 +82,15 @@
   </nav>
 </template>
 
+<i18n lang="yaml">
+  en:
+    mainNavigation: 'Main navigation'
+    newWindow: 'New window'
+  fr:
+    mainNavigation: 'Navigation principale'
+    newWindow: 'Nouvelle fenêtre'
+</i18n>
+
 <script setup lang="ts">
 import type { MenuItem, NavBar } from '#api/types/portal'
 import { mdiChevronDown } from '@mdi/js'
@@ -212,12 +221,3 @@ watch(computedActiveTab, (val) => { if (!preview) modelTab.value = val })
   opacity: calc((var(--v-activated-opacity) + var(--v-focus-opacity)) * var(--v-theme-overlay-multiplier));
 }
 </style>
-
-<i18n lang="yaml">
-  en:
-    mainNavigation: 'Main navigation'
-    newWindow: 'New window'
-  fr:
-    mainNavigation: 'Navigation principale'
-    newWindow: 'Nouvelle fenêtre'
-</i18n>

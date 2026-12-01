@@ -8,6 +8,13 @@
   />
 </template>
 
+<i18n lang="yaml">
+  en:
+    datasetForm: Form
+  fr:
+    datasetForm: Formulaire
+</i18n>
+
 <script setup lang="ts">
 import type { DatasetForm } from '#api/types/page-elements/index.ts'
 
@@ -15,10 +22,3 @@ const { element } = defineProps<{ element: DatasetForm }>()
 const { t } = useI18n()
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    datasetForm: Form
-  fr:
-    datasetForm: Formulaire
-</i18n>

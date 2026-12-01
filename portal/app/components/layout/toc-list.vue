@@ -22,6 +22,13 @@
   </v-list>
 </template>
 
+<i18n lang="yaml">
+fr:
+  tableOfContents: Sommaire
+en:
+  tableOfContents: Table of contents
+</i18n>
+
 <script setup lang="ts">
 import type { PageConfig } from '#api/types/page'
 
@@ -32,10 +39,3 @@ const emit = defineEmits<{ select: [id: string] }>()
 
 const { t } = useI18n({ useScope: 'local' })
 </script>
-
-<i18n lang="yaml">
-fr:
-  tableOfContents: Sommaire
-en:
-  tableOfContents: Table of contents
-</i18n>

@@ -12,6 +12,15 @@
   />
 </template>
 
+<i18n lang="yaml">
+  en:
+    application: Application
+    fullscreen: Fullscreen
+  fr:
+    application: Visualisation
+    fullscreen: Plein écran
+</i18n>
+
 <script setup lang="ts">
 import type { LinkItem } from '#api/types/portal'
 import type { VBreadcrumbs } from 'vuetify/components'
@@ -68,12 +77,3 @@ usePageSeo({
 
 onMounted(() => window.parent.postMessage(['df-child', 'reinit-height'], '*'))
 </script>
-
-<i18n lang="yaml">
-  en:
-    application: Application
-    fullscreen: Fullscreen
-  fr:
-    application: Visualisation
-    fullscreen: Plein écran
-</i18n>

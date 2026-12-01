@@ -8,10 +8,10 @@
       >
         <div class="d-flex justify-end mb-1">
           <df-agent-chat-action
-            action-id="configure-page"
             :title="t('askAssistant')"
             :visible-prompt="t('configurePrompt')"
             :hidden-context="configureContext"
+            action-id="configure-page"
           />
         </div>
         <vjsf-page-config
@@ -54,6 +54,27 @@
     </navigation-right>
   </v-container>
 </template>
+
+<i18n lang="yaml">
+  en:
+    askAssistant: Ask the assistant
+    addItemMessage: Add a block to the page
+    edit: Editing draft
+    noGroup: No group
+    pages: Pages
+    pageConfig: Page configuration
+    configurePrompt: Help me configure this page
+
+  fr:
+    askAssistant: Demander à l'assistant
+    addItemMessage: Ajouter un bloc à la page
+    edit: Édition du brouillon
+    noGroup: Sans groupe
+    pages: Pages
+    pageConfig: Configuration de la page
+    configurePrompt: Aide-moi à configurer cette page
+
+</i18n>
 
 <script lang="ts" setup>
 import type { Options as VjsfOptions } from '@koumoul/vjsf'
@@ -262,27 +283,6 @@ watch(pageFetch.data, (page) => {
 }, { immediate: true })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    askAssistant: Ask the assistant
-    addItemMessage: Add a block to the page
-    edit: Editing draft
-    noGroup: No group
-    pages: Pages
-    pageConfig: Page configuration
-    configurePrompt: Help me configure this page
-
-  fr:
-    askAssistant: Demander à l'assistant
-    addItemMessage: Ajouter un bloc à la page
-    edit: Édition du brouillon
-    noGroup: Sans groupe
-    pages: Pages
-    pageConfig: Configuration de la page
-    configurePrompt: Aide-moi à configurer cette page
-
-</i18n>
 
 <style lang="css">
 /* Hide dividers in vjsf node list */

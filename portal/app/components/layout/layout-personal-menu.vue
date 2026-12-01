@@ -8,8 +8,8 @@
       @click="!preview ? session.login() : null"
     >
       <v-icon
-        size="x-large"
         :icon="mdiAccountCircle"
+        size="x-large"
       />
     </v-btn>
     <v-btn
@@ -78,9 +78,9 @@
         </template>
         <v-list-item
           v-if="!personal"
-          to="/me/account"
           :prepend-icon="mdiAccountKey"
           :title="t('personalSpace')"
+          to="/me/account"
         />
         <v-list-item
           :prepend-icon="mdiLogout"
@@ -91,6 +91,21 @@
     </v-menu>
   </ClientOnly>
 </template>
+
+<i18n lang="yaml">
+  en:
+    login: 'Log in'
+    logout: 'Log out'
+    personalSpace: 'Personal Space'
+    openPersonalMenu: 'Open personal menu'
+
+  fr:
+    login: 'Se connecter'
+    logout: 'Se déconnecter'
+    personalSpace: 'Espace personnel'
+    openPersonalMenu: "Ouvrir l'espace personnel"
+
+</i18n>
 
 <script setup lang="ts">
 import { mdiAccountCircle, mdiAccountKey, mdiLogout, mdiMenuDown, mdiWrench } from '@mdi/js'
@@ -131,18 +146,3 @@ const backgroundColor = computed(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    login: 'Log in'
-    logout: 'Log out'
-    personalSpace: 'Personal Space'
-    openPersonalMenu: 'Open personal menu'
-
-  fr:
-    login: 'Se connecter'
-    logout: 'Se déconnecter'
-    personalSpace: 'Espace personnel'
-    openPersonalMenu: "Ouvrir l'espace personnel"
-
-</i18n>

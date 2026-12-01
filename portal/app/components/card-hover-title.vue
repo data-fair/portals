@@ -5,9 +5,9 @@
     hover underline hugs the text even when the title fits on a single line
   -->
   <div
-    class="text-title-large"
     :class="{ 'my-2': linesCount === 2 }"
     :style="linesCount === 2 ? { minHeight: '2lh' } : undefined"
+    class="text-title-large"
   >
     <v-card-title
       :class="['font-weight-bold', { 'text-two-lines py-0': linesCount === 2 }]"
@@ -18,8 +18,8 @@
     </v-card-title>
     <span
       v-if="hoverFx.hasUnderlineBar.value"
-      class="mx-4"
       :style="hoverFx.underlineBarStyle(isHovering)"
+      class="mx-4"
       aria-hidden="true"
       data-pt-hover-underline
     />

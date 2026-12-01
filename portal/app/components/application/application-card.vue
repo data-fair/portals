@@ -9,8 +9,8 @@
       :elevation="hoverFx.elevation(isHovering, cardConfig.elevation ?? portalConfig.defaults?.elevation)"
       :color="hoverFx.background(isHovering)"
       :rounded="cardConfig.rounded ?? portalConfig.defaults?.rounded"
-      class="h-100 d-flex flex-column"
       :style="hoverFx.rootStyle(isHovering)"
+      class="h-100 d-flex flex-column"
       link
     >
       <!-- no link in preview -->
@@ -37,8 +37,8 @@
           >
             <template v-if="currentThumbnailUrl">
               <div
-                aria-hidden="true"
                 :style="[leftThumbnailStyle, hoverFx.imageStyle(isHovering)]"
+                aria-hidden="true"
               />
               <!-- background-image emits no error event, this hidden probe drives the fallback -->
               <img
@@ -72,9 +72,9 @@
             <v-img
               :src="currentThumbnailUrl"
               :cover="thumbnail.crop"
+              :style="hoverFx.imageStyle(isHovering)"
               height="170"
               alt=""
-              :style="hoverFx.imageStyle(isHovering)"
               @error="onThumbnailError"
             />
           </div>
@@ -95,9 +95,9 @@
             <v-img
               :src="currentThumbnailUrl"
               :cover="thumbnail.crop"
+              :style="hoverFx.imageStyle(isHovering)"
               height="170"
               alt=""
-              :style="hoverFx.imageStyle(isHovering)"
               @error="onThumbnailError"
             />
           </div>
@@ -211,6 +211,18 @@
   </v-hover>
 </template>
 
+<i18n lang="yaml">
+  en:
+    updatedAt: Updated at
+    text: Fullscreen
+    tooltip: Open the application in full page
+  fr:
+    updatedAt: Mise à jour le
+    text: Plein écran
+    tooltip: Ouvrir la visualisation en pleine page
+
+</i18n>
+
 <script setup lang="ts">
 import type { Application } from '#api/types/index.ts'
 import type { ApplicationCard } from '#api/types/portal-config'
@@ -256,15 +268,3 @@ const leftThumbnailStyle = computed(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    updatedAt: Updated at
-    text: Fullscreen
-    tooltip: Open the application in full page
-  fr:
-    updatedAt: Mise à jour le
-    text: Plein écran
-    tooltip: Ouvrir la visualisation en pleine page
-
-</i18n>

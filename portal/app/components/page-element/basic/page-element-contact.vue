@@ -57,9 +57,9 @@
                   :items="datasetsFetch?.data.value?.results ?? []"
                   :loading="datasetsFetch?.status.value === 'pending'"
                   :rules="field.required ? [rules.required()] : []"
+                  :clearable="!field.required"
                   item-title="title"
                   item-value="id"
-                  :clearable="!field.required"
                 />
 
                 <!-- Application select -->
@@ -70,9 +70,9 @@
                   :items="applicationsFetch?.data.value?.results ?? []"
                   :loading="applicationsFetch?.status.value === 'pending'"
                   :rules="field.required ? [rules.required()] : []"
+                  :clearable="!field.required"
                   item-title="title"
                   item-value="id"
-                  :clearable="!field.required"
                 />
               </template>
             </template>
@@ -176,6 +176,35 @@
     </v-row>
   </div>
 </template>
+
+<i18n lang="yaml">
+  en:
+    applications: 'Application'
+    dataset: 'Dataset'
+    email: 'Email'
+    message: 'Message'
+    messageSent: 'Message sent!'
+    messageBody: 'Message body:'
+    newWindow: 'New window'
+    phoneAriaLabel: 'Phone: {value}'
+    send: 'Send'
+    socialMedia: 'Find us on social media'
+    subject: 'Subject'
+
+  fr:
+    applications: 'Visualisation'
+    dataset: 'Jeu de données'
+    email: 'Email'
+    message: 'Message'
+    messageSent: 'Message envoyé !'
+    messageBody: 'Corps du message :'
+    newWindow: 'Nouvelle fenêtre'
+    phoneAriaLabel: 'Téléphone : {value}'
+    send: 'Envoyer'
+    socialMedia: 'Retrouvez-nous sur les réseaux sociaux'
+    subject: 'Sujet'
+
+</i18n>
 
 <script setup lang="ts">
 import type { ContactElement } from '#api/types/page-elements/index.ts'
@@ -376,32 +405,3 @@ const submitContact = async () => {
 }
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    applications: 'Application'
-    dataset: 'Dataset'
-    email: 'Email'
-    message: 'Message'
-    messageSent: 'Message sent!'
-    messageBody: 'Message body:'
-    newWindow: 'New window'
-    phoneAriaLabel: 'Phone: {value}'
-    send: 'Send'
-    socialMedia: 'Find us on social media'
-    subject: 'Subject'
-
-  fr:
-    applications: 'Visualisation'
-    dataset: 'Jeu de données'
-    email: 'Email'
-    message: 'Message'
-    messageSent: 'Message envoyé !'
-    messageBody: 'Corps du message :'
-    newWindow: 'Nouvelle fenêtre'
-    phoneAriaLabel: 'Téléphone : {value}'
-    send: 'Envoyer'
-    socialMedia: 'Retrouvez-nous sur les réseaux sociaux'
-    subject: 'Sujet'
-
-</i18n>

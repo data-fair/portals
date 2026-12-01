@@ -10,6 +10,13 @@
   />
 </template>
 
+<i18n lang="yaml">
+  en:
+    datasetDownload: Download
+  fr:
+    datasetDownload: Téléchargement
+</i18n>
+
 <script setup lang="ts">
 import type { DatasetDownloadElement } from '#api/types/page-elements/index.ts'
 
@@ -17,10 +24,3 @@ const { element } = defineProps<{ element: DatasetDownloadElement }>()
 const { t } = useI18n()
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    datasetDownload: Download
-  fr:
-    datasetDownload: Téléchargement
-</i18n>

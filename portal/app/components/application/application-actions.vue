@@ -1,9 +1,9 @@
 <template>
   <v-row
     :class="alignment && `justify-${alignment}`"
-    no-gutters
-    class="ga-1"
     :style="preview ? 'pointer-events: none' : undefined"
+    class="ga-1"
+    no-gutters
   >
     <action-btn
       v-if="showAction('fullscreen')"
@@ -36,6 +36,19 @@
     />
   </v-row>
 </template>
+
+<i18n lang="yaml">
+  en:
+    fullscreen: Fullscreen
+    fullscreenTooltip: Open the application in full page
+    datasets: No data source | Data source | Data sources
+    datasetsTooltip: No data source used | View the data source used | View the data sources used
+  fr:
+    fullscreen: Plein écran
+    fullscreenTooltip: Ouvrir la visualisation en pleine page
+    datasets: Aucune source de données | Source de données | Sources de données
+    datasetsTooltip: Aucune source de données utilisée | Voir la source de données utilisée | Voir les sources de données utilisées
+</i18n>
 
 <script setup lang="ts">
 import type { Application } from '#api/types/index.ts'
@@ -81,16 +94,3 @@ const datasetsLink = computed<RouteLocationRaw | undefined>(() => {
   return { path: '/datasets', query: { ids: items.map(d => d.id).join(',') } }
 })
 </script>
-
-<i18n lang="yaml">
-  en:
-    fullscreen: Fullscreen
-    fullscreenTooltip: Open the application in full page
-    datasets: No data source | Data source | Data sources
-    datasetsTooltip: No data source used | View the data source used | View the data sources used
-  fr:
-    fullscreen: Plein écran
-    fullscreenTooltip: Ouvrir la visualisation en pleine page
-    datasets: Aucune source de données | Source de données | Sources de données
-    datasetsTooltip: Aucune source de données utilisée | Voir la source de données utilisée | Voir les sources de données utilisées
-</i18n>

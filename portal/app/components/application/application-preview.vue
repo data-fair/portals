@@ -17,6 +17,17 @@
   </layout-preview>
 </template>
 
+<i18n lang="yaml">
+  en:
+    title: Application preview
+    text: Preview
+    tooltip: Open the application preview in a dialog
+  fr:
+    title: Aperçu de la visualisation
+    text: Aperçu
+    tooltip: Ouvrir l'aperçu de la visualisation dans une boîte de dialogue
+</i18n>
+
 <script setup lang="ts">
 import { mdiFlipToFront } from '@mdi/js'
 
@@ -32,14 +43,3 @@ const { application } = defineProps<{
 const { t } = useI18n()
 const { portalConfig } = usePortalStore()
 </script>
-
-<i18n lang="yaml">
-  en:
-    title: Application preview
-    text: Preview
-    tooltip: Open the application preview in a dialog
-  fr:
-    title: Aperçu de la visualisation
-    text: Aperçu
-    tooltip: Ouvrir l'aperçu de la visualisation dans une boîte de dialogue
-</i18n>

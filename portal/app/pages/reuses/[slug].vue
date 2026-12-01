@@ -22,6 +22,19 @@
   </layout-page>
 </template>
 
+<i18n lang="yaml">
+  en:
+    backToReuses: Go to reuses catalog
+    reuse: Reuse
+    reuseNotFound: The requested reuse was not found
+    reuseError: An error occurred while loading the reuse
+  fr:
+    reuse: Réutilisation
+    reuseNotFound: La réutilisation demandée n'a pas été trouvée
+    reuseError: Une erreur est survenue lors du chargement de la réutilisation
+    backToReuses: Aller au catalogue de réutilisations
+</i18n>
+
 <script setup lang="ts">
 import type { LinkItem } from '#api/types/portal'
 import type { Reuse } from '#api/types/reuse'
@@ -95,16 +108,3 @@ useJsonLd(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    backToReuses: Go to reuses catalog
-    reuse: Reuse
-    reuseNotFound: The requested reuse was not found
-    reuseError: An error occurred while loading the reuse
-  fr:
-    reuse: Réutilisation
-    reuseNotFound: La réutilisation demandée n'a pas été trouvée
-    reuseError: Une erreur est survenue lors du chargement de la réutilisation
-    backToReuses: Aller au catalogue de réutilisations
-</i18n>

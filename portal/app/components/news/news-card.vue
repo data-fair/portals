@@ -9,8 +9,8 @@
       :elevation="hoverFx.elevation(isHovering, cardConfig.elevation ?? portalConfig.defaults?.elevation)"
       :color="hoverFx.background(isHovering)"
       :rounded="cardConfig.rounded ?? portalConfig.defaults?.rounded"
-      class="h-100 d-flex flex-column"
       :style="hoverFx.rootStyle(isHovering)"
+      class="h-100 d-flex flex-column"
       link
     >
       <!-- no link in preview -->
@@ -32,8 +32,8 @@
           >
             <div
               v-if="thumbnailUrl"
-              aria-hidden="true"
               :style="[leftThumbnailStyle, hoverFx.imageStyle(isHovering)]"
+              aria-hidden="true"
             />
           </v-col>
           <v-divider vertical />
@@ -53,9 +53,9 @@
             <v-img
               :src="thumbnailUrl"
               :cover="thumbnail.crop"
+              :style="hoverFx.imageStyle(isHovering)"
               height="170"
               alt=""
-              :style="hoverFx.imageStyle(isHovering)"
             />
           </div>
 
@@ -83,9 +83,9 @@
             <v-img
               :src="thumbnailUrl"
               :cover="thumbnail.crop"
+              :style="hoverFx.imageStyle(isHovering)"
               height="170"
               alt=""
-              :style="hoverFx.imageStyle(isHovering)"
             />
           </div>
 
@@ -97,6 +97,13 @@
     </v-card>
   </v-hover>
 </template>
+
+<i18n lang="yaml">
+  en:
+    publishedOn: Published on
+  fr:
+    publishedOn: Publiée le
+</i18n>
 
 <script setup lang="ts">
 import type { PageConfig } from '#api/types/page-config'
@@ -142,10 +149,3 @@ const leftThumbnailStyle = computed(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    publishedOn: Published on
-  fr:
-    publishedOn: Publiée le
-</i18n>

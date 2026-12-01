@@ -67,8 +67,8 @@
             class="overflow-hidden"
           >
             <div
-              aria-hidden="true"
               :style="[leftThumbnailStyle, hoverFx.imageStyle(isHovering)]"
+              aria-hidden="true"
             />
           </v-col>
           <v-divider vertical />
@@ -91,9 +91,9 @@
             <v-img
               :src="getPageImageSrc(element.thumbnail.image, false)"
               :cover="element.thumbnail.crop ?? true"
+              :style="hoverFx.imageStyle(isHovering)"
               height="170"
               alt=""
-              :style="hoverFx.imageStyle(isHovering)"
             />
           </div>
 
@@ -102,15 +102,15 @@
           -->
           <v-card-title
             v-if="element.title"
-            class="font-weight-bold"
             :style="[{ 'white-space': 'unset' }, hoverFx.titleStyle(isHovering)]"
+            class="font-weight-bold"
           >
             {{ element.title }}
           </v-card-title>
           <span
             v-if="hoverFx.hasUnderlineBar.value && hoverable && element.title"
-            class="mx-4"
             :style="hoverFx.underlineBarStyle(isHovering)"
+            class="mx-4"
             aria-hidden="true"
             data-pt-hover-underline
           />
@@ -124,9 +124,9 @@
             <v-img
               :src="getPageImageSrc(element.thumbnail.image, false)"
               :cover="element.thumbnail.crop ?? true"
+              :style="hoverFx.imageStyle(isHovering)"
               height="170"
               alt=""
-              :style="hoverFx.imageStyle(isHovering)"
             />
           </div>
 
@@ -144,10 +144,10 @@
           -->
           <v-card-text :class="['flex-grow-0 box-content', element.keepTextSize && 'text-body-large']">
             <slot
-              name="page-elements"
               :on-update="(newElements: PageElement[]) => ({...element, children: newElements})"
               :elements="element.children"
               :add-item-message="t('addBlock')"
+              name="page-elements"
             />
           </v-card-text>
 
@@ -185,6 +185,15 @@
     </v-card>
   </v-hover>
 </template>
+
+<i18n lang="yaml">
+  en:
+    addBlock: Add a block to the box
+    newWindow: New window
+  fr:
+    addBlock: Ajouter un bloc à la boîte
+    newWindow: Nouvelle fenêtre
+</i18n>
 
 <script setup lang="ts">
 import type { PageElement, CardElement } from '#api/types/page-elements/index.ts'
@@ -238,15 +247,6 @@ const altLinkTitle = computed(() => {
 const contentId = useId()
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    addBlock: Add a block to the box
-    newWindow: New window
-  fr:
-    addBlock: Ajouter un bloc à la boîte
-    newWindow: Nouvelle fenêtre
-</i18n>
 
 <style scoped>
 /* The box link covers the card, so its interactive children need to come back on

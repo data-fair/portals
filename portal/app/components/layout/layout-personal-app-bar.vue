@@ -7,10 +7,10 @@
     <!-- If mobile, show menu to open navigation drawer -->
     <v-btn
       v-if="$vuetify.display.smAndDown"
-      variant="text"
       :icon="personalDrawer ? mdiMenuOpen : mdiMenu"
       :title="t('openNavigationMenu')"
       :aria-expanded="personalDrawer"
+      variant="text"
       aria-controls="personal-drawer"
       @click="personalDrawer = !personalDrawer"
     />
@@ -48,6 +48,15 @@
   </component>
 </template>
 
+<i18n lang="yaml">
+  en:
+    openNavigationMenu: "Open navigation menu"
+    openNotificationList: "Open notification list"
+  fr:
+    openNavigationMenu: "Ouvrir le menu de navigation"
+    openNotificationList: "Ouvrir la liste des notifications"
+</i18n>
+
 <script setup lang="ts">
 import { VToolbar, VAppBar } from 'vuetify/components'
 import { DfNotificationQueue } from '@data-fair/lib-vuetify-events'
@@ -59,12 +68,3 @@ const { personalDrawer, breadcrumbs } = useNavigationStore()
 const { t } = useI18n()
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    openNavigationMenu: "Open navigation menu"
-    openNotificationList: "Open notification list"
-  fr:
-    openNavigationMenu: "Ouvrir le menu de navigation"
-    openNotificationList: "Ouvrir la liste des notifications"
-</i18n>

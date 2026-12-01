@@ -26,6 +26,15 @@
   </share-network>
 </template>
 
+<i18n lang="yaml">
+  en:
+    shareOn: Share on @.capitalize:{'account'}
+    account: '{account}'
+  fr:
+    shareOn: Partager sur @.capitalize:{'account'}
+    account: '{account}'
+</i18n>
+
 <script setup lang="ts">
 import { ShareNetwork } from 'vue3-social-sharing'
 import { mdiFacebook, mdiLinkedin, mdiMessageProcessing, mdiReddit, mdiWhatsapp } from '@mdi/js'
@@ -60,12 +69,3 @@ const socialPlatforms = [
   { key: 'whatsapp' as const, icon: mdiWhatsapp, mobileOnly: true },
 ]
 </script>
-
-<i18n lang="yaml">
-  en:
-    shareOn: Share on @.capitalize:{'account'}
-    account: '{account}'
-  fr:
-    shareOn: Partager sur @.capitalize:{'account'}
-    account: '{account}'
-</i18n>

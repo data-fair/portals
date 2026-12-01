@@ -36,39 +36,6 @@
   </span>
 </template>
 
-<script lang="ts" setup>
-import type { MenuItem, LinkItem } from '#api/types/portal'
-
-const props = defineProps<{
-  item: MenuItem | LinkItem
-}>()
-
-const { t } = useI18n()
-
-const standardPageLabel = computed(() => {
-  if (props.item.type !== 'standard' || !props.item.subtype) return 'standardPage'
-
-  const labelKeys: Record<string, string> = {
-    home: 'homePage',
-    contact: 'contactPage',
-    accessibility: 'accessibilityPage',
-    'terms-of-service': 'termsOfServicePage',
-    'legal-notice': 'legalNoticePage',
-    'privacy-policy': 'privacyPolicyPage',
-    'cookie-policy': 'cookiePolicyPage',
-    datasets: 'datasetsCatalog',
-    applications: 'applicationsCatalog',
-    reuses: 'reusesCatalog',
-    event: 'eventCatalog',
-    news: 'newsCatalog',
-    sitemap: 'sitemap',
-    'catalog-api-doc': 'catalogApiDocPage'
-  }
-
-  return labelKeys[props.item.subtype] || 'standardPage'
-})
-</script>
-
 <i18n lang="yaml">
   en:
     label: Label
@@ -121,3 +88,36 @@ const standardPageLabel = computed(() => {
     notConfigured: Lien non configuré
 
 </i18n>
+
+<script lang="ts" setup>
+import type { MenuItem, LinkItem } from '#api/types/portal'
+
+const props = defineProps<{
+  item: MenuItem | LinkItem
+}>()
+
+const { t } = useI18n()
+
+const standardPageLabel = computed(() => {
+  if (props.item.type !== 'standard' || !props.item.subtype) return 'standardPage'
+
+  const labelKeys: Record<string, string> = {
+    home: 'homePage',
+    contact: 'contactPage',
+    accessibility: 'accessibilityPage',
+    'terms-of-service': 'termsOfServicePage',
+    'legal-notice': 'legalNoticePage',
+    'privacy-policy': 'privacyPolicyPage',
+    'cookie-policy': 'cookiePolicyPage',
+    datasets: 'datasetsCatalog',
+    applications: 'applicationsCatalog',
+    reuses: 'reusesCatalog',
+    event: 'eventCatalog',
+    news: 'newsCatalog',
+    sitemap: 'sitemap',
+    'catalog-api-doc': 'catalogApiDocPage'
+  }
+
+  return labelKeys[props.item.subtype] || 'standardPage'
+})
+</script>

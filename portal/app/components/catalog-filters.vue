@@ -121,9 +121,9 @@
       :no-data-text="t('filters.noKeywords')"
       :items="keywordsItems"
       :item-title="(item) => `${item.value} (${item.count})`"
-      item-value="value"
       :density="config.filters?.density ?? portalConfig.defaults?.density ?? 'comfortable'"
       :rounded="config.filters?.rounded ?? portalConfig.defaults?.rounded"
+      item-value="value"
       variant="outlined"
       chips
       clearable
@@ -221,6 +221,72 @@
     />
   </v-col>
 </template>
+
+<i18n lang="yaml">
+  en:
+    export: Export filtered data as CSV
+    filters:
+      concepts: Concepts
+      baseApplication: Base Applications
+      topics: Topics
+      keywords: Keywords
+      owners: Owners
+      queryable: Data available
+      includePastEvents: Include past events
+      noConcepts: No concepts available
+      noBaseApplication: No base applications available
+      noTopics: No topics available
+      noKeywords: No keywords available
+      noOwners: No owners available
+      noChoices: No choices available # When a label is overridden
+    search: Search
+    searchByType:
+      datasets: Search for a dataset
+      applications: Search for a visualization
+      reuses: Search for a reuse
+      events: Search for an event
+      news: Search for a news item
+    sort:
+      createdAt: Creation date
+      modified: Update date
+      updatedAt: Update date
+      title: Alphabetical order
+      owner: Owner
+      startDate: Start date
+      date: Publication date
+
+  fr:
+    export: Exporter les données filtrées au format CSV
+    filters:
+      concepts: Concepts
+      baseApplication: Applications de base
+      topics: Thématiques
+      keywords: Mots-clés
+      owners: Propriétaires
+      queryable: Données disponibles
+      includePastEvents: Inclure les événements passés
+      noConcepts: Aucun concept disponible
+      noBaseApplication: Aucune application de base disponible
+      noTopics: Aucune thématique disponible
+      noKeywords: Aucun mot-clé disponible
+      noOwners: Aucun propriétaire disponible
+      noChoices: Aucun choix disponible # When owner label is overridden
+    search: Rechercher
+    searchByType:
+      datasets: Rechercher un jeu de données
+      applications: Rechercher une visualisation
+      reuses: Rechercher une réutilisation
+      events: Rechercher un événement
+      news: Rechercher une actualité
+    sort:
+      createdAt: Date de création
+      modified: Date de mise à jour
+      updatedAt: Date de mise à jour
+      title: Ordre alphabétique
+      owner: Propriétaire
+      startDate: Date de début
+      date: Date de publication
+</i18n>
 
 <script setup lang="ts">
 import type { DatasetsCatalogElement, ApplicationsCatalogElement, ReusesCatalogElement, EventCatalogElement, NewsCatalogElement } from '#api/types/page'
@@ -451,69 +517,3 @@ const sortItems = computed(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    export: Export filtered data as CSV
-    filters:
-      concepts: Concepts
-      baseApplication: Base Applications
-      topics: Topics
-      keywords: Keywords
-      owners: Owners
-      queryable: Data available
-      includePastEvents: Include past events
-      noConcepts: No concepts available
-      noBaseApplication: No base applications available
-      noTopics: No topics available
-      noKeywords: No keywords available
-      noOwners: No owners available
-      noChoices: No choices available # When a label is overridden
-    search: Search
-    searchByType:
-      datasets: Search for a dataset
-      applications: Search for a visualization
-      reuses: Search for a reuse
-      events: Search for an event
-      news: Search for a news item
-    sort:
-      createdAt: Creation date
-      modified: Update date
-      updatedAt: Update date
-      title: Alphabetical order
-      owner: Owner
-      startDate: Start date
-      date: Publication date
-
-  fr:
-    export: Exporter les données filtrées au format CSV
-    filters:
-      concepts: Concepts
-      baseApplication: Applications de base
-      topics: Thématiques
-      keywords: Mots-clés
-      owners: Propriétaires
-      queryable: Données disponibles
-      includePastEvents: Inclure les événements passés
-      noConcepts: Aucun concept disponible
-      noBaseApplication: Aucune application de base disponible
-      noTopics: Aucune thématique disponible
-      noKeywords: Aucun mot-clé disponible
-      noOwners: Aucun propriétaire disponible
-      noChoices: Aucun choix disponible # When owner label is overridden
-    search: Rechercher
-    searchByType:
-      datasets: Rechercher un jeu de données
-      applications: Rechercher une visualisation
-      reuses: Rechercher une réutilisation
-      events: Rechercher un événement
-      news: Rechercher une actualité
-    sort:
-      createdAt: Date de création
-      modified: Date de mise à jour
-      updatedAt: Date de mise à jour
-      title: Ordre alphabétique
-      owner: Propriétaire
-      startDate: Date de début
-      date: Date de publication
-</i18n>
