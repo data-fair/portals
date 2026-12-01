@@ -64,10 +64,10 @@
 </template>
 
 <i18n lang="yaml">
-fr:
-  tableOfContents: Sommaire
 en:
   tableOfContents: Table of contents
+fr:
+  tableOfContents: Sommaire
 </i18n>
 
 <script setup lang="ts">
