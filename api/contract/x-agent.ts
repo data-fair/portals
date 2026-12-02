@@ -116,6 +116,7 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     title: { en: 'Publish the draft configuration of a portal', fr: 'Publier le brouillon de configuration d\'un portail' },
     description: 'Put the draft configuration of a portal live: the portal shows it from now on, and its publication site in data-fair is updated.',
     params: idParam('portal'),
+    annotations: { destructiveHint: true },
     labels: portalLabel
   },
   cancelPortalDraft: {
@@ -205,6 +206,7 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     title: { en: 'Publish the draft of a page', fr: 'Publier le brouillon d\'une page' },
     description: 'Put the draft configuration of a page live: the portals it is attached to show it from now on. Attach it to portals with portals_update_page_settings.',
     params: idParam('page'),
+    annotations: { destructiveHint: true },
     labels: pageLabel
   },
   cancelPageDraft: {
@@ -302,6 +304,7 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     title: { en: 'Publish the draft of a reuse', fr: 'Publier le brouillon d\'une réutilisation' },
     description: 'Put the draft configuration of a reuse live: the portals it is attached to show it from now on.',
     params: idParam('reuse'),
+    annotations: { destructiveHint: true },
     labels: reuseLabel
   },
   cancelReuseDraft: {
