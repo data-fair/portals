@@ -64,7 +64,7 @@ export default defineConfig({
       use: { ...browser },
     },
     // the page editor profiling seed (AGENTS.md "Performance profiling"): no assertion, so it
-    // is only a project when PERF_SEED is set (.mcp.json sets it for the Playwright MCP server)
+    // is only a project when PERF_SEED is set (PERF_SEED=1 npx playwright test --project=perf-seed)
     ...(process.env.PERF_SEED
       ? [{ name: 'perf-seed', testMatch: /perf-seed\.ts/, use: { ...devices['Desktop Chrome'] } }]
       : []),

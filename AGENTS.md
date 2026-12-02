@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Portals is the portal manager for the Data FAIR platform, developed by Koumoul. It allows creating and managing public data portals with customizable themes, pages, and content.
+Portals is the portal manager of Data Fair, the open-source data platform developed by Koumoul. It allows creating and managing public data portals with customizable themes, pages, and content.
 
 Design specs and implementation plans are not kept in this repository; durable architecture docs live in `docs/architecture/`.
 
@@ -10,7 +10,7 @@ Design specs and implementation plans are not kept in this repository; durable a
 
 Quick start without any tooling: `npm ci && npm run dev` (fixed ports from `dev/default.env`, overridden by `.env`), then `npm test`.
 
-The environment is started by the user, in a terminal: `npm run dev` starts the containers, the ingress manager, the api, the ui and the portal, logs in `dev/logs` (`ingress.log`, `api.log`, `ui.log`, `portal.log`). Read the logs before restarting anything: nodemon (api, ingress manager), vite (ui) and nuxt (portal) already reload on file changes. Agents do not kill the processes or containers they did not start.
+`npm run dev` starts the containers, the ingress manager, the api, the ui and the portal, logs in `dev/logs` (`ingress.log`, `api.log`, `ui.log`, `portal.log`); nodemon (api, ingress manager), vite (ui) and nuxt (portal) reload on file changes.
 
 Each dev process also has its own npm script, reading its settings from environment variables (`dev/default.env` overridden by `.env`): `npm run dev-deps` (containers only), `npm run dev-setup` (idempotent builds), `npm run dev:ingress`, `npm run dev:api`, `npm run dev:ui`, `npm run dev:portal`.
 
@@ -51,7 +51,7 @@ npm run test -- path/to/file      # specific file
 ```
 
 Tests are organized under `tests/features/<topic>/<name>.{unit,api,e2e}.spec.ts`; api and e2e
-specs import `test` / `expect` from `tests/fixtures/login.ts` (manager, API login) or
+specs import `test` / `expect` from `tests/fixtures/login.ts` (manager, the API login of `@data-fair/lib-node/playwright-login.js`) or
 `tests/fixtures/portal.ts` (public portal, extends it). The `state-setup` project checks that the
 dev API is up, `e2e-warmup` visits the portal and the heavy manager routes once so the nuxt and
 vite first-hit costs are paid before the e2e tests. On a failure the api, ui and portal pane logs
@@ -60,19 +60,17 @@ durations of the last run are in `dev/logs/test-timings.json`. Keep the 30 s tes
 included): a heavy spec calls `test.slow()`. Pure logic goes to unit tests: API functions in
 `api/src/<domain>/operations.ts` (no `#mongo`, `#config` or state), portal ones in `portal/app/utils/`.
 
-Quality gates:
+Quality gates: `npm run lint` on commit; on push (`dev/pre-push.sh`) the type check, the unit
+tests, the `@smoke` api/e2e tests and the api/e2e spec files changed since `origin/master`; on a
+pull request, a release tag and nightly on master (`reuse-quality.yml`) lint, types, UI build,
+audit and the whole suite. The nightly runs without retries, its e2e tests on one browser engine
+per night (chromium, firefox, webkit in turn; pull requests stay on chromium), and is skipped when
+this master commit already passed a night on that engine. `npm run quality` runs the full gate
+locally.
 
-| When | What |
-|---|---|
-| commit (`.husky/pre-commit`) | `npm run lint` |
-| push (`.husky/pre-push` → `dev/pre-push.sh`) | type check, unit tests, the `@smoke` api/e2e tests, and the api/e2e spec files changed since `origin/master` |
-| pull request, release tag, nightly on master (`reuse-quality.yml`) | lint, types, UI build, audit, and the whole unit/api/e2e suite; the nightly runs without retries, its e2e tests on one browser engine per night (chromium, firefox, webkit in turn; pull requests stay on chromium), and is skipped when this master commit already passed a night on that engine |
-
-`@smoke` (`test('...', { tag: '@smoke' }, ...)`) marks a few fast tests over the core flows
-(portal and page creation, publication request, image upload, portal home and navigation,
-portals and pages lists, page editor draft). Tag a test only if it is fast and covers a path
-many features depend on. When iterating, run only the related test cases; `npm run quality`
-runs the full gate locally.
+The `@smoke` set (`test('...', { tag: '@smoke' }, ...)`) covers portal and page creation,
+publication request, image upload, portal home and navigation, portals and pages lists, and the
+page editor draft. When iterating, run only the related test cases.
 
 ### API for agents
 
@@ -115,8 +113,19 @@ npm -w ui run build      # Production UI build (done once by `npm run dev-setup`
 
 ### Performance profiling
 
-The edit-config page (page editor) has known performance sensitivity due to the complex VJSF oneOf schema (38 element types). A Playwright seed file exists for interactive profiling:
+The edit-config page (page editor) has known performance sensitivity due to the complex VJSF oneOf schema (38 element types). A Playwright seed file sets up a page for interactive profiling:
 
-- **Seed file**: `tests/perf-seed.ts` (project `perf-seed`, declared only when `PERF_SEED` is set, as `.mcp.json` does: it is not part of the suite)
-- **Key schema**: `api/types/page-elements/schema.js` (uses `discriminator: { propertyName: 'type' }` to optimize oneOf resolution in `@json-layout/core`)
-- **Profiling method**: Use Playwright MCP `generator_setup_page` with the seed file, then `browser_evaluate` to inject `PerformanceObserver` for long tasks and measure interaction latency
+- **Seed file**: `tests/perf-seed.ts`, the project `perf-seed`, declared only when `PERF_SEED` is set: it is not part of the suite. It cleans the `test_portals_` sub-space, creates a portal and an empty page, and opens the page editor as `test_portals_admin`.
+- **Key schema**: `api/types/page-elements/schema.ts` (uses `discriminator: { propertyName: 'type' }` to optimize oneOf resolution in `@json-layout/core`)
+- **Profiling method**: `PERF_SEED=1 npx playwright test --project=perf-seed --headed --debug` opens the page in the Playwright inspector; step to the seed's last line and stay paused there, then in the browser's devtools inject a `PerformanceObserver` for long tasks (and `performance.mark` / `measure` around interactions), add page elements and measure interaction latency.
+
+## Architecture documentation
+
+Durable architecture docs live in `docs/architecture/`:
+
+- [AI assistant](docs/architecture/agent.md) — what the assistant can do in portals, where its tools come from, what the person sees; what the simulations' judge reads as the product's promises
+- [API docs](docs/architecture/api-docs.md) — the `x-agent` annotated OpenAPI document, its tools, editor tool groups and skills, how data-fair merges it
+- [OAuth scopes](docs/architecture/scopes.md) — scope vocabulary and tiers, the operations table, any-scope and refused routes, the publication-site sync of agent sessions
+- [Markdown fields](docs/architecture/markdown.md) — markdown source fields and their `*_html` rendering on write
+- [Page elements](docs/architecture/page-elements.md) — the element schema rendered by vjsf in the page editor, one `oneOf` branch per element type
+- [Portal server rendering](docs/architecture/portal-ssr.md) — pitfalls of the Nuxt portal on the server side
