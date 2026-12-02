@@ -82,6 +82,6 @@ const topicsFetch = useLocalFetch<{ results: [], count: number, facets: { topics
   })
 const topics = computed(() => topicsFetch.data.value?.facets.topics || [])
 
-useNavigationStore().clearBreadcrumbs()
+useNavigationStore().setBreadcrumbs([{ title: t('notifications') }])
 useHead({ title: t('notifications') })
 </script>

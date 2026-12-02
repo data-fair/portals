@@ -7,6 +7,8 @@
   <d-frame-wrapper
     :iframe-title="t('myAccount')"
     src="/simple-directory/me"
+    class="fill-height"
+    resize="no"
   />
 </template>
 
@@ -19,6 +21,6 @@
 
 <script setup lang="ts">
 const { t } = useI18n()
-useNavigationStore().clearBreadcrumbs()
+useNavigationStore().setBreadcrumbs([{ title: t('myAccount') }])
 useHead({ title: t('myAccount') })
 </script>
