@@ -5,9 +5,9 @@
       <v-hover v-slot="{ isHovering, props: hoverProps }">
         <a
           v-bind="hoverProps"
+          :style="linkStyle(isHovering)"
           href="#"
           class="simple-link"
-          :style="linkStyle(isHovering)"
           @click.prevent
         >{{ t('sampleLink') }}<span
           v-if="config?.underline === 'hover-grow'"
@@ -19,9 +19,9 @@
       <template v-if="config?.newWindowIcon">
         <br>
         <a
+          :style="linkStyle(false)"
           href="#"
           class="simple-link"
-          :style="linkStyle(false)"
           @click.prevent
         >{{ t('sampleNewWindowLink') }}<v-icon
           :icon="mdiOpenInNew"
@@ -32,6 +32,19 @@
     </p>
   </preview>
 </template>
+
+<i18n lang="yaml">
+  en:
+    sampleText: 'A text containing'
+    sampleLink: 'a link'
+    sampleTextEnd: 'to another page.'
+    sampleNewWindowLink: 'A link that opens in a new tab'
+  fr:
+    sampleText: 'Un texte contenant'
+    sampleLink: 'un lien'
+    sampleTextEnd: 'vers une autre page.'
+    sampleNewWindowLink: "Un lien qui s'ouvre dans un nouvel onglet"
+</i18n>
 
 <script setup lang="ts">
 import type { PortalConfig } from '#api/types/portal-config/index.ts'
@@ -72,16 +85,3 @@ const barStyle = (isHovering: boolean | null) => {
   } satisfies CSSProperties
 }
 </script>
-
-<i18n lang="yaml">
-  en:
-    sampleText: 'A text containing'
-    sampleLink: 'a link'
-    sampleTextEnd: 'to another page.'
-    sampleNewWindowLink: 'A link that opens in a new tab'
-  fr:
-    sampleText: 'Un texte contenant'
-    sampleLink: 'un lien'
-    sampleTextEnd: 'vers une autre page.'
-    sampleNewWindowLink: "Un lien qui s'ouvre dans un nouvel onglet"
-</i18n>

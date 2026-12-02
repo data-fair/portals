@@ -12,6 +12,15 @@
   />
 </template>
 
+<i18n lang="yaml">
+  en:
+    datasetTable: Table
+    filtersTool: 'Filters: {title}'
+  fr:
+    datasetTable: Tableau
+    filtersTool: 'Filtres : {title}'
+</i18n>
+
 <script setup lang="ts">
 import type { DatasetTable } from '#api/types/page-elements/index.ts'
 import { usePageFilterDescribeTool } from '../../../composables/agent/page-filter-describe-tool'
@@ -46,12 +55,3 @@ const url = computed(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    datasetTable: Table
-    filtersTool: 'Filters: {title}'
-  fr:
-    datasetTable: Tableau
-    filtersTool: 'Filtres : {title}'
-</i18n>

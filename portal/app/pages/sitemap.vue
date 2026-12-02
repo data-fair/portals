@@ -166,6 +166,55 @@
   </layout-page>
 </template>
 
+<i18n lang="yaml">
+  en:
+    sitemap: Sitemap
+    description: Discover the complete structure of the site.
+    descriptionWithCatalogs: Discover the complete structure of the site and directly access the {list} pages.
+    descriptionItems:
+      datasets: dataset
+      applications: visualization
+      reuses: reuse
+    datasets: Datasets
+    applications: Applications
+    reuses: Reuses
+    home: Home
+    contact: Contact
+    accessibility: Accessibility
+    termsOfService: Terms of Service
+    legalNotice: Legal Notice
+    privacyPolicy: Privacy Policy
+    cookiePolicy: Cookie Policy
+    login: Login Page
+    sitemapSections:
+      mainNav: Main Navigation
+      services: Data & Services
+      legal: Legal & Informational Links
+  fr:
+    sitemap: Plan du site
+    description: Découvrez la structure complète du site.
+    descriptionWithCatalogs: Découvrez la structure complète du site et accédez directement aux pages {list}.
+    descriptionItems:
+      datasets: de jeux de données
+      applications: de visualisations
+      reuses: de réutilisations
+    datasets: Jeux de données
+    applications: Visualisations
+    reuses: Réutilisations
+    home: Accueil
+    contact: Contact
+    accessibility: Accessibilité
+    termsOfService: Conditions générales d'utilisation
+    legalNotice: Mentions légales
+    privacyPolicy: Politique de confidentialité
+    cookiePolicy: Politique de cookies
+    login: Page de connexion
+    sitemapSections:
+      mainNav: Navigation principale
+      services: Services et données
+      legal: Informations légales et contact
+</i18n>
+
 <script setup lang="ts">
 import type { MenuItem, LinkItem } from '#api/types/portal'
 import type { HeadingTag } from '#api/types/page-elements/index.ts'
@@ -277,52 +326,3 @@ usePageSeo({
   description: pageDescription.value
 })
 </script>
-
-<i18n lang="yaml">
-  en:
-    sitemap: Sitemap
-    description: Discover the complete structure of the site.
-    descriptionWithCatalogs: Discover the complete structure of the site and directly access the {list} pages.
-    descriptionItems:
-      datasets: dataset
-      applications: visualization
-      reuses: reuse
-    datasets: Datasets
-    applications: Applications
-    reuses: Reuses
-    home: Home
-    contact: Contact
-    accessibility: Accessibility
-    termsOfService: Terms of Service
-    legalNotice: Legal Notice
-    privacyPolicy: Privacy Policy
-    cookiePolicy: Cookie Policy
-    login: Login Page
-    sitemapSections:
-      mainNav: Main Navigation
-      services: Data & Services
-      legal: Legal & Informational Links
-  fr:
-    sitemap: Plan du site
-    description: Découvrez la structure complète du site.
-    descriptionWithCatalogs: Découvrez la structure complète du site et accédez directement aux pages {list}.
-    descriptionItems:
-      datasets: de jeux de données
-      applications: de visualisations
-      reuses: de réutilisations
-    datasets: Jeux de données
-    applications: Visualisations
-    reuses: Réutilisations
-    home: Accueil
-    contact: Contact
-    accessibility: Accessibilité
-    termsOfService: Conditions générales d'utilisation
-    legalNotice: Mentions légales
-    privacyPolicy: Politique de confidentialité
-    cookiePolicy: Politique de cookies
-    login: Page de connexion
-    sitemapSections:
-      mainNav: Navigation principale
-      services: Services et données
-      legal: Informations légales et contact
-</i18n>

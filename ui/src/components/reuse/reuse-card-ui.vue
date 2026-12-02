@@ -46,6 +46,15 @@
   </custom-router-link>
 </template>
 
+<i18n lang="yaml">
+  en:
+    pendingPublicationRequest: Pending publication request
+
+  fr:
+    pendingPublicationRequest: Demande de publication en attente
+
+</i18n>
+
 <script setup lang="ts">
 import type { Reuse } from '#api/types/reuse/index'
 import ownerAvatar from '@data-fair/lib-vuetify/owner-avatar.vue'
@@ -62,12 +71,3 @@ const hasPendingPublicationRequest = computed(() => {
   return Array.isArray(requestedPortals) && requestedPortals.length > 0
 })
 </script>
-
-<i18n lang="yaml">
-  en:
-    pendingPublicationRequest: Pending publication request
-
-  fr:
-    pendingPublicationRequest: Demande de publication en attente
-
-</i18n>

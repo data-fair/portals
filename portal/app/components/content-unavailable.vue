@@ -7,6 +7,15 @@
   />
 </template>
 
+<i18n lang="yaml">
+  en:
+    title: Content temporarily unavailable
+    text: This content could not be loaded, please try again in a few moments.
+  fr:
+    title: Contenu temporairement indisponible
+    text: Ce contenu n'a pas pu être chargé, veuillez réessayer dans quelques instants.
+</i18n>
+
 <script setup lang="ts">
 const { t } = useI18n()
 
@@ -19,12 +28,3 @@ if (event && event.node.res.statusCode < 400) {
   useResponseHeader('Retry-After').value = '60'
 }
 </script>
-
-<i18n lang="yaml">
-  en:
-    title: Content temporarily unavailable
-    text: This content could not be loaded, please try again in a few moments.
-  fr:
-    title: Contenu temporairement indisponible
-    text: Ce contenu n'a pas pu être chargé, veuillez réessayer dans quelques instants.
-</i18n>

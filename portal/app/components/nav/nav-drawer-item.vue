@@ -130,6 +130,13 @@
   </template>
 </template>
 
+<i18n lang="yaml">
+  en:
+    newWindow: New window
+  fr:
+    newWindow: Nouvelle fenêtre
+</i18n>
+
 <script setup lang="ts">
 import type { MenuItem } from '#api/types/portal'
 
@@ -156,10 +163,3 @@ watch(isActive, (active) => {
 }, { immediate: true })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    newWindow: New window
-  fr:
-    newWindow: Nouvelle fenêtre
-</i18n>

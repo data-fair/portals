@@ -47,8 +47,8 @@
       <v-divider />
       <div class="text-center my-2">
         <span>&copy;{{ new Date().getFullYear() }} — </span><strong><a
-          href="https://koumoul.com"
           :title="t('koumoulWebsite') + ' - ' + t('newWindow')"
+          href="https://koumoul.com"
           target="_blank"
           rel="noopener external"
           class="text-decoration-underline"
@@ -58,6 +58,15 @@
     </template>
   </v-footer>
 </template>
+
+<i18n lang="yaml">
+  en:
+    koumoulWebsite: 'Koumoul website'
+    newWindow: 'New window'
+  fr:
+    koumoulWebsite: 'Site web Koumoul'
+    newWindow: 'Nouvelle fenêtre'
+</i18n>
 
 <script setup lang="ts">
 import type { Footer, FooterRow } from '#api/types/portal-config-footer/index.ts'
@@ -118,12 +127,3 @@ const backgroundStyle = (background: Footer['background'] | NonNullable<Footer['
   }
 }
 </style>
-
-<i18n lang="yaml">
-  en:
-    koumoulWebsite: 'Koumoul website'
-    newWindow: 'New window'
-  fr:
-    koumoulWebsite: 'Site web Koumoul'
-    newWindow: 'Nouvelle fenêtre'
-</i18n>

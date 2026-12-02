@@ -5,8 +5,8 @@
       <v-list-item link>
         <template #prepend>
           <v-icon
-            color="primary"
             :icon="mdiPlusCircle"
+            color="primary"
           />
         </template>
         {{ t('createNewPortal') }}
@@ -18,8 +18,8 @@
       <v-list-item link>
         <template #prepend>
           <v-icon
-            color="primary"
             :icon="mdiFormatFont"
+            color="primary"
           />
         </template>
         {{ t('manageFontAssets') }}
@@ -42,12 +42,25 @@
     <v-switch
       v-if="session.user.value.adminMode"
       v-model="showAll"
+      :label="t('showAllPortals')"
       color="admin"
       class="mx-4 text-admin"
-      :label="t('showAllPortals')"
     />
   </df-navigation-right>
 </template>
+
+<i18n lang="yaml">
+  en:
+    createNewPortal: Create a new portal
+    showAllPortals: Show all portals
+    manageFontAssets: Manage fonts
+
+  fr:
+    createNewPortal: Créer un nouveau portail
+    showAllPortals: Voir tous les portails
+    manageFontAssets: Gérer les polices de caractères
+
+</i18n>
 
 <script setup lang="ts">
 import { mdiFormatFont, mdiPlusCircle } from '@mdi/js'
@@ -62,16 +75,3 @@ const sort = defineModel('sort', { type: String, default: 'createdAt:-1' })
 const showAll = defineModel('showAll', { type: Boolean, default: false })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    createNewPortal: Create a new portal
-    showAllPortals: Show all portals
-    manageFontAssets: Manage fonts
-
-  fr:
-    createNewPortal: Créer un nouveau portail
-    showAllPortals: Voir tous les portails
-    manageFontAssets: Gérer les polices de caractères
-
-</i18n>

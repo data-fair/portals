@@ -115,6 +115,21 @@
   </layout-page>
 </template>
 
+<i18n lang="yaml">
+  en:
+    application: Application
+    applicationNotFound: The requested application was not found
+    applicationError: An error occurred while loading the application
+    backToApplications: Go to applications catalog
+    datasetsUsed: Dataset used | Dataset used | Datasets used
+  fr:
+    application: Visualisation
+    applicationNotFound: La visualisation demandée n'a pas été trouvée
+    applicationError: Une erreur est survenue lors du chargement de la visualisation
+    backToApplications: Aller au catalogue de visualisations
+    datasetsUsed: Jeu de données utilisé | Jeu de données utilisé | Jeux de données utilisés
+</i18n>
+
 <script setup lang="ts">
 import type { Application, Dataset } from '#api/types/index.ts'
 import type { HeadingTag } from '#api/types/page-elements/index.ts'
@@ -234,18 +249,3 @@ useJsonLd(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    application: Application
-    applicationNotFound: The requested application was not found
-    applicationError: An error occurred while loading the application
-    backToApplications: Go to applications catalog
-    datasetsUsed: Dataset used | Dataset used | Datasets used
-  fr:
-    application: Visualisation
-    applicationNotFound: La visualisation demandée n'a pas été trouvée
-    applicationError: Une erreur est survenue lors du chargement de la visualisation
-    backToApplications: Aller au catalogue de visualisations
-    datasetsUsed: Jeu de données utilisé | Jeu de données utilisé | Jeux de données utilisés
-</i18n>

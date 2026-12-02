@@ -10,6 +10,13 @@
   />
 </template>
 
+<i18n lang="yaml">
+  en:
+    organization: My organization
+  fr:
+    organization: Mon organisation
+</i18n>
+
 <script setup lang="ts">
 const session = useSessionAuthenticated()
 const { origin } = useRequestURL()
@@ -17,10 +24,3 @@ const { t } = useI18n()
 useNavigationStore().clearBreadcrumbs()
 useHead({ title: t('organization') })
 </script>
-
-<i18n lang="yaml">
-  en:
-    organization: My organization
-  fr:
-    organization: Mon organisation
-</i18n>

@@ -1,9 +1,9 @@
 <template>
   <v-alert
     v-if="!portals?.length"
+    :title="t('noPortal')"
     type="warning"
     variant="outlined"
-    :title="t('noPortal')"
   >
     <template #append>
       <v-btn
@@ -69,19 +69,19 @@
           </td>
           <td class="w-25">
             <v-btn
+              :loading="publishAction.loading.value"
               size="small"
               color="primary"
-              :loading="publishAction.loading.value"
               @click="publishAction.execute(portal)"
             >
               {{ reuse.portals.includes(portal._id) ? t('unpublish') : t('publish') }}
             </v-btn>
             <v-btn
               v-if="reuse.requestedPortals.includes(portal._id)"
+              :loading="refuseAction.loading.value"
               size="small"
               color="warning"
               class="ml-2"
-              :loading="refuseAction.loading.value"
               @click="refuseAction.execute(portal)"
             >
               {{ t('refuse') }}
@@ -92,10 +92,10 @@
               v-if="reuse.portals.includes(portal._id)"
               :href="getPortalUrl(portal) + '/reuses/' + reuse.slug"
               :title="t('viewOn', { portalTitle: portal.title })"
+              :icon="mdiOpenInNew"
               target="_blank"
               size="small"
               variant="text"
-              :icon="mdiOpenInNew"
             />
           </td>
         </tr>
@@ -103,6 +103,42 @@
     </v-table>
   </template>
 </template>
+
+<i18n lang="yaml">
+  en:
+    actions: Actions
+    approve: Approve
+    createPortal: Create a portal
+    department: Department
+    link: Link
+    noPortal: You have not configured any portal yet.
+    notPublished: Not published
+    pending: Pending
+    portalTitle: Portal
+    publish: Publish
+    published: Published
+    refuse: Refuse
+    status: Status
+    unpublish: Unpublish
+    viewOn: View on {portalTitle}
+
+  fr:
+    actions: Actions
+    approve: Approuver
+    createPortal: Créer un portail
+    department: Département
+    link: Lien
+    noPortal: Vous n'avez pas encore configuré de portail.
+    notPublished: Non publié
+    pending: En attente
+    portalTitle: Portail
+    publish: Publier
+    published: Publié
+    refuse: Refuser
+    status: Statut
+    unpublish: Dépublier
+    viewOn: Voir sur {portalTitle}
+</i18n>
 
 <script setup lang="ts">
 import type { Portal } from '#api/types/portal'
@@ -147,39 +183,3 @@ const getPortalUrl = (portal: PartialPortal): string => {
 }
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    actions: Actions
-    approve: Approve
-    createPortal: Create a portal
-    department: Department
-    link: Link
-    noPortal: You have not configured any portal yet.
-    notPublished: Not published
-    pending: Pending
-    portalTitle: Portal
-    publish: Publish
-    published: Published
-    refuse: Refuse
-    status: Status
-    unpublish: Unpublish
-    viewOn: View on {portalTitle}
-
-  fr:
-    actions: Actions
-    approve: Approuver
-    createPortal: Créer un portail
-    department: Département
-    link: Lien
-    noPortal: Vous n'avez pas encore configuré de portail.
-    notPublished: Non publié
-    pending: En attente
-    portalTitle: Portail
-    publish: Publier
-    published: Publié
-    refuse: Refuser
-    status: Statut
-    unpublish: Dépublier
-    viewOn: Voir sur {portalTitle}
-</i18n>

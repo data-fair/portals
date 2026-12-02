@@ -32,15 +32,6 @@
   />
 </template>
 
-<script setup lang="ts">
-import { mdiInformationOutline } from '@mdi/js'
-
-const session = useSessionAuthenticated()
-const { t } = useI18n()
-const { patchPage, page } = usePageStore()
-
-</script>
-
 <i18n lang="yaml">
   en:
     changeTitle:
@@ -91,3 +82,12 @@ const { patchPage, page } = usePageStore()
       generic: Contenu libre
     referenceCheckbox: Définir cette page comme modèle de référence
 </i18n>
+
+<script setup lang="ts">
+import { mdiInformationOutline } from '@mdi/js'
+
+const session = useSessionAuthenticated()
+const { t } = useI18n()
+const { patchPage, page } = usePageStore()
+
+</script>

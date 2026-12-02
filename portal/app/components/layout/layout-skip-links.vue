@@ -17,6 +17,21 @@
   </div>
 </template>
 
+<i18n lang="yaml">
+  en:
+    quickAccess: 'Quick access'
+    content: 'Skip to content'
+    navigation: 'Skip to menu'
+    footer: 'Skip to footer'
+    sidebarNavigation: 'Skip to sidebar navigation'
+  fr:
+    quickAccess: 'Accès rapide'
+    content: 'Aller au contenu'
+    navigation: 'Aller au menu'
+    footer: 'Aller au pied de page'
+    sidebarNavigation: 'Aller à la navigation latérale'
+</i18n>
+
 <script setup lang="ts">
 
 interface SkipLinkTarget {
@@ -36,21 +51,6 @@ const skipTo = (id: string) => {
 }
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    quickAccess: 'Quick access'
-    content: 'Skip to content'
-    navigation: 'Skip to menu'
-    footer: 'Skip to footer'
-    sidebarNavigation: 'Skip to sidebar navigation'
-  fr:
-    quickAccess: 'Accès rapide'
-    content: 'Aller au contenu'
-    navigation: 'Aller au menu'
-    footer: 'Aller au pied de page'
-    sidebarNavigation: 'Aller à la navigation latérale'
-</i18n>
 
 <style scoped>
 .layout-skip-links {

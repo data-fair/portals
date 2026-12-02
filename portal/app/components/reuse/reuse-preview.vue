@@ -109,6 +109,21 @@
   </v-row>
 </template>
 
+<i18n lang="yaml">
+  en:
+    backToReuses: Go to reuses catalog
+    visitLink: View reuse
+    edit: Edit
+    publishedBy: Published by {author}
+    datasetsUsed: Dataset used | Datasets used
+  fr:
+    backToReuses: Aller au catalogue de réutilisations
+    visitLink: Voir la réutilisation
+    edit: Éditer
+    publishedBy: Publié par {author}
+    datasetsUsed: Jeu de données utilisé | Jeux de données utilisés
+</i18n>
+
 <script setup lang="ts">
 import type { Dataset } from '#api/types/index.ts'
 import type { HeadingTag } from '#api/types/page-elements/index.ts'
@@ -162,18 +177,3 @@ const datasetsFetch = fetch(datasetsUrl)
 const datasets = computed(() => datasetsFetch.data.value?.results || [])
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    backToReuses: Go to reuses catalog
-    visitLink: View reuse
-    edit: Edit
-    publishedBy: Published by {author}
-    datasetsUsed: Dataset used | Datasets used
-  fr:
-    backToReuses: Aller au catalogue de réutilisations
-    visitLink: Voir la réutilisation
-    edit: Éditer
-    publishedBy: Publié par {author}
-    datasetsUsed: Jeu de données utilisé | Jeux de données utilisés
-</i18n>

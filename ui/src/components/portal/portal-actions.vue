@@ -3,14 +3,14 @@
   <v-list-item
     :disabled="!isSavingDraft && !hasDraftDiff"
     :loading="validateDraft.loading.value"
-    role="button"
     :aria-disabled="String(!isSavingDraft && !hasDraftDiff)"
+    role="button"
     @click="validateDraft.execute()"
   >
     <template #prepend>
       <v-icon
-        color="success"
         :icon="mdiFileReplace"
+        color="success"
       />
     </template>
     {{ t('validateDraft') }}
@@ -27,13 +27,13 @@
         v-bind="props"
         :disabled="isSavingDraft || !hasDraftDiff"
         :loading="cancelDraft.loading.value"
-        role="button"
         :aria-disabled="String(isSavingDraft || !hasDraftDiff)"
+        role="button"
       >
         <template #prepend>
           <v-icon
-            color="warning"
             :icon="mdiFileCancel"
+            color="warning"
           />
         </template>
         {{ t('cancelDraft') }}
@@ -41,10 +41,10 @@
     </template>
     <template #default="{ isActive }">
       <v-card
-        variant="elevated"
         :title="t('cancelingDraft')"
         :text="t('confirmCancelDraft')"
         :loading="cancelDraft.loading.value ? 'warning' : undefined"
+        variant="elevated"
       >
         <v-card-actions>
           <v-spacer />
@@ -55,9 +55,9 @@
             {{ t('no') }}
           </v-btn>
           <v-btn
+            :loading="cancelDraft.loading.value"
             color="warning"
             variant="flat"
-            :loading="cancelDraft.loading.value"
             @click="cancelDraft.execute()"
           >
             {{ t('yes') }}
@@ -74,8 +74,8 @@
     <v-list-item link>
       <template #prepend>
         <v-icon
-          color="primary"
           :icon="mdiClipboardTextClock"
+          color="primary"
         />
       </template>
       {{ t('events') }}
@@ -89,8 +89,8 @@
   >
     <template #prepend>
       <v-icon
-        color="primary"
         :icon="mdiAccountGroup"
+        color="primary"
       />
     </template>
     {{ t('manageContributions') }}
@@ -116,8 +116,8 @@
       >
         <template #prepend>
           <v-icon
-            color="warning"
             :icon="mdiAccount"
+            color="warning"
           />
         </template>
         {{ t('changeOwner') }}
@@ -132,8 +132,8 @@
       </v-card-title>
       <v-progress-linear
         v-if="changeOwner.loading.value"
-        indeterminate
         color="warning"
+        indeterminate
       />
       <v-card-text>
         <owner-pick
@@ -142,9 +142,9 @@
           hide-message
         />
         <v-alert
-          type="warning"
           :title="t('sensitiveOperation')"
           :text="t('changeOwnerWarning')"
+          type="warning"
           variant="outlined"
         />
       </v-card-text>
@@ -157,10 +157,10 @@
           {{ t('cancel') }}
         </v-btn>
         <v-btn
-          color="warning"
-          variant="flat"
           :disabled="!ownersReady"
           :loading="changeOwner.loading.value"
+          color="warning"
+          variant="flat"
           @click="changeOwner.execute()"
         >
           {{ t('confirm') }}
@@ -179,18 +179,18 @@
       <v-list-item v-bind="props">
         <template #prepend>
           <v-icon
-            color="warning"
             :icon="mdiDelete"
+            color="warning"
           />
         </template>
         {{ t('deletePortal') }}
       </v-list-item>
     </template>
     <v-card
-      rounded="lg"
-      variant="elevated"
       :title="t('deletingPortal')"
       :loading="deletePortal.loading.value ? 'warning' : undefined"
+      rounded="lg"
+      variant="elevated"
     >
       <v-card-text class="pb-0">
         {{ t('confirmDeletePortal', { title: portal.title }) }}
@@ -204,9 +204,9 @@
           {{ t('no') }}
         </v-btn>
         <v-btn
+          :loading="deletePortal.loading.value"
           color="warning"
           variant="flat"
-          :loading="deletePortal.loading.value"
           @click="deletePortal.execute()"
         >
           {{ t('yes') }}
@@ -228,8 +228,8 @@
     <v-list-item link>
       <template #prepend>
         <v-icon
-          color="admin"
           :icon="mdiShieldLinkVariant"
+          color="admin"
         />
       </template>
       {{ t('manageDomainExposure') }}
@@ -247,19 +247,19 @@
       <v-list-item v-bind="props">
         <template #prepend>
           <v-icon
-            color="admin"
             :icon="mdiShieldStar"
+            color="admin"
           />
         </template>
         {{ t('administration') }}
       </v-list-item>
     </template>
     <v-card
+      :title="t('administrationConfiguration')"
+      :loading="updateAdminConfig.loading.value ? 'admin' : undefined"
       color="admin"
       rounded="lg"
       variant="text"
-      :title="t('administrationConfiguration')"
-      :loading="updateAdminConfig.loading.value ? 'admin' : undefined"
     >
       <v-card-text>
         <v-checkbox
@@ -303,8 +303,8 @@
   >
     <template #prepend>
       <v-icon
-        color="primary"
         :icon="mdiFileExport"
+        color="primary"
       />
     </template>
     {{ t('viewDraft') }}
@@ -318,8 +318,8 @@
   >
     <template #prepend>
       <v-icon
-        color="primary"
         :icon="mdiOpenInNew"
+        color="primary"
       />
     </template>
     {{ t('viewPortal') }}
@@ -330,14 +330,87 @@
     <v-list-item link>
       <template #prepend>
         <v-icon
-          color="primary"
           :icon="mdiViewDashboardEdit"
+          color="primary"
         />
       </template>
       {{ t('viewPortalPages') }}
     </v-list-item>
   </custom-router-link>
 </template>
+
+<i18n lang="yaml">
+  en:
+    administration: Administration
+    administrationConfiguration: Super admin configuration
+    cancel: Cancel
+    cancelDraft: Cancel draft
+    cancelingDraft: Canceling draft
+    confirmCancelDraft: Are you sure you want to cancel the draft? All changes will be lost and cannot be recovered.
+    changeOwner: Change owner
+    changeOwnerWarning: Changing the owner of a portal may have consequences on permissions.
+    confirm: Confirm
+    confirmDeletePortal: Do you really want to delete the portal "{title}"? Deletion is permanent and data cannot be recovered.
+    defineIsReference: Define as reference template
+    deletePortal: Delete portal
+    deletingPortal: Deleting portal
+    enableMd2Compat: MD2 compatibility
+    enableWhiteLabel: Enable white label
+    errorChangingOwner: Error while changing the owner
+    errorDeletingPortal: Error while deleting the portal
+    errorUpdatingAdminConfig: Error while updating admin configuration
+    events: Events
+    manageContributions: Contribution management
+    manageDomainExposure: Manage domain exposure
+    no: No
+    ownerChanged: Owner changed!
+    portalDeleted: Portal deleted!
+    sensitiveOperation: Sensitive operation
+    validateDraft: Validate draft
+    draftValidated: The draft was validated.
+    draftCanceled: The draft was canceled.
+    viewDraft: View draft
+    viewPortal: View portal
+    viewPortalPages: View published pages on this portal
+    adminConfigUpdated: Admin configuration updated!
+    yes: Yes
+
+  fr:
+    administration: Administration
+    administrationConfiguration: Configuration super administrateur
+    cancel: Annuler
+    cancelDraft: Annuler le brouillon
+    cancelingDraft: Annulation du brouillon
+    confirmCancelDraft: Êtes-vous sûr de vouloir annuler le brouillon ? Tous les changements seront perdus et ne pourront pas être récupérés.
+    changeOwner: Changer le propriétaire
+    changeOwnerWarning: Changer le propriétaire d'un portail peut avoir des conséquences sur les permissions.
+    confirm: Confirmer
+    confirmDeletePortal: Voulez-vous vraiment supprimer le portail "{title}" ? La suppression est définitive et les données ne pourront pas être récupérées.
+    defineIsReference: Définir comme modèle de référence
+    deletePortal: Supprimer le portail
+    deletingPortal: Suppression du portail
+    enableMd2Compat: Compatibilité MD2
+    enableWhiteLabel: Activer la marque blanche
+    errorChangingOwner: Erreur lors du changement de propriétaire
+    errorDeletingPortal: Erreur lors de la suppression du portail
+    errorUpdatingAdminConfig: Erreur lors de la mise à jour de la configuration administrateur
+    events: Traçabilité
+    manageContributions: Gestion des contributions
+    manageDomainExposure: Exposition du domaine
+    no: Non
+    ownerChanged: Propriétaire changé !
+    portalDeleted: Portail supprimé !
+    sensitiveOperation: Opération sensible
+    validateDraft: Valider le brouillon
+    draftValidated: Le brouillon a été validé.
+    draftCanceled: Le brouillon a été annulé.
+    viewDraft: Voir le brouillon
+    viewPortal: Visiter le portail
+    viewPortalPages: Voir les pages publiées sur ce portail
+    adminConfigUpdated: Configuration administrateur mise à jour !
+    yes: Oui
+
+</i18n>
 
 <script setup lang="ts">
 import { mdiDelete, mdiFileReplace, mdiFileExport, mdiFileCancel, mdiOpenInNew, mdiShieldLinkVariant, mdiAccount, mdiAccountGroup, mdiClipboardTextClock, mdiShieldStar, mdiViewDashboardEdit } from '@mdi/js'
@@ -427,79 +500,6 @@ const updateAdminConfig = useAsyncAction(async (key: string, value: boolean) => 
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    administration: Administration
-    administrationConfiguration: Super admin configuration
-    cancel: Cancel
-    cancelDraft: Cancel draft
-    cancelingDraft: Canceling draft
-    confirmCancelDraft: Are you sure you want to cancel the draft? All changes will be lost and cannot be recovered.
-    changeOwner: Change owner
-    changeOwnerWarning: Changing the owner of a portal may have consequences on permissions.
-    confirm: Confirm
-    confirmDeletePortal: Do you really want to delete the portal "{title}"? Deletion is permanent and data cannot be recovered.
-    defineIsReference: Define as reference template
-    deletePortal: Delete portal
-    deletingPortal: Deleting portal
-    enableMd2Compat: MD2 compatibility
-    enableWhiteLabel: Enable white label
-    errorChangingOwner: Error while changing the owner
-    errorDeletingPortal: Error while deleting the portal
-    errorUpdatingAdminConfig: Error while updating admin configuration
-    events: Events
-    manageContributions: Contribution management
-    manageDomainExposure: Manage domain exposure
-    no: No
-    ownerChanged: Owner changed!
-    portalDeleted: Portal deleted!
-    sensitiveOperation: Sensitive operation
-    validateDraft: Validate draft
-    draftValidated: The draft was validated.
-    draftCanceled: The draft was canceled.
-    viewDraft: View draft
-    viewPortal: View portal
-    viewPortalPages: View published pages on this portal
-    adminConfigUpdated: Admin configuration updated!
-    yes: Yes
-
-  fr:
-    administration: Administration
-    administrationConfiguration: Configuration super administrateur
-    cancel: Annuler
-    cancelDraft: Annuler le brouillon
-    cancelingDraft: Annulation du brouillon
-    confirmCancelDraft: Êtes-vous sûr de vouloir annuler le brouillon ? Tous les changements seront perdus et ne pourront pas être récupérés.
-    changeOwner: Changer le propriétaire
-    changeOwnerWarning: Changer le propriétaire d'un portail peut avoir des conséquences sur les permissions.
-    confirm: Confirmer
-    confirmDeletePortal: Voulez-vous vraiment supprimer le portail "{title}" ? La suppression est définitive et les données ne pourront pas être récupérées.
-    defineIsReference: Définir comme modèle de référence
-    deletePortal: Supprimer le portail
-    deletingPortal: Suppression du portail
-    enableMd2Compat: Compatibilité MD2
-    enableWhiteLabel: Activer la marque blanche
-    errorChangingOwner: Erreur lors du changement de propriétaire
-    errorDeletingPortal: Erreur lors de la suppression du portail
-    errorUpdatingAdminConfig: Erreur lors de la mise à jour de la configuration administrateur
-    events: Traçabilité
-    manageContributions: Gestion des contributions
-    manageDomainExposure: Exposition du domaine
-    no: Non
-    ownerChanged: Propriétaire changé !
-    portalDeleted: Portail supprimé !
-    sensitiveOperation: Opération sensible
-    validateDraft: Valider le brouillon
-    draftValidated: Le brouillon a été validé.
-    draftCanceled: Le brouillon a été annulé.
-    viewDraft: Voir le brouillon
-    viewPortal: Visiter le portail
-    viewPortalPages: Voir les pages publiées sur ce portail
-    adminConfigUpdated: Configuration administrateur mise à jour !
-    yes: Oui
-
-</i18n>
 
 <style scoped>
 </style>

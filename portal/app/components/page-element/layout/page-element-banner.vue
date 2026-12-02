@@ -21,14 +21,21 @@
   >
     <v-container :class="['pt-' + (element.pt ?? 4), 'pb-' + (element.pb ?? 4), 'pl-' + (element.pl ?? 4), 'pr-' + (element.pr ?? 4)]">
       <slot
-        name="page-elements"
         :on-update="(newElements: PageElement[]) => ({...element, children: newElements})"
         :elements="element.children"
         :add-item-message="t('addBlock')"
+        name="page-elements"
       />
     </v-container>
   </v-sheet>
 </template>
+
+<i18n lang="yaml">
+  en:
+    addBlock: Add a block to the section
+  fr:
+    addBlock: Ajouter un bloc à la section
+</i18n>
 
 <script setup lang="ts">
 import type { PageElement, BannerElement } from '#api/types/page/index.ts'
@@ -52,13 +59,6 @@ const tintStrength = computed(() => element.background?.color ? (element.backgro
 const { showTopBreadcrumbs } = useNavigationStore()
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    addBlock: Add a block to the section
-  fr:
-    addBlock: Ajouter un bloc à la section
-</i18n>
 
 <style scoped>
 .banner-fluid {

@@ -9,8 +9,8 @@
         :label="t('showGrid')"
         color="success"
         density="compact"
-        hide-details
         class="flex-grow-0"
+        hide-details
       />
     </template>
     <div
@@ -21,6 +21,29 @@
     </div>
   </preview>
 </template>
+
+<i18n lang="yaml">
+  en:
+    footer: Footer
+    showGrid: Show the layout grid
+    row: Row
+    columnSingle: Single column
+    columnLeft: Left column
+    columnCenter: Center column
+    columnRight: Right column
+    wide: (wide)
+    narrow: (narrow)
+  fr:
+    footer: Pied de page
+    showGrid: Afficher la grille
+    row: Ligne
+    columnSingle: Colonne unique
+    columnLeft: Colonne de gauche
+    columnCenter: Colonne centrale
+    columnRight: Colonne de droite
+    wide: (large)
+    narrow: (étroite)
+</i18n>
 
 <script setup lang="ts">
 const { t } = useI18n()
@@ -106,26 +129,3 @@ const labels = computed(() => Object.fromEntries(
   content: var(--fgd-columnRight);
 }
 </style>
-
-<i18n lang="yaml">
-  en:
-    footer: Footer
-    showGrid: Show the layout grid
-    row: Row
-    columnSingle: Single column
-    columnLeft: Left column
-    columnCenter: Center column
-    columnRight: Right column
-    wide: (wide)
-    narrow: (narrow)
-  fr:
-    footer: Pied de page
-    showGrid: Afficher la grille
-    row: Ligne
-    columnSingle: Colonne unique
-    columnLeft: Colonne de gauche
-    columnCenter: Colonne centrale
-    columnRight: Colonne de droite
-    wide: (large)
-    narrow: (étroite)
-</i18n>

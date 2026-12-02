@@ -63,6 +63,17 @@
   </vjsf-page-elements>
 </template>
 
+<i18n lang="yaml">
+  en:
+    edit: Edit
+    insertAfter: Insert an element
+    sort: Move
+  fr:
+    edit: Modifier
+    insertAfter: Insérer un bloc
+    sort: Déplacer
+</i18n>
+
 <script setup lang="ts">
 import type { PageElement } from '#api/types/page-elements/index.ts'
 import type { Options as VjsfOptions } from '@koumoul/vjsf'
@@ -99,17 +110,6 @@ const vjsfOptions = computed<VjsfOptions>(() => ({
   context: { pages, adminMode: session.user.value.adminMode }
 }))
 </script>
-
-<i18n lang="yaml">
-  en:
-    edit: Edit
-    insertAfter: Insert an element
-    sort: Move
-  fr:
-    edit: Modifier
-    insertAfter: Insérer un bloc
-    sort: Déplacer
-</i18n>
 
 <style lang="css">
 .vjsf-list-dialog .vjsf-list-dialog-toolbar .v-spacer {

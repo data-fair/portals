@@ -1,6 +1,5 @@
 <template>
   <catalog-layout
-    catalog-type="events"
     :element="element"
     :context="context"
     :count-label="t('eventsCount', { count: itemsCount })"
@@ -12,6 +11,7 @@
     :sort="sort"
     :order="order"
     :sort-items="sortItems"
+    catalog-type="events"
     @go-to-page="goToPage"
     @load-more="loadMore(element.pagination?.position)"
     @update:sort="(v) => sort = v"
@@ -32,6 +32,19 @@
     </template>
   </catalog-layout>
 </template>
+
+<i18n lang="yaml">
+  en:
+    eventsCount: 'No event | {count} event | {count} events'
+    sort:
+      title: Alphabetical order
+      startDate: Start date
+  fr:
+    eventsCount: "Aucun événement | {count} événement | {count} événements"
+    sort:
+      title: Ordre alphabétique
+      startDate: Date de début
+</i18n>
 
 <script setup lang="ts">
 import type { PageConfig } from '#api/types/page-config'
@@ -83,16 +96,3 @@ const sortItems = [
   { title: t('sort.startDate'), value: 'startDate' }
 ]
 </script>
-
-<i18n lang="yaml">
-  en:
-    eventsCount: 'No event | {count} event | {count} events'
-    sort:
-      title: Alphabetical order
-      startDate: Start date
-  fr:
-    eventsCount: "Aucun événement | {count} événement | {count} événements"
-    sort:
-      title: Ordre alphabétique
-      startDate: Date de début
-</i18n>

@@ -56,6 +56,13 @@
   </v-list>
 </template>
 
+<i18n lang="yaml">
+  en:
+    newWindow: New window
+  fr:
+    newWindow: Nouvelle fenêtre
+</i18n>
+
 <script setup lang="ts">
 import type { MenuItem } from '#api/types/portal'
 import { mdiChevronRight } from '@mdi/js'
@@ -91,10 +98,3 @@ function isItemActive (item: MenuItem): boolean {
   opacity: calc((var(--v-activated-opacity) + var(--v-focus-opacity)) * var(--v-theme-overlay-multiplier));
 }
 </style>
-
-<i18n lang="yaml">
-  en:
-    newWindow: New window
-  fr:
-    newWindow: Nouvelle fenêtre
-</i18n>

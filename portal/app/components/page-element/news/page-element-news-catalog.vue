@@ -1,6 +1,5 @@
 <template>
   <catalog-layout
-    catalog-type="news"
     :element="element"
     :context="context"
     :count-label="t('newsCount', { count: itemsCount })"
@@ -12,6 +11,7 @@
     :sort="sort"
     :order="order"
     :sort-items="sortItems"
+    catalog-type="news"
     @go-to-page="goToPage"
     @load-more="loadMore(element.pagination?.position)"
     @update:sort="(v) => sort = v"
@@ -32,6 +32,19 @@
     </template>
   </catalog-layout>
 </template>
+
+<i18n lang="yaml">
+  en:
+    newsCount: 'No article | {count} article | {count} articles'
+    sort:
+      title: Alphabetical order
+      date: Publication date
+  fr:
+    newsCount: "Aucune actualité | {count} actualité | {count} actualités"
+    sort:
+      title: Ordre alphabétique
+      date: Date de publication
+</i18n>
 
 <script setup lang="ts">
 import type { PageConfig } from '#api/types/page-config'
@@ -76,16 +89,3 @@ const sortItems = [
   { title: t('sort.date'), value: 'date' }
 ]
 </script>
-
-<i18n lang="yaml">
-  en:
-    newsCount: 'No article | {count} article | {count} articles'
-    sort:
-      title: Alphabetical order
-      date: Publication date
-  fr:
-    newsCount: "Aucune actualité | {count} actualité | {count} actualités"
-    sort:
-      title: Ordre alphabétique
-      date: Date de publication
-</i18n>
