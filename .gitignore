@@ -15,7 +15,6 @@ playwright-report/
 # agent working files
 docs/superpowers/
 .superpowers/
-.playwright-mcp/
 
 # portals
 ui/src/components/vjsf
