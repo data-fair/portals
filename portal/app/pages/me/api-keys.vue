@@ -40,6 +40,6 @@
 import { mdiCloudKey } from '@mdi/js'
 const session = useSessionAuthenticated()
 const { t } = useI18n()
-useNavigationStore().clearBreadcrumbs()
+useNavigationStore().setBreadcrumbs([{ title: t('apiKeys') }])
 useHead({ title: t('apiKeys') })
 </script>

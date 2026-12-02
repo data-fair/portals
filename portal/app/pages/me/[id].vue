@@ -21,6 +21,6 @@ const route = useRoute()
 const { portalConfig } = usePortalStore()
 const page = computed(() => portalConfig.value.personal.accountPages.find(p => p.id === route.params.id))
 
-useNavigationStore().clearBreadcrumbs()
+useNavigationStore().setBreadcrumbs(page.value ? [{ title: page.value.title }] : [])
 useHead({ title: page.value?.title })
 </script>

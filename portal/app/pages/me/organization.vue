@@ -23,6 +23,6 @@
 const session = useSessionAuthenticated()
 const { origin } = useRequestURL()
 const { t } = useI18n()
-useNavigationStore().clearBreadcrumbs()
+useNavigationStore().setBreadcrumbs([{ title: t('organization') }])
 useHead({ title: t('organization') })
 </script>

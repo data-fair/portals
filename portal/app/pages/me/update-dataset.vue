@@ -28,6 +28,6 @@ const portalOwner = computed(() => {
   return owner
 })
 
-useNavigationStore().clearBreadcrumbs()
+useNavigationStore().setBreadcrumbs([{ title: t('contribute') }])
 useHead({ title: t('contribute') })
 </script>

@@ -21,6 +21,6 @@
 
 <script setup lang="ts">
 const { t } = useI18n()
-useNavigationStore().clearBreadcrumbs()
+useNavigationStore().setBreadcrumbs([{ title: t('myAccount') }])
 useHead({ title: t('myAccount') })
 </script>
