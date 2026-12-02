@@ -51,7 +51,7 @@ npm run test -- path/to/file      # specific file
 ```
 
 Tests are organized under `tests/features/<topic>/<name>.{unit,api,e2e}.spec.ts`; api and e2e
-specs import `test` / `expect` from `tests/fixtures/login.ts` (manager, API login) or
+specs import `test` / `expect` from `tests/fixtures/login.ts` (manager, the API login of `@data-fair/lib-node/playwright-login.js`) or
 `tests/fixtures/portal.ts` (public portal, extends it). The `state-setup` project checks that the
 dev API is up, `e2e-warmup` visits the portal and the heavy manager routes once so the nuxt and
 vite first-hit costs are paid before the e2e tests. On a failure the api, ui and portal pane logs
