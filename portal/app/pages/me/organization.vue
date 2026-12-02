@@ -7,6 +7,8 @@
   <d-frame-wrapper
     :iframe-title="t('organization')"
     :src="`/simple-directory/organization/${session.account.value.id}?redirect=${encodeURIComponent(origin + '/me/account')}&main_redirect=${encodeURIComponent(origin + '/data-fair')}`"
+    class="fill-height"
+    resize="no"
   />
 </template>
 

@@ -7,6 +7,8 @@
   <d-frame-wrapper
     :iframe-title="t('myAccount')"
     src="/simple-directory/me"
+    class="fill-height"
+    resize="no"
   />
 </template>
 
