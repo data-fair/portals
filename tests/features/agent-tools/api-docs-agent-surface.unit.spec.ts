@@ -130,6 +130,13 @@ test.describe('agent surface of the api docs', () => {
     assert.equal(openWorld('preview_portal_page'), true)
   })
 
+  test('putting a draft live is destructive, saving a draft is not', async () => {
+    const toolSet = await loadSurface()
+    const destructive = (name: string) => toolSet.tools.find(t => t.name === name)?.annotations?.destructiveHint
+    for (const name of ['publish_portal_config', 'publish_page', 'publish_reuse']) assert.equal(destructive(name), true, name)
+    for (const name of ['form_saveForm', 'update_reuse']) assert.notEqual(destructive(name), true, name)
+  })
+
   test('the form tools serve both forms, narrowed to the one form a token is granted', async () => {
     const toolSet = await loadSurface()
     const formTool = (scopes: string[] | undefined, name: string) => toolsForScopes(toolSet, scopes).tools.find(t => t.name === name)
