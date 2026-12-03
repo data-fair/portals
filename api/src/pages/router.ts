@@ -169,15 +169,29 @@ router.get('/:id/preview', requireOperationScope('previewPage'), async (req, res
   const draft = booleanQuery(query.draft, 'draft', true)
   const fullPage = booleanQuery(query.fullPage, 'fullPage', false)
   if (query.viewport !== undefined && query.viewport !== 'desktop' && query.viewport !== 'mobile') throw httpError(400, 'query parameter "viewport" must be desktop or mobile')
-  const portalId = query.portal ?? page.portals[0] ?? page.requestedPortals[0]
-  if (!portalId) throw httpError(400, 'the page is attached to no portal and requested on none: there is nothing to render it on')
-  if (typeof portalId !== 'string' || (!page.portals.includes(portalId) && !page.requestedPortals.includes(portalId))) {
-    throw httpError(400, `the page is not attached to portal "${String(portalId)}" nor requested on it`)
+  if (query.portal !== undefined && typeof query.portal !== 'string') throw httpError(400, 'query parameter "portal" must be a portal id')
+  const ownerFilter = { 'owner.type': page.owner.type, 'owner.id': page.owner.id }
+  let portalId: string | undefined = query.portal ?? page.portals[0] ?? page.requestedPortals[0]
+  // a draft only takes its theme from the portal, as in the editor's « Portail de prévisualisation »: any portal
+  // of the page's owner, so that a page attached nowhere (all a pages:write session can make) can be reviewed
+  if (!portalId && draft) portalId = (await mongo.portals.findOne(ownerFilter, { projection: { _id: 1 }, sort: { _id: 1 } }))?._id
+  if (!portalId) {
+    throw httpError(400, draft
+      ? 'the owner of the page has no portal: there is no theme to render it with'
+      : 'the page is attached to no portal: its published version is served nowhere, use draft=true')
   }
   // the published page is only served by the portals it is attached to
-  if (!draft && !page.portals.includes(portalId)) throw httpError(400, `the page is not published on portal "${portalId}" (only requested): use draft=true`)
-  const portal = await mongo.portals.findOne({ _id: portalId }, { projection: { _id: 1, ingress: 1 } })
+  if (!draft && !page.portals.includes(portalId)) {
+    throw httpError(400, page.requestedPortals.includes(portalId)
+      ? `the page is not published on portal "${portalId}" (only requested): use draft=true`
+      : `the page is not attached to portal "${portalId}": use draft=true`)
+  }
+  const portal = await mongo.portals.findOne({ _id: portalId }, { projection: { _id: 1, ingress: 1, owner: 1 } })
   if (!portal) throw httpError(404, `portal "${portalId}" not found`)
+  const linked = page.portals.includes(portalId) || page.requestedPortals.includes(portalId)
+  if (!linked && (portal.owner.type !== page.owner.type || portal.owner.id !== page.owner.id)) {
+    throw httpError(400, `portal "${portalId}" does not belong to the owner of the page`)
+  }
 
   // the draft renders on the manager of the caller's site; computed before the budget, it may refuse
   const managerUrl = draft ? reqSiteUrl(req) + '/portals-manager' : ''

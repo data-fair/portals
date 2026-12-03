@@ -70,16 +70,39 @@ test.describe('GET /pages/:id/preview', () => {
     assert.equal(await statusOf(outsider.get(`/api/pages/${page._id}/preview`)), 403)
   })
 
-  test('refuses a portal the page is not attached to', async () => {
+  test('refuses a portal of another owner, and the published page on a portal it is not attached to', async () => {
     const { page } = await seed()
+    const foreign = (await outsider.post('/api/portals', { config: { title: 'Foreign', menu: { children: [] } } })).data
+    assert.equal(await statusOf(orgAdmin.get(`/api/pages/${page._id}/preview`, { params: { portal: foreign._id } })), 400)
     const other = (await orgAdmin.post('/api/portals', { config: { title: 'Other', menu: { children: [] } } })).data
-    assert.equal(await statusOf(orgAdmin.get(`/api/pages/${page._id}/preview`, { params: { portal: other._id } })), 400)
+    assert.equal(await statusOf(orgAdmin.get(`/api/pages/${page._id}/preview`, { params: { portal: other._id, draft: false } })), 400)
     assert.equal(await statusOf(orgAdmin.get(`/api/pages/${page._id}/preview`, { params: { draft: 'maybe' } })), 400)
   })
 
-  test('a page attached to no portal cannot be previewed', async () => {
+  test('a page of an owner without any portal cannot be previewed', async () => {
     const page = (await orgAdmin.post('/api/pages', { type: 'generic', config: { title: 'Alone', elements: [], genericMetadata: { slug: 'alone' } } })).data
-    assert.equal(await statusOf(orgAdmin.get(`/api/pages/${page._id}/preview`)), 400)
+    const res = await orgAdmin.get(`/api/pages/${page._id}/preview`).catch(err => err)
+    assert.equal(res.status, 400)
+    assert.match(String(res.data), /no portal/)
+  })
+
+  test('the published page of a page attached to no portal cannot be previewed', async () => {
+    await orgAdmin.post('/api/portals', { config: { title: 'P', menu: { children: [] } } })
+    const page = (await orgAdmin.post('/api/pages', { type: 'generic', config: { title: 'Alone', elements: [], genericMetadata: { slug: 'alone' } } })).data
+    assert.equal(await statusOf(orgAdmin.get(`/api/pages/${page._id}/preview`, { params: { draft: false } })), 400)
+  })
+
+  test('the draft of a page attached to no portal renders with the theme of a portal of its owner', async () => {
+    skipUnlessRenderable()
+    const portal = (await orgAdmin.post('/api/portals', { config: { title: 'P', menu: { children: [] } } })).data
+    // a pages:write session: it can neither attach the page to a portal nor request it on one
+    const writer = await nhiSession('pages:write portals:read')
+    const page = (await writer.bearerAx.post('/api/pages', { type: 'generic', config: { title: 'Alone', elements: [], genericMetadata: { slug: 'alone' } } })).data
+    await writer.bearerAx.patch(`/api/pages/${page._id}`, { draftConfig: { title: 'Alone', elements: [{ type: 'text', content: 'Brouillon sans portail.' }], genericMetadata: { slug: 'alone' } } })
+    const res = await writer.bearerAx.get(`/api/pages/${page._id}/preview`)
+    assert.equal(res.status, 200)
+    assert.equal(res.data.report.url, `http://${baseHost}/portals-manager/pages/${page._id}/preview?portal=${portal._id}`)
+    assert.match(res.data.text, /Brouillon sans portail/)
   })
 
   test('renders the draft of the page as the editor previews it', async () => {

@@ -15,7 +15,7 @@ const titles: Record<string, string> = { fr: 'Prévisualiser la page', en: 'Prev
 export function usePagePreviewWebMCP (pageId: string, page: Ref<Page | null | undefined>, previewPortalId: Ref<string | null | undefined>, locale: Ref<string>) {
   useAgentTool({
     name: 'preview_page',
-    description: 'Render this page as a visitor would and return a screenshot, the page\'s accessibility snapshot and what went wrong (console errors, failed API calls, timeout). Console warnings are only counted and never matter: ignore them. The screenshot is for you: the person never sees it, so say you looked at it, never that you displayed it (« j\'ai affiché » sends them looking for it on screen), describe what it shows, and to let them see the page themselves point to « Aperçu (brouillon) » (the draft) or « Voir sur <portal> » (the published page) on the page screen. By default it renders the saved draft as the page editor previews it: the blocks with the portal\'s theme, without the portal\'s header and footer, catalogs showing placeholder items. With draft=false it renders the published page on the portal. It renders signed in with the person\'s session: the portal\'s header shows the account\'s menu where an anonymous visitor sees « Se connecter », and content restricted to the account shows too; say so when the person asks how visitors see the page. Only a page attached to a portal, or whose publication is requested on one, can be rendered. Use it to check a change renders as intended, before the person validates the draft.',
+    description: 'Render this page in a browser and return a screenshot, the page\'s accessibility snapshot and what went wrong (console errors, failed API calls, timeout). Console warnings are only counted and never matter: ignore them. The screenshot is for you: the person never sees it, so say you looked at it, never that you displayed it (« j\'ai affiché » sends them looking for it on screen), describe what it shows, and to let them see the page themselves point to « Aperçu (brouillon) » (the draft) or « Voir sur <portal> » (the published page) on the page screen. By default it renders the saved draft as the page editor previews it: the blocks with the portal\'s theme, without the portal\'s header and footer, catalogs showing placeholder items. With draft=false it renders the published page on the portal. It renders signed in with the person\'s session: the portal\'s header shows the account\'s menu where an anonymous visitor sees « Se connecter », and content restricted to the account shows too: a dataset or an application that is not public appears filled here and empty or in error for visitors, so never conclude from the render that visitors see it; say so when the person asks how visitors see the page. The published page renders only on a portal the page is attached to. Use it to check a change renders as intended, before the person validates the draft.',
     annotations: { title: titles[locale.value] ?? titles.en, readOnlyHint: true },
     inputSchema: {
       type: 'object' as const,
@@ -30,9 +30,10 @@ export function usePagePreviewWebMCP (pageId: string, page: Ref<Page | null | un
       if (params.draft !== undefined) query.draft = String(params.draft)
       if (params.viewport) query.viewport = params.viewport
       if (params.fullPage !== undefined) query.fullPage = String(params.fullPage)
-      // the portal of « Portail de prévisualisation » when the page can be rendered on it, else the server's default
+      // the portal of « Portail de prévisualisation »: the theme of a draft, any portal of the owner; the published
+      // page only on a portal it is attached to, else the server's default
       const portal = previewPortalId.value
-      if (portal && (page.value?.portals.includes(portal) || page.value?.requestedPortals?.includes(portal))) query.portal = portal
+      if (portal && (params.draft !== false || page.value?.portals.includes(portal))) query.portal = portal
       try {
         const res = await ofetch<PreviewResult>(`${$apiPath}/pages/${encodeURIComponent(pageId)}/preview`, { query })
         return { content: [{ type: 'text' as const, text: res.text }, { type: 'image' as const, data: res.image.data, mimeType: res.image.mediaType }] }
