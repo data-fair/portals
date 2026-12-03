@@ -69,7 +69,7 @@ test.describe('agent host state of the editors', () => {
     })).data
     await goToWithAuth(`/portals-manager/pages/${createdPage._id}?tab=publications`, 'test_portals_admin')
     await expect.poll(async () => (await readAgentState(page)).publication ?? '', { timeout: 30_000 }).toContain('published on no portal')
-    await page.getByRole('checkbox', { name: 'Publié' }).first().check()
+    await page.getByRole('checkbox', { name: 'Publié' }).first().click()
     await expect.poll(async () => (await readAgentState(page)).publication ?? '').toContain('published on: Publication Portal (its editor')
   })
 
