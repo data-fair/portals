@@ -24,8 +24,8 @@
             v-if="dataset.previews && dataset.previews.length > 1"
             v-model="selectedPreview"
             :items="previewItems"
-            item-value="href"
             :label="t('previewType')"
+            item-value="href"
             hide-details
           />
         </v-col>
@@ -46,31 +46,6 @@
     />
   </layout-preview>
 </template>
-
-<script setup lang="ts">
-import type { Dataset } from '#api/types/index.ts'
-import { mdiCodeTags } from '@mdi/js'
-
-const { dataset } = defineProps<{
-  dataset: Pick<Dataset, 'id' | 'slug' | 'title' | 'previews'>
-}>()
-const { t } = useI18n()
-const { portalConfig } = usePortalStore()
-
-const previewItems = dataset.previews?.map(preview => {
-  let title = preview.title
-  if (preview.id === 'table') title = t('preview.table')
-  else if (preview.id === 'map') title = t('preview.map')
-  else if (preview.id === 'map-bounds') title = t('preview.mapBounds')
-  return { ...preview, title }
-}) || []
-
-const selectedPreview = ref<string | undefined>(previewItems[0]?.href)
-const stateUrl = ref(previewItems[0]?.href)
-const storeState = (state: { detail: [string, string] }) => {
-  stateUrl.value = state.detail[1]
-}
-</script>
 
 <i18n lang="yaml">
   en:
@@ -96,3 +71,28 @@ const storeState = (state: { detail: [string, string] }) => {
       map: Carte
       mapBounds: Enveloppe géographique
 </i18n>
+
+<script setup lang="ts">
+import type { Dataset } from '#api/types/index.ts'
+import { mdiCodeTags } from '@mdi/js'
+
+const { dataset } = defineProps<{
+  dataset: Pick<Dataset, 'id' | 'slug' | 'title' | 'previews'>
+}>()
+const { t } = useI18n()
+const { portalConfig } = usePortalStore()
+
+const previewItems = dataset.previews?.map(preview => {
+  let title = preview.title
+  if (preview.id === 'table') title = t('preview.table')
+  else if (preview.id === 'map') title = t('preview.map')
+  else if (preview.id === 'map-bounds') title = t('preview.mapBounds')
+  return { ...preview, title }
+}) || []
+
+const selectedPreview = ref<string | undefined>(previewItems[0]?.href)
+const stateUrl = ref(previewItems[0]?.href)
+const storeState = (state: { detail: [string, string] }) => {
+  stateUrl.value = state.detail[1]
+}
+</script>

@@ -238,7 +238,7 @@ test.describe('SEO / indexation', () => {
     expect(root.anchor).toContain('/data-fair/api/v1')
     expect(root['service-desc'][0].href).toContain('/api-docs.json')
     expect(root['service-doc'][0].href).toContain('/catalog-api-doc')
-    expect(root.status[0].href).toContain('/ping')
+    expect(root.status[0].href).toContain('/data-fair/api/v1/platform/ping')
     expect(root.collection[0].href).toContain('/datasets')
 
     const ko = await request.get(portalUrl(hidden._id) + '/.well-known/api-catalog')

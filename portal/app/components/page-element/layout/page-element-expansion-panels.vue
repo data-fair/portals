@@ -35,10 +35,10 @@
         <template #text>
           <div :class="element.keepTextSize ? 'text-body-large' : 'text-body-medium'">
             <slot
-              name="page-elements"
               :on-update="(newElements: PageElement[]) => onPanelsChildrenUpdate(newElements, i)"
               :elements="panel.children"
               :add-item-message="t('addBlock')"
+              name="page-elements"
             />
           </div>
         </template>
@@ -46,6 +46,13 @@
     </template>
   </v-expansion-panels>
 </template>
+
+<i18n lang="yaml">
+  en:
+    addBlock: Add a block to the panel
+  fr:
+    addBlock: Ajouter un bloc au panneau
+</i18n>
 
 <script setup lang="ts">
 import type { ExpansionPanelsElement, PageElement } from '#api/types/page-elements/index.ts'
@@ -74,10 +81,3 @@ const onPanelsChildrenUpdate = (newElements: PageElement[], i: number) => {
 }
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    addBlock: Add a block to the panel
-  fr:
-    addBlock: Ajouter un bloc au panneau
-</i18n>

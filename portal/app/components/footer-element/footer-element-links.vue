@@ -12,9 +12,9 @@
       >
         <NuxtLink
           :to="resolveLink(link)"
-          :target="link.type === 'external' && link.target ? '_blank' : undefined"
-          :rel="linkRel(resolveLink(link), link.type === 'external' && link.target)"
-          :title="link.type === 'external' && link.target ? resolveLinkTitle(link, locale) + ' - ' + t('newWindow') : undefined"
+          :target="link.type === 'external' && (link.target ?? true) ? '_blank' : undefined"
+          :rel="linkRel(resolveLink(link), link.type === 'external' && (link.target ?? true))"
+          :title="link.type === 'external' && (link.target ?? true) ? resolveLinkTitle(link, locale) + ' - ' + t('newWindow') : undefined"
           class="simple-link d-flex align-center"
         >
           <span class="d-flex align-center">
@@ -43,9 +43,9 @@
       >
         <NuxtLink
           :to="resolveLink(link)"
-          :target="link.type === 'external' && link.target ? '_blank' : undefined"
-          :rel="linkRel(resolveLink(link), link.type === 'external' && link.target)"
-          :title="link.type === 'external' && link.target ? resolveLinkTitle(link, locale) + ' - ' + t('newWindow') : undefined"
+          :target="link.type === 'external' && (link.target ?? true) ? '_blank' : undefined"
+          :rel="linkRel(resolveLink(link), link.type === 'external' && (link.target ?? true))"
+          :title="link.type === 'external' && (link.target ?? true) ? resolveLinkTitle(link, locale) + ' - ' + t('newWindow') : undefined"
           class="simple-link d-flex align-center"
         >
           <span class="d-flex align-center">
@@ -81,9 +81,9 @@
       >
         <NuxtLink
           :to="resolveLink(link)"
-          :target="link.type === 'external' && link.target ? '_blank' : undefined"
-          :rel="linkRel(resolveLink(link), link.type === 'external' && link.target)"
-          :title="link.type === 'external' && link.target ? resolveLinkTitle(link, locale) + ' - ' + t('newWindow') : undefined"
+          :target="link.type === 'external' && (link.target ?? true) ? '_blank' : undefined"
+          :rel="linkRel(resolveLink(link), link.type === 'external' && (link.target ?? true))"
+          :title="link.type === 'external' && (link.target ?? true) ? resolveLinkTitle(link, locale) + ' - ' + t('newWindow') : undefined"
           class="simple-link d-flex align-center"
         >
           <span class="d-flex align-center">
@@ -101,6 +101,13 @@
     </v-row>
   </div>
 </template>
+
+<i18n lang="yaml">
+  en:
+    newWindow: New window
+  fr:
+    newWindow: Nouvelle fenêtre
+</i18n>
 
 <script setup lang="ts">
 import type { FooterLinksElement } from '#api/types/footer-elements/index.ts'
@@ -122,10 +129,3 @@ const { resolveLink, resolveLinkTitle, linkRel } = useNavigationStore()
   row-gap: 4px;
 }
 </style>
-
-<i18n lang="yaml">
-  en:
-    newWindow: New window
-  fr:
-    newWindow: Nouvelle fenêtre
-</i18n>

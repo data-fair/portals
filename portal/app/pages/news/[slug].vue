@@ -19,6 +19,19 @@
   </layout-page>
 </template>
 
+<i18n lang="yaml">
+  en:
+    backToNews: Go to News List
+    news: News
+    newsNotFound: The requested news article was not found
+    newsError: An error occurred while loading the news article
+  fr:
+    backToNews: Aller à la liste des actualités
+    news: Actualité
+    newsNotFound: L'actualité demandée n'a pas été trouvée
+    newsError: Une erreur est survenue lors du chargement de l'actualité
+</i18n>
+
 <script setup lang="ts">
 import type { PageConfig } from '#api/types/page'
 import type { LinkItem } from '#api/types/portal'
@@ -78,16 +91,3 @@ useJsonLd(() => {
   })
 })
 </script>
-
-<i18n lang="yaml">
-  en:
-    backToNews: Go to News List
-    news: News
-    newsNotFound: The requested news article was not found
-    newsError: An error occurred while loading the news article
-  fr:
-    backToNews: Aller à la liste des actualités
-    news: Actualité
-    newsNotFound: L'actualité demandée n'a pas été trouvée
-    newsError: Une erreur est survenue lors du chargement de l'actualité
-</i18n>

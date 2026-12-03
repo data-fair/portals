@@ -39,6 +39,13 @@
   </v-dialog>
 </template>
 
+<i18n lang="yaml">
+  en:
+    close: Close
+  fr:
+    close: Fermer
+</i18n>
+
 <script setup lang="ts">
 import type { DatasetCard } from '#api/types/portal/index.js'
 import { mdiClose } from '@mdi/js'
@@ -72,10 +79,3 @@ if (trackDialog) {
   })
 }
 </script>
-
-<i18n lang="yaml">
-  en:
-    close: Close
-  fr:
-    close: Fermer
-</i18n>

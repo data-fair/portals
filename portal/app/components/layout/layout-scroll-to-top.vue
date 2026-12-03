@@ -7,15 +7,23 @@
       v-scroll="onScroll"
       :title="t('scrollToTop')"
       :icon="mdiChevronUp"
+      :style="aboveAgentChatFab ? 'margin-bottom: 80px !important' : ''"
       position="fixed"
       location="bottom right"
       color="primary"
       class="ma-4"
-      :style="aboveAgentChatFab ? 'margin-bottom: 80px !important' : ''"
       @click="scrollToTop"
     />
   </v-fab-transition>
 </template>
+
+<i18n lang="yaml">
+  en:
+    scrollToTop: 'Scroll to top'
+
+  fr:
+    scrollToTop: 'Remonter au début de la page'
+</i18n>
 
 <script setup lang="ts">
 import { mdiChevronUp } from '@mdi/js'
@@ -45,11 +53,3 @@ const onScroll = () => {
   showButton.value = top > scrollThreshold
 }
 </script>
-
-<i18n lang="yaml">
-  en:
-    scrollToTop: 'Scroll to top'
-
-  fr:
-    scrollToTop: 'Remonter au début de la page'
-</i18n>

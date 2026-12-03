@@ -27,7 +27,7 @@
       <v-row>
         <!-- Dataset image and description -->
         <v-col
-          :md="portalConfig.datasets.page.metadata?.location === 'right' ? 8 : 12"
+          :md="(portalConfig.datasets.page.metadata?.location ?? 'right') === 'right' ? 8 : 12"
           cols="12"
         >
           <v-img
@@ -46,8 +46,8 @@
 
         <!-- Metadata -->
         <v-col
-          :md="portalConfig.datasets.page.metadata?.location === 'right' ? 4 : 12"
-          :class="portalConfig.datasets.page.metadata?.location === 'top' ? 'order-md-first' : 'order-md-1'"
+          :md="(portalConfig.datasets.page.metadata?.location ?? 'right') === 'right' ? 4 : 12"
+          :class="(portalConfig.datasets.page.metadata?.location ?? 'right') === 'top' ? 'order-md-first' : 'order-md-1'"
           cols="12"
         >
           <dataset-metadata
@@ -66,10 +66,10 @@
         >
           <v-col cols="12">
             <NuxtLink
-              class="simple-link"
               :to="attachment.url"
               :title="(attachment.title || attachment.name) + ' - ' + t('newWindow')"
               :rel="linkRel(attachment.url, true)"
+              class="simple-link"
               target="_blank"
             >
               {{ attachment.title || attachment.name }}
@@ -81,8 +81,8 @@
             <d-frame-wrapper
               :iframe-title="attachment.title || attachment.name"
               :src="attachment.url"
-              aspect-ratio
               class="mt-2"
+              aspect-ratio
             />
           </v-col>
         </v-row>
@@ -101,9 +101,9 @@
         />
 
         <v-sheet
+          class="mb-4"
           border
           rounded
-          class="mb-4"
         >
           <v-tabs v-model="dataTab">
             <v-tab value="table">
@@ -160,7 +160,7 @@
       </template>
 
       <!-- Applications section -->
-      <template v-if="portalConfig.datasets.page.applications?.display && portalConfig.datasets.page.applications?.display !== 'none' && orderedApplications.length">
+      <template v-if="(portalConfig.datasets.page.applications?.display ?? 'side-by-side') !== 'none' && orderedApplications.length">
         <page-element-title
           :element="{
             type: 'title',
@@ -198,8 +198,8 @@
           >
             <v-col cols="12">
               <NuxtLink
-                class="simple-link"
                 :to="`/applications/${app.slug}`"
+                class="simple-link"
               >
                 {{ app.title }}
                 <v-icon
@@ -230,8 +230,8 @@
             <template v-if="app.preferLargeDisplay">
               <v-col cols="12">
                 <NuxtLink
-                  class="simple-link"
                   :to="`/applications/${app.slug}`"
+                  class="simple-link"
                 >
                   {{ app.title }}
                   <v-icon
@@ -258,8 +258,8 @@
             <template v-else>
               <v-col
                 :md="6"
-                cols="12"
                 :class="index % 2 === 0 ? 'order-md-first' : 'order-md-1'"
+                cols="12"
               >
                 <d-frame-wrapper
                   :iframe-title="`${t('application')} - ${app.title}`"
@@ -273,8 +273,8 @@
                 cols="12"
               >
                 <NuxtLink
-                  class="simple-link"
                   :to="`/applications/${app.slug}`"
+                  class="simple-link"
                 >
                   {{ app.title }}
                   <v-icon
@@ -333,7 +333,7 @@
 
       <!-- Related datasets section -->
       <template
-        v-if="portalConfig.datasets.page.relatedDatasets?.display && portalConfig.datasets.page.relatedDatasets?.display !== 'none' && relatedDatasets.length"
+        v-if="(portalConfig.datasets.page.relatedDatasets?.display ?? 'card') !== 'none' && relatedDatasets.length"
       >
         <page-element-title
           :element="{
@@ -349,7 +349,7 @@
           <v-col
             v-for="(relatedDataset, i) in relatedDatasetsFetch.data.value?.results"
             :key="i"
-            :md="12 / (portalConfig.datasets.page.relatedDatasets.columns || 3)"
+            :md="12 / (portalConfig.datasets.page.relatedDatasets?.columns || 2)"
             cols="12"
           >
             <dataset-card
@@ -380,6 +380,44 @@
   </layout-page>
 </template>
 
+<i18n lang="yaml">
+  en:
+    newWindow: New window
+    application: Application
+    backToDatasets: Go to datasets catalog
+    dataset: Dataset
+    datasetNotFound: The requested dataset was not found
+    datasetError: An error occurred while loading the dataset
+    reuseInvitation: Would you like to share a reuse of this data? Go to your {0}.
+    personalSpace: personal space
+    sections:
+      application: Linked application | Linked applications
+      reuse: Linked reuse | Linked reuse | Linked reuses
+      relatedDatasets: Related dataset | Related dataset | Related datasets
+      data: Data
+      map: Map
+      schema: Schema
+      table: Table
+
+  fr:
+    newWindow: Nouvelle fenêtre
+    application: Visualisation
+    backToDatasets: Aller au catalogue de données
+    dataset: Jeu de données
+    datasetNotFound: Le jeu de données demandé n'a pas été trouvé
+    datasetError: Une erreur est survenue lors du chargement du jeu de données
+    reuseInvitation: Vous souhaitez faire connaitre une réutilisation de cette donnée ? Rendez vous dans votre {0}.
+    personalSpace: espace personnel
+    sections:
+      application: Visualisation associée | Visualisation associée | Visualisations associées
+      reuse: Réutilisation associée | Réutilisation associée | Réutilisations associées
+      relatedDatasets: Voir plus
+      data: Données
+      map: Carte
+      schema: Schéma
+      table: Tableau
+</i18n>
+
 <script setup lang="ts">
 import type { Application, Dataset } from '#api/types/index.ts'
 import type { Reuse } from '#api/types/reuse/index.js'
@@ -394,7 +432,7 @@ type BreadcrumbItem = NonNullable<VBreadcrumbs['$props']['items']>[number]
 const { t } = useI18n()
 const route = useRoute<'/datasets/[ref]'>()
 const { portal, portalConfig } = usePortalStore()
-const headerHasTitle = computed(() => !!(portalConfig.value.header?.show && portalConfig.value.header?.showTitle))
+const headerHasTitle = computed(() => !!((portalConfig.value.header?.show ?? true) && (portalConfig.value.header?.showTitle ?? true)))
 const mainTitleTag = computed<HeadingTag>(() => headerHasTitle.value ? 'h2' : 'h1')
 const sectionTitleTag = computed<HeadingTag>(() => headerHasTitle.value ? 'h3' : 'h2')
 const { setBreadcrumbs, linkRel, annotateLinks } = useNavigationStore()
@@ -515,13 +553,13 @@ const errorTitle = computed(() => {
 
 const thumbnailUrl = computed(() => {
   const cardConfig = portalConfig.value.datasets.card
-  if (!cardConfig.thumbnail?.show || !dataset.value) return undefined
+  if (!(cardConfig.thumbnail?.show ?? true) || !dataset.value) return undefined
   if (dataset.value.image) return dataset.value.image
-  if (cardConfig.thumbnail.useTopic && dataset.value.topics?.[0]?.id) {
+  if (cardConfig.thumbnail?.useTopic && dataset.value.topics?.[0]?.id) {
     const topicConfig = portalConfig.value.topics?.find((t) => t.id === dataset.value!.topics![0]!.id)
     if (topicConfig?.thumbnail) return getPortalImageSrc(topicConfig.thumbnail, false)
   }
-  if (cardConfig.thumbnail.useApplication && dataset.value.extras?.applications?.[0]) {
+  if (cardConfig.thumbnail?.useApplication && dataset.value.extras?.applications?.[0]) {
     return `/data-fair/api/v1/applications/${dataset.value.extras.applications[0].id}/capture?updatedAt=${dataset.value.extras.applications[0].updatedAt}`
   }
   if (cardConfig.thumbnail?.default) return getPortalImageSrc(cardConfig.thumbnail.default, false)
@@ -626,41 +664,3 @@ useJsonLd(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    newWindow: New window
-    application: Application
-    backToDatasets: Go to datasets catalog
-    dataset: Dataset
-    datasetNotFound: The requested dataset was not found
-    datasetError: An error occurred while loading the dataset
-    reuseInvitation: Would you like to share a reuse of this data? Go to your {0}.
-    personalSpace: personal space
-    sections:
-      application: Linked application | Linked applications
-      reuse: Linked reuse | Linked reuse | Linked reuses
-      relatedDatasets: Related dataset | Related dataset | Related datasets
-      data: Data
-      map: Map
-      schema: Schema
-      table: Table
-
-  fr:
-    newWindow: Nouvelle fenêtre
-    application: Visualisation
-    backToDatasets: Aller au catalogue de données
-    dataset: Jeu de données
-    datasetNotFound: Le jeu de données demandé n'a pas été trouvé
-    datasetError: Une erreur est survenue lors du chargement du jeu de données
-    reuseInvitation: Vous souhaitez faire connaitre une réutilisation de cette donnée ? Rendez vous dans votre {0}.
-    personalSpace: espace personnel
-    sections:
-      application: Visualisation associée | Visualisation associée | Visualisations associées
-      reuse: Réutilisation associée | Réutilisation associée | Réutilisations associées
-      relatedDatasets: Voir plus
-      data: Données
-      map: Carte
-      schema: Schéma
-      table: Tableau
-</i18n>

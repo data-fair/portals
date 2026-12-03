@@ -8,6 +8,15 @@
   />
 </template>
 
+<i18n lang="yaml">
+  en:
+    events: Events
+    portals: Portals
+  fr:
+    events: Traçabilité
+    portals: Portails
+</i18n>
+
 <script setup lang="ts">
 import type { Portal } from '#api/types/portal'
 
@@ -28,12 +37,3 @@ watch(portalFetch.data, (portal) => {
 }, { immediate: true })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    events: Events
-    portals: Portals
-  fr:
-    events: Traçabilité
-    portals: Portails
-</i18n>

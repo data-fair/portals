@@ -25,7 +25,7 @@
   </span>
   <span v-else-if="item.type === 'external'">
     {{ t('externalLink') }} - {{ t('label') }} : {{ item.title }} - {{ t('url') }} : {{ item.href }}<template
-      v-if="item.target"
+      v-if="item.target ?? true"
     > - {{ t('openNewTab') }}</template>
   </span>
   <span v-else-if="item.type === 'submenu'">
@@ -35,39 +35,6 @@
     {{ t('notConfigured') }}
   </span>
 </template>
-
-<script lang="ts" setup>
-import type { MenuItem, LinkItem } from '#api/types/portal'
-
-const props = defineProps<{
-  item: MenuItem | LinkItem
-}>()
-
-const { t } = useI18n()
-
-const standardPageLabel = computed(() => {
-  if (props.item.type !== 'standard' || !props.item.subtype) return 'standardPage'
-
-  const labelKeys: Record<string, string> = {
-    home: 'homePage',
-    contact: 'contactPage',
-    accessibility: 'accessibilityPage',
-    'terms-of-service': 'termsOfServicePage',
-    'legal-notice': 'legalNoticePage',
-    'privacy-policy': 'privacyPolicyPage',
-    'cookie-policy': 'cookiePolicyPage',
-    datasets: 'datasetsCatalog',
-    applications: 'applicationsCatalog',
-    reuses: 'reusesCatalog',
-    event: 'eventCatalog',
-    news: 'newsCatalog',
-    sitemap: 'sitemap',
-    'catalog-api-doc': 'catalogApiDocPage'
-  }
-
-  return labelKeys[props.item.subtype] || 'standardPage'
-})
-</script>
 
 <i18n lang="yaml">
   en:
@@ -121,3 +88,36 @@ const standardPageLabel = computed(() => {
     notConfigured: Lien non configuré
 
 </i18n>
+
+<script lang="ts" setup>
+import type { MenuItem, LinkItem } from '#api/types/portal'
+
+const props = defineProps<{
+  item: MenuItem | LinkItem
+}>()
+
+const { t } = useI18n()
+
+const standardPageLabel = computed(() => {
+  if (props.item.type !== 'standard' || !props.item.subtype) return 'standardPage'
+
+  const labelKeys: Record<string, string> = {
+    home: 'homePage',
+    contact: 'contactPage',
+    accessibility: 'accessibilityPage',
+    'terms-of-service': 'termsOfServicePage',
+    'legal-notice': 'legalNoticePage',
+    'privacy-policy': 'privacyPolicyPage',
+    'cookie-policy': 'cookiePolicyPage',
+    datasets: 'datasetsCatalog',
+    applications: 'applicationsCatalog',
+    reuses: 'reusesCatalog',
+    event: 'eventCatalog',
+    news: 'newsCatalog',
+    sitemap: 'sitemap',
+    'catalog-api-doc': 'catalogApiDocPage'
+  }
+
+  return labelKeys[props.item.subtype] || 'standardPage'
+})
+</script>

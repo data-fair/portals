@@ -13,7 +13,7 @@
       :cols="!element.fullWidth ? 'auto' : undefined"
     >
       <v-card
-        :border="element.border"
+        :border="element.border ?? true"
         :elevation="element.elevation"
         :rounded="element.rounded"
         :class="[element.mb !== 0 && `mb-${element.mb ?? 4}`, 'text-center']"
@@ -31,6 +31,19 @@
     </v-col>
   </v-row>
 </template>
+
+<i18n lang="yaml">
+  en:
+    title:
+      datasets: Datasets
+      records: Records
+      applications: Applications
+  fr:
+    title:
+      datasets: Jeux de données
+      records: Enregistrements
+      applications: Visualisations
+</i18n>
 
 <script setup lang="ts">
 import type { MetricsElement } from '#api/types/page-elements/index.ts'
@@ -75,16 +88,3 @@ if (!preview) {
 }
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    title:
-      datasets: Datasets
-      records: Records
-      applications: Applications
-  fr:
-    title:
-      datasets: Jeux de données
-      records: Enregistrements
-      applications: Visualisations
-</i18n>

@@ -15,9 +15,9 @@
       <v-row class="mx-0">
         <v-spacer />
         <v-btn
-          color="primary"
           :disabled="!formValid"
           :loading="saveIngress.loading.value"
+          color="primary"
           @click="saveIngress.execute()"
         >
           {{ t('save') }}
@@ -26,6 +26,21 @@
     </v-form>
   </v-container>
 </template>
+
+<i18n lang="yaml">
+  en:
+    manageDomainExposure: Manage domain exposure
+    portals: Portals
+    save: Save
+    saved: Exposure saved
+
+  fr:
+    manageDomainExposure: Gérer l'exposition sur un domaine
+    portals: Portails
+    save: Enregistrer
+    saved: Exposition enregistrée
+
+</i18n>
 
 <script lang="ts" setup>
 import type { Options as VjsfOptions } from '@koumoul/vjsf'
@@ -71,18 +86,3 @@ const vjsfOptions = computed<VjsfOptions>(() => ({
 }))
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    manageDomainExposure: Manage domain exposure
-    portals: Portals
-    save: Save
-    saved: Exposure saved
-
-  fr:
-    manageDomainExposure: Gérer l'exposition sur un domaine
-    portals: Portails
-    save: Enregistrer
-    saved: Exposition enregistrée
-
-</i18n>

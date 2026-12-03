@@ -12,6 +12,15 @@
   />
 </template>
 
+<i18n lang="yaml">
+  en:
+    application: Application
+    fullscreen: Fullscreen
+  fr:
+    application: Visualisation
+    fullscreen: Plein écran
+</i18n>
+
 <script setup lang="ts">
 import type { LinkItem } from '#api/types/portal'
 import type { VBreadcrumbs } from 'vuetify/components'
@@ -42,9 +51,9 @@ const applicationFetch = await useLocalFetch<{
 const thumbnailUrl = computed(() => {
   const cardConfig = portalConfig.value.applications.card
   const application = applicationFetch.data.value
-  if (!cardConfig.thumbnail?.show || !application) return undefined
+  if (!(cardConfig.thumbnail?.show ?? true) || !application) return undefined
   if (application.image) return application.image
-  if (cardConfig.thumbnail.useTopic && application.topics?.[0]?.id) {
+  if (cardConfig.thumbnail?.useTopic && application.topics?.[0]?.id) {
     const topicConfig = portalConfig.value.topics?.find((t) => t.id === application!.topics[0]!.id)
     if (topicConfig?.thumbnail) return getPortalImageSrc(topicConfig.thumbnail, false)
   }
@@ -68,12 +77,3 @@ usePageSeo({
 
 onMounted(() => window.parent.postMessage(['df-child', 'reinit-height'], '*'))
 </script>
-
-<i18n lang="yaml">
-  en:
-    application: Application
-    fullscreen: Fullscreen
-  fr:
-    application: Visualisation
-    fullscreen: Plein écran
-</i18n>

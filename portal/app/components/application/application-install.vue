@@ -39,10 +39,10 @@
           <li class="mb-2">
             <span>{{ t('chrome.step1.before') }}</span>
             <v-sheet
-              border
-              rounded
               class="d-inline-flex align-center justify-center pa-1 mx-1"
               elevation="1"
+              border
+              rounded
             >
               <v-icon
                 :icon="mdiDotsVertical"
@@ -69,10 +69,10 @@
           <li class="mb-2">
             <span>{{ t('firefox.step1.before') }}</span>
             <v-sheet
-              border
-              rounded
               class="d-inline-flex align-center justify-center pa-1 mx-1"
               elevation="1"
+              border
+              rounded
             >
               <v-icon
                 :icon="mdiDotsVertical"
@@ -96,10 +96,10 @@
           <li class="mb-2">
             <span>{{ t('safari.step1.before') }}</span>
             <v-sheet
-              border
-              rounded
               class="d-inline-flex align-center justify-center pa-1 mx-1"
               elevation="1"
+              border
+              rounded
             >
               <v-icon
                 :icon="mdiExportVariant"
@@ -124,38 +124,6 @@
     </v-card-text>
   </layout-preview>
 </template>
-
-<script setup lang="ts">
-import { mdiCellphoneArrowDown, mdiDotsVertical, mdiExportVariant } from '@mdi/js'
-
-const { application } = defineProps<{
-  application: {
-    slug: string
-    title: string
-    exposedUrl: string
-  }
-}>()
-
-const { t } = useI18n()
-const { portalConfig } = usePortalStore()
-const { linkRel } = useNavigationStore()
-
-type BrowserType = 'chrome' | 'firefox' | 'safari' | 'other'
-const browser = ref<BrowserType>('other')
-
-onMounted(() => {
-  const ua = navigator.userAgent
-  if (/Firefox/.test(ua)) {
-    browser.value = 'firefox'
-  } else if (/Safari/.test(ua) && !/Chrome/.test(ua)) {
-    browser.value = 'safari'
-  } else if (/Chrome/.test(ua)) {
-    browser.value = 'chrome'
-  } else {
-    browser.value = 'other'
-  }
-})
-</script>
 
 <i18n lang="yaml">
   en:
@@ -215,3 +183,35 @@ onMounted(() => {
       step3: 'Appuyez sur « Ajouter ».'
     other: "Recherchez l'option « Installer » ou « Ajouter à l'écran d'accueil » dans le menu de votre navigateur."
 </i18n>
+
+<script setup lang="ts">
+import { mdiCellphoneArrowDown, mdiDotsVertical, mdiExportVariant } from '@mdi/js'
+
+const { application } = defineProps<{
+  application: {
+    slug: string
+    title: string
+    exposedUrl: string
+  }
+}>()
+
+const { t } = useI18n()
+const { portalConfig } = usePortalStore()
+const { linkRel } = useNavigationStore()
+
+type BrowserType = 'chrome' | 'firefox' | 'safari' | 'other'
+const browser = ref<BrowserType>('other')
+
+onMounted(() => {
+  const ua = navigator.userAgent
+  if (/Firefox/.test(ua)) {
+    browser.value = 'firefox'
+  } else if (/Safari/.test(ua) && !/Chrome/.test(ua)) {
+    browser.value = 'safari'
+  } else if (/Chrome/.test(ua)) {
+    browser.value = 'chrome'
+  } else {
+    browser.value = 'other'
+  }
+})
+</script>

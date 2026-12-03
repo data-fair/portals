@@ -16,9 +16,9 @@
   >
     <nav :aria-label="t('breadcrumb')">
       <v-breadcrumbs
+        :class="{ 'px-0 ml-n1': isElement, 'layout-full-breadcrumbs': isLayoutFull }"
         tag="ol"
         density="compact"
-        :class="{ 'px-0 ml-n1': isElement, 'layout-full-breadcrumbs': isLayoutFull }"
       >
         <template
           v-for="(item, index) in breadcrumbItems"
@@ -56,6 +56,15 @@
   </component>
 </template>
 
+<i18n lang="yaml">
+  en:
+    home: Home
+    breadcrumb: 'You are here:'
+  fr:
+    home: 'Accueil'
+    breadcrumb: 'Vous êtes ici :'
+</i18n>
+
 <script setup lang="ts">
 import type { VBreadcrumbs } from 'vuetify/components'
 import { VContainer } from 'vuetify/components'
@@ -69,7 +78,7 @@ const { breadcrumbs } = useNavigationStore()
 
 const { t } = useI18n()
 
-const breadcrumbConfig = computed(() => portalConfig.value.breadcrumb)
+const breadcrumbConfig = computed(() => ({ showHome: true, fluid: true, compact: true, ...portalConfig.value.breadcrumb }))
 
 const breadcrumbItems = computed(() => {
   const items: BreadcrumbItems = [...breadcrumbs.value]
@@ -96,15 +105,6 @@ const breadcrumbItems = computed(() => {
   return items
 })
 </script>
-
-<i18n lang="yaml">
-  en:
-    home: Home
-    breadcrumb: 'You are here:'
-  fr:
-    home: 'Accueil'
-    breadcrumb: 'Vous êtes ici :'
-</i18n>
 
 <style scoped>
 

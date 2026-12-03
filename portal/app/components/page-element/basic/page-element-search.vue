@@ -5,10 +5,11 @@
       element.mb !== 0 && `mb-${element.mb ?? 4}`
     ]"
   >
+    <!-- compatibility: a block without btnPosition keeps no button, which no position reproduces -->
     <v-text-field
       v-model="searchQuery"
       :label="element.label || t('searchLabel')"
-      :density="element.density"
+      :density="element.density ?? portalConfig.defaults?.density ?? 'comfortable'"
       :rounded="element.btnPosition === 'attached' ? `e-0 s-${element.rounded}` : element.rounded"
       :color="element.color"
       :base-color="element.color"
@@ -16,10 +17,10 @@
       :max-width="!element.fullWidth ? '400' : undefined"
       :append-inner-icon="element.btnPosition === 'included' ? mdiMagnify : undefined"
       :single-line="element.hideLabel"
+      bg-color="surface"
       clearable
       flat
       hide-details
-      bg-color="surface"
       @keyup.enter="onSearch"
       @click:append-inner="onSearch"
       @click:clear="search = ''"
@@ -31,7 +32,7 @@
         <v-btn
           :color="element.color"
           :title="t('searchBtn')"
-          :density="element.density"
+          :density="element.density ?? portalConfig.defaults?.density ?? 'comfortable'"
           :rounded="element.btnPosition === 'attached' ? `s-0 e-${element.rounded}` : element.rounded"
           :elevation="element.btnPosition === 'spaced' ? element.elevation : 0"
           :class="element.btnPosition === 'spaced' ? 'ml-4 h-100' : 'h-100'"
@@ -44,6 +45,16 @@
     </v-text-field>
   </div>
 </template>
+
+<i18n lang="yaml">
+  en:
+    searchLabel: Enter your search
+    searchBtn: Search
+
+  fr:
+    searchLabel: Saisissez votre recherche
+    searchBtn: Rechercher
+</i18n>
 
 <script setup lang="ts">
 import type { SearchElement } from '#api/types/page-elements/index.ts'
@@ -61,7 +72,7 @@ const { element } = defineProps<{
 const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
-const { preview } = usePortalStore()
+const { preview, portalConfig } = usePortalStore()
 const search = useStringSearchParam('q')
 
 const searchQuery = ref(search.value || '')
@@ -93,16 +104,6 @@ const onSearch = () => {
 }
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    searchLabel: Enter your search
-    searchBtn: Search
-
-  fr:
-    searchLabel: Saisissez votre recherche
-    searchBtn: Rechercher
-</i18n>
 
 <style scoped>
 /* Remove margin between input and appended button for attached button position */

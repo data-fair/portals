@@ -37,6 +37,17 @@
   </v-container>
 </template>
 
+<i18n lang="yaml">
+  en:
+    reuses: Reuses
+    edit: Editing
+
+  fr:
+    reuses: Réutilisations
+    edit: Édition
+
+</i18n>
+
 <script lang="ts" setup>
 import type { Options as VjsfOptions } from '@koumoul/vjsf'
 import type { ReuseConfig } from '#api/types/reuse-config'
@@ -84,14 +95,3 @@ watch(reuse, (reuse) => {
 }, { immediate: true })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    reuses: Reuses
-    edit: Editing
-
-  fr:
-    reuses: Réutilisations
-    edit: Édition
-
-</i18n>

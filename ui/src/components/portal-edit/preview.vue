@@ -26,6 +26,13 @@
   </v-defaults-provider>
 </template>
 
+<i18n lang="yaml">
+  en:
+    preview: Preview
+  fr:
+    preview: Aperçu
+</i18n>
+
 <script setup lang="ts">
 import { mdiEye } from '@mdi/js'
 
@@ -42,10 +49,3 @@ withDefaults(defineProps<{
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    preview: Preview
-  fr:
-    preview: Aperçu
-</i18n>

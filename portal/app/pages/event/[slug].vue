@@ -19,6 +19,19 @@
   </layout-page>
 </template>
 
+<i18n lang="yaml">
+  en:
+    backToEvents: Go to events list
+    event: Event
+    eventNotFound: The requested event was not found
+    eventError: An error occurred while loading the event
+  fr:
+    backToEvents: Aller à la liste des événements
+    event: Événement
+    eventNotFound: L'événement demandé n'a pas été trouvé
+    eventError: Une erreur est survenue lors du chargement de l'événement
+</i18n>
+
 <script setup lang="ts">
 import type { PageConfig } from '#api/types/page'
 import type { LinkItem } from '#api/types/portal'
@@ -79,16 +92,3 @@ useJsonLd(() => {
   })
 })
 </script>
-
-<i18n lang="yaml">
-  en:
-    backToEvents: Go to events list
-    event: Event
-    eventNotFound: The requested event was not found
-    eventError: An error occurred while loading the event
-  fr:
-    backToEvents: Aller à la liste des événements
-    event: Événement
-    eventNotFound: L'événement demandé n'a pas été trouvé
-    eventError: Une erreur est survenue lors du chargement de l'événement
-</i18n>

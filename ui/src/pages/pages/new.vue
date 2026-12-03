@@ -1,7 +1,7 @@
 <template>
   <v-container
-    data-iframe-height
     class="pa-0"
+    data-iframe-height
     fluid
   >
     <v-stepper
@@ -12,50 +12,50 @@
       <v-stepper-header>
         <v-stepper-item
           :title="t('selectPageType')"
-          value="type"
           :color="step === 'type' ? 'primary' : ''"
           :complete="pageType !== undefined"
-          editable
           :icon="mdiShape"
+          value="type"
+          editable
         />
         <template v-if="isGenericPage">
           <v-divider />
           <v-stepper-item
             :title="t('selectGroup')"
-            value="group"
             :color="step === 'group' ? 'primary' : ''"
             :complete="selectedGroupId !== undefined"
             :editable="pageType !== undefined"
             :icon="mdiShape"
+            value="group"
           />
         </template>
         <v-divider />
         <v-stepper-item
           :title="t('selectAction')"
-          value="action"
           :color="step === 'action' ? 'primary' : ''"
           :complete="actionType !== undefined"
           :editable="pageType !== undefined && (!isGenericPage || selectedGroupId !== undefined)"
           :icon="mdiPlaylistEdit"
+          value="action"
         />
         <template v-if="actionType === 'reference' || actionType === 'duplicate'">
           <v-divider />
           <v-stepper-item
             :title="actionType === 'reference' ? t('selectReference') : t('selectPageToDuplicate')"
-            value="source"
             :color="step === 'source' ? 'primary' : ''"
             :complete="selectedPageId !== undefined"
             :editable="actionType !== undefined"
             :icon="mdiFile"
+            value="source"
           />
         </template>
         <v-divider />
         <v-stepper-item
-          value="information"
           :title="t('information')"
           :color="step === 'information' ? 'primary' : ''"
           :editable="actionType === 'blank' || selectedPageId !== undefined"
           :icon="mdiTextBox"
+          value="information"
         />
       </v-stepper-header>
 
@@ -71,9 +71,9 @@
               cols="12"
             >
               <v-card
+                :color="pageType === 'generic' ? 'primary' : ''"
                 role="button"
                 class="h-100"
-                :color="pageType === 'generic' ? 'primary' : ''"
                 @click="selectPageType('generic')"
               >
                 <template #title>
@@ -93,9 +93,9 @@
               cols="12"
             >
               <v-card
+                :color="pageType === pType ? 'primary' : ''"
                 role="button"
                 class="h-100"
-                :color="pageType === pType ? 'primary' : ''"
                 @click="selectPageType(pType)"
               >
                 <template #title>
@@ -122,9 +122,9 @@
               cols="12"
             >
               <v-card
+                :color="pageType === pType ? 'primary' : ''"
                 role="button"
                 class="h-100"
-                :color="pageType === pType ? 'primary' : ''"
                 @click="selectPageType(pType)"
               >
                 <template #title>
@@ -151,9 +151,9 @@
               cols="12"
             >
               <v-card
+                :color="pageType === pType ? 'primary' : ''"
                 role="button"
                 class="h-100"
-                :color="pageType === pType ? 'primary' : ''"
                 @click="selectPageType(pType)"
               >
                 <template #title>
@@ -180,9 +180,9 @@
               cols="12"
             >
               <v-card
+                :color="selectedGroupId === 'default' ? 'primary' : ''"
                 role="button"
                 class="h-100"
-                :color="selectedGroupId === 'default' ? 'primary' : ''"
                 @click="selectGroup('default')"
               >
                 <template #title>
@@ -202,9 +202,9 @@
               cols="12"
             >
               <v-card
+                :color="selectedGroupId === customGroup._id ? 'primary' : ''"
                 role="button"
                 class="h-100"
-                :color="selectedGroupId === customGroup._id ? 'primary' : ''"
                 @click="selectGroup(customGroup._id)"
               >
                 <template #title>
@@ -230,9 +230,9 @@
               cols="12"
             >
               <v-card
+                :color="actionType === 'blank' ? 'primary' : ''"
                 role="button"
                 class="h-100"
-                :color="actionType === 'blank' ? 'primary' : ''"
                 @click="selectAction('blank')"
               >
                 <template #title>
@@ -252,9 +252,9 @@
               cols="12"
             >
               <v-card
+                :color="actionType === 'reference' ? 'primary' : ''"
                 role="button"
                 class="h-100"
-                :color="actionType === 'reference' ? 'primary' : ''"
                 @click="selectAction('reference')"
               >
                 <template #title>
@@ -274,9 +274,9 @@
               cols="12"
             >
               <v-card
+                :color="actionType === 'duplicate' ? 'primary' : ''"
                 role="button"
                 class="h-100"
-                :color="actionType === 'duplicate' ? 'primary' : ''"
                 @click="selectAction('duplicate')"
               >
                 <template #title>
@@ -301,9 +301,9 @@
               cols="12"
             >
               <v-card
+                :color="selectedPageId === page._id ? 'primary' : ''"
                 role="button"
                 class="h-100"
-                :color="selectedPageId === page._id ? 'primary' : ''"
                 @click="selectPage(page._id)"
               >
                 <template #title>
@@ -357,10 +357,10 @@
       >
         <template #next>
           <v-btn
-            color="primary"
-            variant="flat"
             :disabled="isNextButtonDisabled"
             :loading="createPage.loading.value"
+            color="primary"
+            variant="flat"
             @click="goToNextStep()"
           >
             {{ step === 'information' ? t('create') : t('next') }}
@@ -370,6 +370,135 @@
     </v-stepper>
   </v-container>
 </template>
+
+<i18n lang="yaml">
+  en:
+    pages: Pages
+    blankPage: Blank Page
+    blankPageDescription: Start with an empty page
+    referenceTemplate: Reference Template
+    referenceTemplateDescription: Use a reference page template as a model
+    duplicatePage: Duplicate Existing Page
+    duplicatePageDescription: Copy one of your existing pages
+    configuration: Configuration
+    create: Create
+    createPage: Create a page
+    errorCreatingPage: Error while creating the page
+    defaultGroupTitle: No Group
+    information: Information
+    next: Next
+    pageTitle: Page title
+    pageTitleRequired: Page title is required
+    previous: Previous
+    selectAction: Choose a source
+    selectGroup: Group
+    selectPageType: Page type
+    selectReference: Select a reference template
+    selectPageToDuplicate: Select a page to duplicate
+    selectOwner: Select owner
+    pageGroupTitle:
+      standard: Institutional Pages
+      catalog: Catalog Pages
+    pageGroupDesc:
+      standard: Pre-configured pages for mandatory or common institutional content (legal notices, accessibility statement, etc.).
+      catalog: Pages that automatically list and display content from your datasets, applications, reuses, events, or news.
+    pageTypeTitle:
+      generic: Free Page
+      home: Home Page
+      news: News Page
+      event: Event Page
+      contact: Contact
+      accessibility: Accessibility
+      terms-of-service: Terms of Service
+      legal-notice: Legal Notices
+      privacy-policy: Privacy Policy
+      cookie-policy: Cookie Policy
+      datasets: Datasets Catalog
+      applications: Applications Catalog
+      reuses: Reuses Catalog
+      event-catalog: Events Catalog
+      news-catalog: News Catalog
+    pageTypeDesc:
+      generic: Build a fully custom page by composing content blocks freely.
+      home: The main entry point of your portal, welcoming visitors and highlighting key content.
+      news: A page dedicated to publishing news articles and updates.
+      event: A page to present and promote an upcoming or past event.
+      contact: A page allowing visitors to get in touch with your organization.
+      accessibility: A page describing your portal's accessibility level and commitments.
+      terms-of-service: A page presenting the general terms and conditions for using your portal.
+      legal-notice: A page listing the mandatory legal information about your organization and site.
+      privacy-policy: A page explaining how personal data is collected and processed.
+      cookie-policy: A page detailing which cookies are used and for what purposes.
+      datasets: A page automatically listing all datasets available on your portal.
+      applications: A page automatically listing all data visualizations and applications.
+      reuses: A page showcasing reuses and projects based on your open data.
+      event-catalog: A page automatically listing all events published on your portal.
+      news-catalog: A page automatically listing all news articles published on your portal.
+
+  fr:
+    pages: Pages
+    blankPage: Page blanche
+    blankPageDescription: Commencer avec une page vide
+    referenceTemplate: Modèle de référence
+    referenceTemplateDescription: Utiliser un modèle de page de référence
+    duplicatePage: Dupliquer une page existante
+    duplicatePageDescription: Copier une de vos pages existantes
+    configuration: Configuration
+    create: Créer
+    createPage: Créer une page
+    errorCreatingPage: Erreur lors de la création de la page
+    defaultGroupTitle: Aucun groupe
+    information: Informations
+    next: Suivant
+    pageTitle: Titre de la page
+    pageTitleRequired: Le titre de la page est requis
+    previous: Précédent
+    selectAction: Choisir une source
+    selectGroup: Groupe
+    selectPageType: Type de page
+    selectReference: Sélectionner un modèle de référence
+    selectPageToDuplicate: Sélectionner une page à dupliquer
+    selectOwner: Sélection du propriétaire
+    pageGroupTitle:
+      standard: Pages institutionnelles
+      catalog: Pages de catalogues
+    pageGroupDesc:
+      standard: Pages pré-configurées pour les contenus institutionnels obligatoires ou courants (mentions légales, accessibilité, etc.).
+      catalog: Pages qui listent et affichent automatiquement les contenus de vos jeux de données, applications, réutilisations, événements ou actualités.
+    pageTypeTitle:
+      generic: Page libre
+      home: Page d'accueil
+      news: Page d'actualité
+      event: Page d'événement
+      contact: Contact
+      accessibility: Accessibilité
+      terms-of-service: Conditions générales d'utilisation
+      legal-notice: Mentions légales
+      privacy-policy: Politique de confidentialité
+      cookie-policy: Politique de cookies
+      datasets: Catalogue de données
+      applications: Catalogue de visualisations
+      reuses: Catalogue de réutilisations
+      event-catalog: Catalogue d'événements
+      news-catalog: Catalogue d'actualités
+    pageTypeDesc:
+      generic: Construisez une page entièrement personnalisée en composant librement des blocs de contenu.
+      home: Le point d'entrée principal de votre portail, accueillant les visiteurs et mettant en avant les contenus clés.
+      news: Une page dédiée à la publication d'actualités et de mises à jour.
+      event: Une page pour présenter et promouvoir un événement à venir ou passé.
+      contact: Une page permettant aux visiteurs de prendre contact avec votre organisation.
+      accessibility: Une page décrivant le niveau d'accessibilité de votre portail et vos engagements.
+      terms-of-service: Une page présentant les conditions générales d'utilisation de votre portail.
+      legal-notice: Une page regroupant les informations légales obligatoires sur votre organisation et votre site.
+      privacy-policy: Une page expliquant comment les données personnelles sont collectées et traitées.
+      cookie-policy: Une page détaillant les cookies utilisés et leurs finalités.
+      datasets: Une page listant automatiquement tous les jeux de données disponibles sur votre portail.
+      applications: Une page listant automatiquement toutes les visualisations et applications de données.
+      reuses: Une page mettant en valeur les réutilisations et projets basés sur vos données ouvertes.
+      event-catalog: Une page listant automatiquement tous les événements publiés sur votre portail.
+      news-catalog: Une page listant automatiquement toutes les actualités publiées sur votre portail.
+
+</i18n>
 
 <script setup lang="ts">
 import type { Account } from '@data-fair/lib-common-types/session'
@@ -560,132 +689,3 @@ setBreadcrumbs([
   { text: t('createPage') }
 ])
 </script>
-
-<i18n lang="yaml">
-  en:
-    pages: Pages
-    blankPage: Blank Page
-    blankPageDescription: Start with an empty page
-    referenceTemplate: Reference Template
-    referenceTemplateDescription: Use a reference page template as a model
-    duplicatePage: Duplicate Existing Page
-    duplicatePageDescription: Copy one of your existing pages
-    configuration: Configuration
-    create: Create
-    createPage: Create a page
-    errorCreatingPage: Error while creating the page
-    defaultGroupTitle: No Group
-    information: Information
-    next: Next
-    pageTitle: Page title
-    pageTitleRequired: Page title is required
-    previous: Previous
-    selectAction: Choose a source
-    selectGroup: Group
-    selectPageType: Page type
-    selectReference: Select a reference template
-    selectPageToDuplicate: Select a page to duplicate
-    selectOwner: Select owner
-    pageGroupTitle:
-      standard: Institutional Pages
-      catalog: Catalog Pages
-    pageGroupDesc:
-      standard: Pre-configured pages for mandatory or common institutional content (legal notices, accessibility statement, etc.).
-      catalog: Pages that automatically list and display content from your datasets, applications, reuses, events, or news.
-    pageTypeTitle:
-      generic: Free Page
-      home: Home Page
-      news: News Page
-      event: Event Page
-      contact: Contact
-      accessibility: Accessibility
-      terms-of-service: Terms of Service
-      legal-notice: Legal Notices
-      privacy-policy: Privacy Policy
-      cookie-policy: Cookie Policy
-      datasets: Datasets Catalog
-      applications: Applications Catalog
-      reuses: Reuses Catalog
-      event-catalog: Events Catalog
-      news-catalog: News Catalog
-    pageTypeDesc:
-      generic: Build a fully custom page by composing content blocks freely.
-      home: The main entry point of your portal, welcoming visitors and highlighting key content.
-      news: A page dedicated to publishing news articles and updates.
-      event: A page to present and promote an upcoming or past event.
-      contact: A page allowing visitors to get in touch with your organization.
-      accessibility: A page describing your portal's accessibility level and commitments.
-      terms-of-service: A page presenting the general terms and conditions for using your portal.
-      legal-notice: A page listing the mandatory legal information about your organization and site.
-      privacy-policy: A page explaining how personal data is collected and processed.
-      cookie-policy: A page detailing which cookies are used and for what purposes.
-      datasets: A page automatically listing all datasets available on your portal.
-      applications: A page automatically listing all data visualizations and applications.
-      reuses: A page showcasing reuses and projects based on your open data.
-      event-catalog: A page automatically listing all events published on your portal.
-      news-catalog: A page automatically listing all news articles published on your portal.
-
-  fr:
-    pages: Pages
-    blankPage: Page blanche
-    blankPageDescription: Commencer avec une page vide
-    referenceTemplate: Modèle de référence
-    referenceTemplateDescription: Utiliser un modèle de page de référence
-    duplicatePage: Dupliquer une page existante
-    duplicatePageDescription: Copier une de vos pages existantes
-    configuration: Configuration
-    create: Créer
-    createPage: Créer une page
-    errorCreatingPage: Erreur lors de la création de la page
-    defaultGroupTitle: Aucun groupe
-    information: Informations
-    next: Suivant
-    pageTitle: Titre de la page
-    pageTitleRequired: Le titre de la page est requis
-    previous: Précédent
-    selectAction: Choisir une source
-    selectGroup: Groupe
-    selectPageType: Type de page
-    selectReference: Sélectionner un modèle de référence
-    selectPageToDuplicate: Sélectionner une page à dupliquer
-    selectOwner: Sélection du propriétaire
-    pageGroupTitle:
-      standard: Pages institutionnelles
-      catalog: Pages de catalogues
-    pageGroupDesc:
-      standard: Pages pré-configurées pour les contenus institutionnels obligatoires ou courants (mentions légales, accessibilité, etc.).
-      catalog: Pages qui listent et affichent automatiquement les contenus de vos jeux de données, applications, réutilisations, événements ou actualités.
-    pageTypeTitle:
-      generic: Page libre
-      home: Page d'accueil
-      news: Page d'actualité
-      event: Page d'événement
-      contact: Contact
-      accessibility: Accessibilité
-      terms-of-service: Conditions générales d'utilisation
-      legal-notice: Mentions légales
-      privacy-policy: Politique de confidentialité
-      cookie-policy: Politique de cookies
-      datasets: Catalogue de données
-      applications: Catalogue de visualisations
-      reuses: Catalogue de réutilisations
-      event-catalog: Catalogue d'événements
-      news-catalog: Catalogue d'actualités
-    pageTypeDesc:
-      generic: Construisez une page entièrement personnalisée en composant librement des blocs de contenu.
-      home: Le point d'entrée principal de votre portail, accueillant les visiteurs et mettant en avant les contenus clés.
-      news: Une page dédiée à la publication d'actualités et de mises à jour.
-      event: Une page pour présenter et promouvoir un événement à venir ou passé.
-      contact: Une page permettant aux visiteurs de prendre contact avec votre organisation.
-      accessibility: Une page décrivant le niveau d'accessibilité de votre portail et vos engagements.
-      terms-of-service: Une page présentant les conditions générales d'utilisation de votre portail.
-      legal-notice: Une page regroupant les informations légales obligatoires sur votre organisation et votre site.
-      privacy-policy: Une page expliquant comment les données personnelles sont collectées et traitées.
-      cookie-policy: Une page détaillant les cookies utilisés et leurs finalités.
-      datasets: Une page listant automatiquement tous les jeux de données disponibles sur votre portail.
-      applications: Une page listant automatiquement toutes les visualisations et applications de données.
-      reuses: Une page mettant en valeur les réutilisations et projets basés sur vos données ouvertes.
-      event-catalog: Une page listant automatiquement tous les événements publiés sur votre portail.
-      news-catalog: Une page listant automatiquement toutes les actualités publiées sur votre portail.
-
-</i18n>

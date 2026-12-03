@@ -5,8 +5,8 @@
       :model-value="score"
       :color="score >= 75 ? 'success' : score >= 50 ? 'warning' : 'error'"
       height="8"
-      rounded
       aria-hidden="true"
+      rounded
     />
     <span class="font-weight-bold text-no-wrap">{{ score }} %</span>
   </div>

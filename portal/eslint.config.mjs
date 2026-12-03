@@ -29,6 +29,8 @@ export default withNuxt([
       'vue/require-default-prop': 'off',
       // pages and layouts are named after their route, not in multiple words
       'vue/multi-word-component-names': 'off',
+      'vue/block-order': ['error', { order: ['template', 'i18n', 'script', 'style'] }],
+      'vue/attributes-order': ['error', { order: ['DEFINITION', 'LIST_RENDERING', 'CONDITIONALS', 'RENDER_MODIFIERS', 'GLOBAL', ['UNIQUE', 'SLOT'], 'TWO_WAY_BINDING', 'OTHER_DIRECTIVES', 'ATTR_DYNAMIC', 'ATTR_STATIC', 'ATTR_SHORTHAND_BOOL', 'EVENTS', 'CONTENT'] }],
       // auto-imports are resolved by typescript, eslint cannot see them
       'no-undef': 'off',
       // was enabled by the Nuxt preset before standalone was turned off, and the

@@ -5,7 +5,7 @@
            It is only false when explicitly set to false.
   -->
   <div
-    :class="`bg-${navBarConfig.color}`"
+    :class="navBarConfig.color && `bg-${navBarConfig.color}`"
     class="w-100 h-100"
   >
     <v-container
@@ -14,8 +14,8 @@
       class="pa-0 h-100"
     >
       <v-row
-        no-gutters
         class="h-100 flex-nowrap align-center"
+        no-gutters
       >
         <layout-header-logo
           v-if="logo"
@@ -68,6 +68,13 @@
   </div>
 </template>
 
+<i18n lang="yaml">
+  en:
+    openNotificationList: "Open notification list"
+  fr:
+    openNotificationList: "Ouvrir la liste des notifications"
+</i18n>
+
 <script setup lang="ts">
 import type { NavBar } from '#api/types/portal-config'
 import { DfNotificationQueue } from '@data-fair/lib-vuetify-events'
@@ -89,22 +96,16 @@ const appBarRef = ref()
 const { height: appBarHeight } = useElementSize(appBarRef)
 
 const logo = computed(() => {
-  if (navBarConfig.logoType !== 'hidden' && display.xs.value) {
+  const logoType = navBarConfig.logoType ?? 'hidden'
+  if (logoType !== 'hidden' && display.xs.value) {
     if (navBarConfig.logoMobile) return navBarConfig.logoMobile
     else return null
-  } else if (navBarConfig.logoType === 'local' && navBarConfig.logo) {
+  } else if (logoType === 'local' && navBarConfig.logo) {
     return navBarConfig.logo
-  } else if (navBarConfig.logoType === 'default' && portalConfig.value.logo) {
+  } else if (logoType === 'default' && portalConfig.value.logo) {
     return themedLogo(portalConfig.value.logo, portalConfig.value.logoDark)
   }
   return null
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    openNotificationList: "Open notification list"
-  fr:
-    openNotificationList: "Ouvrir la liste des notifications"
-</i18n>

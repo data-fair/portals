@@ -1,13 +1,13 @@
 <template>
   <v-card
-    :border="element.border"
+    :border="element.border ?? true"
     :class="element.mb !== 0 && `mb-${element.mb ?? 4}`"
   >
     <v-tabs
       v-model="activeTab"
-      color="primary"
       :grow="element.grow"
       :align-tabs="element.align"
+      color="primary"
       show-arrows
     >
       <v-tab
@@ -35,16 +35,23 @@
           :eager="!preview"
         >
           <slot
-            name="page-elements"
             :on-update="(newElements: PageElement[]) => onTabsChildrenUpdate(newElements, i)"
             :elements="tab.children"
             :add-item-message="t('addBlock')"
+            name="page-elements"
           />
         </v-tabs-window-item>
       </v-tabs-window>
     </v-card-text>
   </v-card>
 </template>
+
+<i18n lang="yaml">
+  en:
+    addBlock: Add a block to the tab
+  fr:
+    addBlock: Ajouter un bloc à l'onglet
+</i18n>
 
 <script setup lang="ts">
 import type { TabsElement, PageElement } from '#api/types/page-elements/index.ts'
@@ -69,10 +76,3 @@ const onTabsChildrenUpdate = (newElements: PageElement[], i: number) => {
 }
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    addBlock: Add a block to the tab
-  fr:
-    addBlock: Ajouter un bloc à l'onglet
-</i18n>

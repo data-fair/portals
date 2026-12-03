@@ -62,9 +62,9 @@
           :text="resolveLinkTitle(link, locale)"
           :to="!isExternalLink(link) ? resolveLink(link) : undefined"
           :href="isExternalLink(link) ? resolveLink(link) : undefined"
-          :target="link.type === 'external' && link.target ? '_blank' : undefined"
-          :rel="linkRel(resolveLink(link), link.type === 'external' && link.target)"
-          :title="link.type === 'external' && link.target ? resolveLinkTitle(link, locale) + ' - ' + t('newWindow') : undefined"
+          :target="link.type === 'external' && (link.target ?? true) ? '_blank' : undefined"
+          :rel="linkRel(resolveLink(link), link.type === 'external' && (link.target ?? true))"
+          :title="link.type === 'external' && (link.target ?? true) ? resolveLinkTitle(link, locale) + ' - ' + t('newWindow') : undefined"
           :value="i"
         >
           <template
@@ -81,6 +81,15 @@
     </v-tabs>
   </nav>
 </template>
+
+<i18n lang="yaml">
+  en:
+    mainNavigation: 'Main navigation'
+    newWindow: 'New window'
+  fr:
+    mainNavigation: 'Navigation principale'
+    newWindow: 'Nouvelle fenêtre'
+</i18n>
 
 <script setup lang="ts">
 import type { MenuItem, NavBar } from '#api/types/portal'
@@ -212,12 +221,3 @@ watch(computedActiveTab, (val) => { if (!preview) modelTab.value = val })
   opacity: calc((var(--v-activated-opacity) + var(--v-focus-opacity)) * var(--v-theme-overlay-multiplier));
 }
 </style>
-
-<i18n lang="yaml">
-  en:
-    mainNavigation: 'Main navigation'
-    newWindow: 'New window'
-  fr:
-    mainNavigation: 'Navigation principale'
-    newWindow: 'Nouvelle fenêtre'
-</i18n>

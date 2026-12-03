@@ -269,6 +269,13 @@
   </div>
 </template>
 
+<i18n lang="yaml">
+  en:
+    unknownElement: Unknown element
+  fr:
+    unknownElement: Élément inconnu
+</i18n>
+
 <script setup lang="ts">
 import type { PageElement } from '#api/types/page'
 
@@ -283,10 +290,3 @@ defineProps<{
   }
 }>()
 </script>
-
-<i18n lang="yaml">
-  en:
-    unknownElement: Unknown element
-  fr:
-    unknownElement: Élément inconnu
-</i18n>

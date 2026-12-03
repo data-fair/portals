@@ -7,15 +7,15 @@
        a raw error (no portal link leads here, but a typed URL or the assistant can) -->
   <v-container v-if="datasetFetch.data.value && !datasetFetch.data.value.bbox?.length">
     <v-alert
+      :text="t('noGeoData')"
       type="info"
       variant="tonal"
-      :text="t('noGeoData')"
     />
     <v-btn
+      :to="`/datasets/${$route.params.ref}/table`"
       class="mt-4"
       color="primary"
       variant="flat"
-      :to="`/datasets/${$route.params.ref}/table`"
     >
       {{ t('seeTable') }}
     </v-btn>
@@ -30,6 +30,19 @@
     sync-params
   />
 </template>
+
+<i18n lang="yaml">
+  en:
+    dataset: Dataset
+    map: Map
+    noGeoData: This dataset has no geographic data, it cannot be shown on a map.
+    seeTable: See the table
+  fr:
+    dataset: Jeu de données
+    map: Carte
+    noGeoData: Ce jeu de données ne contient pas de données géographiques, il ne peut pas être affiché sur une carte.
+    seeTable: Voir le tableau
+</i18n>
 
 <script setup lang="ts">
 import type { Dataset } from '#api/types/index.ts'
@@ -69,13 +82,13 @@ const parentDataset = useParentDataset(datasetFetch.data.value?.partOf)
 const thumbnailUrl = computed(() => {
   const cardConfig = portalConfig.value.datasets.card
   const dataset = datasetFetch.data.value
-  if (!dataset || !cardConfig.thumbnail?.show) return undefined
+  if (!dataset || !(cardConfig.thumbnail?.show ?? true)) return undefined
   if (dataset.image) return dataset.image
-  if (cardConfig.thumbnail.useTopic && dataset.topics?.[0]?.id) {
+  if (cardConfig.thumbnail?.useTopic && dataset.topics?.[0]?.id) {
     const topicConfig = portalConfig.value.topics?.find((t) => t.id === dataset.topics[0]!.id)
     if (topicConfig?.thumbnail) return getPortalImageSrc(topicConfig.thumbnail, false)
   }
-  if (cardConfig.thumbnail.useApplication && dataset.extras?.applications?.[0]) {
+  if (cardConfig.thumbnail?.useApplication && dataset.extras?.applications?.[0]) {
     return `${origin}/data-fair/api/v1/applications/${dataset.extras.applications[0].id}/capture?updatedAt=${dataset.extras.applications[0].updatedAt}`
   }
   if (cardConfig.thumbnail?.default) return getPortalImageSrc(cardConfig.thumbnail.default, false)
@@ -105,16 +118,3 @@ usePageSeo({
 
 onMounted(() => window.parent.postMessage(['df-child', 'reinit-height'], '*'))
 </script>
-
-<i18n lang="yaml">
-  en:
-    dataset: Dataset
-    map: Map
-    noGeoData: This dataset has no geographic data, it cannot be shown on a map.
-    seeTable: See the table
-  fr:
-    dataset: Jeu de données
-    map: Carte
-    noGeoData: Ce jeu de données ne contient pas de données géographiques, il ne peut pas être affiché sur une carte.
-    seeTable: Voir le tableau
-</i18n>

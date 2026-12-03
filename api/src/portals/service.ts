@@ -156,10 +156,21 @@ export const cancelPortalDraft = async (portal: Portal, session: SessionStateAut
   return updatedPortal
 }
 
+// the public address of a portal: its own domain once an ingress is configured, its default address otherwise
+export const portalUrl = (portal: Pick<Portal, '_id' | 'ingress'>) => portal.ingress?.url || config.portalUrlPattern.replace('{subdomain}', portal._id)
+
+// the back-office links of a page or a reuse, on the site of the request (its data-fair back-office embeds this
+// manager): page, its screen, and editPage, its editor, previewed with the theme of its first portal
+export const backOfficeLinks = (siteUrl: string, type: 'pages' | 'reuses', resource: { _id: string, portals?: string[] }) => {
+  const page = `${siteUrl}/data-fair/${type}/${encodeURIComponent(resource._id)}`
+  const portal = type === 'pages' ? resource.portals?.[0] : undefined
+  return { page, editPage: `${page}/edit-config` + (portal ? `?portal=${encodeURIComponent(portal)}` : '') }
+}
+
 const getPublicationSite = (portal: Portal) => {
   const refType = portal.ingress ? 'slug' : 'id'
   const draftUrl = config.portalUrlPattern.replace('{subdomain}', portal._id + '.draft')
-  const url = portal.ingress ? portal.ingress.url : config.portalUrlPattern.replace('{subdomain}', portal._id)
+  const url = portalUrl(portal)
   const publicationSite: any = {
     type: 'data-fair-portals',
     id: portal._id,

@@ -62,6 +62,15 @@
   </custom-router-link>
 </template>
 
+<i18n lang="yaml">
+  en:
+    private: Private
+    public: Public
+  fr:
+    private: Privé
+    public: Public
+</i18n>
+
 <script setup lang="ts">
 import type { Portal } from '#api/types/portal'
 import ownerAvatar from '@data-fair/lib-vuetify/owner-avatar.vue'
@@ -78,12 +87,3 @@ defineProps({
 const { t } = useI18n()
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    private: Private
-    public: Public
-  fr:
-    private: Privé
-    public: Public
-</i18n>

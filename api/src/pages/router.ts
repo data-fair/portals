@@ -10,6 +10,7 @@ import { createPage, validatePageDraft, cancelPageDraft, getPageAsContrib, patch
 import { pageFacets } from './aggregations.ts'
 import { assertNbPagesLimit } from '../limits/service.ts'
 import { requireOperationScope } from '../scopes.ts'
+import { backOfficeLinks } from '../portals/service.ts'
 import { assertPreviewConfigured, previewTarget, pseudoSessionCookie, inspect, consumePreview } from './preview.ts'
 
 const router = Router()
@@ -17,9 +18,11 @@ export default router
 
 router.get('', requireOperationScope('listPages'), async (req, res, next) => {
   const session = reqSessionAuthenticated(req)
-  assertAccountRole(session, session.account, 'admin')
-
   const params = req.query as Record<string, string>
+  // the pages of the account: the role that reads one of them by its id (getPageAsContrib). The reference
+  // pages of every account (templates to duplicate, a creation step) stay for the admins.
+  assertAccountRole(session, session.account, params.isReference === 'true' ? 'admin' : ['admin', 'contrib'])
+
   const sort = params.q ? { _score: { $meta: 'textScore' } } : findUtils.sort(params.sort || 'createdAt:-1')
   const { skip, size } = findUtils.pagination(params)
   const project = findUtils.project(params.select)
@@ -50,7 +53,8 @@ router.get('', requireOperationScope('listPages'), async (req, res, next) => {
     mongo.pages.aggregate(pageFacets(query, showAll)).toArray()
   ])
 
-  res.json({ results, count, facets: facets[0] })
+  const siteUrl = reqSiteUrl(req)
+  res.json({ results: results.map(page => ({ ...page, ...backOfficeLinks(siteUrl, 'pages', page as Page) })), count, facets: facets[0] })
 })
 
 router.post('', requireOperationScope('createPage'), async (req, res, next) => {
@@ -111,7 +115,8 @@ router.post('', requireOperationScope('createPage'), async (req, res, next) => {
 })
 
 router.get('/:id', requireOperationScope('getPage'), async (req, res, next) => {
-  res.send(await getPageAsContrib(reqSessionAuthenticated(req), req.params.id))
+  const page = await getPageAsContrib(reqSessionAuthenticated(req), req.params.id)
+  res.send({ ...page, ...backOfficeLinks(reqSiteUrl(req), 'pages', page) })
 })
 
 router.patch('/:id', requireOperationScope('updatePage'), async (req, res, next) => {
