@@ -35,21 +35,16 @@
             cols="4"
             class="overflow-hidden"
           >
-            <template v-if="currentThumbnailUrl">
-              <div
-                :style="[leftThumbnailStyle, hoverFx.imageStyle(isHovering)]"
-                aria-hidden="true"
-              />
-              <!-- background-image emits no error event, this hidden probe drives the fallback -->
-              <img
-                ref="thumbnailProbe"
-                :src="currentThumbnailUrl"
-                class="d-none"
-                alt=""
-                aria-hidden="true"
-                @error="onThumbnailError"
-              >
-            </template>
+            <img
+              v-if="currentThumbnailUrl"
+              ref="leftThumbnail"
+              :src="currentThumbnailUrl"
+              :style="[leftThumbnailStyle, hoverFx.imageStyle(isHovering)]"
+              class="d-block"
+              alt=""
+              aria-hidden="true"
+              @error="onThumbnailError"
+            >
           </v-col>
           <v-divider vertical />
         </template>
@@ -353,20 +348,16 @@ const contentTypes = computed(() => [
   ...(dataset.extras?.applications?.length ? [{ key: 'applications', icon: mdiChartBar }] : [])
 ])
 
-const thumbnailProbe = useTemplateRef('thumbnailProbe')
-const { currentThumbnailUrl, onThumbnailError } = useThumbnailFallback(candidates, thumbnailProbe)
+const leftThumbnail = useTemplateRef('leftThumbnail')
+const { currentThumbnailUrl, onThumbnailError } = useThumbnailFallback(candidates, leftThumbnail)
 
-// Set thumbnail in background for left location to cover full height of the card
-const leftThumbnailStyle = computed(() => {
-  if (!currentThumbnailUrl.value) return undefined
-  return {
-    backgroundImage: `url("${currentThumbnailUrl.value}")`,
-    backgroundSize: thumbnail.value.crop ? 'cover' : 'contain',
-    backgroundPosition: 'center',
-    backgroundRepeat: 'no-repeat',
-    minHeight: '200px',
-    height: '100%'
-  }
-})
+// fills the column whatever the card height, the image is cropped or letterboxed inside it
+const leftThumbnailStyle = computed(() => ({
+  width: '100%',
+  height: '100%',
+  minHeight: '200px',
+  objectFit: thumbnail.value.crop ? 'cover' : 'contain',
+  objectPosition: 'center'
+}) as const)
 
 </script>

@@ -44,7 +44,7 @@
   },
   "homepage": "https://gitlab.com/data-fair/portals#readme",
   "engines": {
-    "node": ">=24.11.0"
+    "node": ">=24.22.1"
   },
   "dependencies": {
     "@data-fair/lib-types-builder": "^1.14.5",
@@ -60,7 +60,6 @@
     "@json-layout/agents": "^0.5.1",
     "@koumoul/vjsf-compiler": "~1.6.0",
     "@koumoul/vjsf-markdown": "^0.5.2",
-    "@modelcontextprotocol/sdk": "^1.31.0",
     "@playwright/test": "^1.59.1",
     "@types/config": "^3.3.5",
     "@types/debug": "^4.1.12",

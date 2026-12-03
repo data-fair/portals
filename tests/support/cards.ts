@@ -3,9 +3,9 @@
 // Card lists are fetched with useFetch: server-side on the initial SSR load, but
 // client-side on every refresh. Submitting a search triggers such a refresh, so a
 // route installed after the SSR load fully controls what the cards render from,
-// with no data-fair seeding at all. The thumbnail requests that follow (both the
-// <img> of a top/center thumbnail and the CSS background-image of a left one) are
-// plain browser image requests, so they are interceptable too.
+// with no data-fair seeding at all. The thumbnail requests that follow (the <img> of
+// a thumbnail, whatever its location) are plain browser image requests, so they are
+// interceptable too.
 import type { Locator, Page, Route } from '@playwright/test'
 import { expect } from '@playwright/test'
 import { axiosAuth } from './axios.ts'
@@ -154,10 +154,8 @@ export const thumbnailSrc = async (card: Locator) => {
   return card.evaluate((el) => {
     const img = el.querySelector('.v-img__img') as HTMLImageElement | null
     if (img?.getAttribute('src')) return img.getAttribute('src')!
-    const bg = el.querySelector('.v-col--cols-4 > div[aria-hidden="true"]') as HTMLElement | null
-    if (!bg) return undefined
-    const m = /url\(["']?(.*?)["']?\)/.exec(getComputedStyle(bg).backgroundImage)
-    return m ? m[1] : undefined
+    const left = el.querySelector('.v-col--cols-4 > img') as HTMLImageElement | null
+    return left?.getAttribute('src') ?? undefined
   })
 }
 
