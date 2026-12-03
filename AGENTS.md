@@ -60,13 +60,10 @@ durations of the last run are in `dev/logs/test-timings.json`. Keep the 30 s tes
 included): a heavy spec calls `test.slow()`. Pure logic goes to unit tests: API functions in
 `api/src/<domain>/operations.ts` (no `#mongo`, `#config` or state), portal ones in `portal/app/utils/`.
 
-Quality gates: `npm run lint` on commit; on push (`dev/pre-push.sh`) the type check, the unit
-tests, the `@smoke` api/e2e tests and the api/e2e spec files changed since `origin/master`; on a
-pull request, a release tag and nightly on master (`reuse-quality.yml`) lint, types, UI build,
-audit and the whole suite. The nightly runs without retries, its e2e tests on one browser engine
-per night (chromium, firefox, webkit in turn; pull requests stay on chromium), and is skipped when
-this master commit already passed a night on that engine. `npm run quality` runs the full gate
-locally.
+Quality gates: the pre-push hook is `dev/pre-push.sh`, the full gate `reuse-quality.yml` (locally
+`npm run quality`). The nightly runs without retries, its e2e tests on one browser engine per night
+(chromium, firefox, webkit in turn; pull requests stay on chromium), and is skipped when this master
+commit already passed a night on that engine.
 
 The `@smoke` set (`test('...', { tag: '@smoke' }, ...)`) covers portal and page creation,
 publication request, image upload, portal home and navigation, portals and pages lists, and the

@@ -104,7 +104,7 @@
 
 <script setup lang="ts">
 import type { PortalConfig } from '#api/types/portal-config'
-import TopicsList from '../../../portal/app/components/topics-list.vue'
+import TopicsList from '../../../../portal/app/components/topics-list.vue'
 import { useTheme } from 'vuetify'
 
 // ignore template type checks for the demo page.
