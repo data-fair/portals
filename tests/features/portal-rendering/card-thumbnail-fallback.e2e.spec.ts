@@ -82,8 +82,7 @@ test.describe('card thumbnail fallback', () => {
     await expect(card.locator('.v-img')).toHaveCount(0)
   })
 
-  // the left location has no error event of its own, a hidden probe drives it: it
-  // points at the same url as the background-image, so it must not cost a request
+  // the left location is one plain <img> filling its column: each source costs a single request
   test('a left thumbnail falls back too, without losing its column', async ({ page, goToPortal }) => {
     const { portal, path } = await createCardPortal({
       kind: 'datasets',
