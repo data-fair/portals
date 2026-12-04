@@ -115,6 +115,21 @@
   </layout-page>
 </template>
 
+<i18n lang="yaml">
+  en:
+    application: Application
+    applicationNotFound: The requested application was not found
+    applicationError: An error occurred while loading the application
+    backToApplications: Go to applications catalog
+    datasetsUsed: Dataset used | Dataset used | Datasets used
+  fr:
+    application: Visualisation
+    applicationNotFound: La visualisation demandée n'a pas été trouvée
+    applicationError: Une erreur est survenue lors du chargement de la visualisation
+    backToApplications: Aller au catalogue de visualisations
+    datasetsUsed: Jeu de données utilisé | Jeu de données utilisé | Jeux de données utilisés
+</i18n>
+
 <script setup lang="ts">
 import type { Application, Dataset } from '#api/types/index.ts'
 import type { HeadingTag } from '#api/types/page-elements/index.ts'
@@ -152,7 +167,7 @@ const datasetsUrl = computed(() => {
   const datasetsIds = appConfigFetch.data.value?.datasets?.map(d => d.id || d.href.split('/').pop())
   if (!datasetsIds || datasetsIds.length === 0) return ''
   return withQuery('/data-fair/api/v1/datasets', {
-    select: 'id,slug,title,summary,description,updatedAt,dataUpdatedAt,modified,extras,bbox,topics,keywords,image,isMetaOnly,owner,-userPermissions',
+    select: 'id,slug,title,summary,description,updatedAt,dataUpdatedAt,modified,extras,bbox,topics,keywords,image,isMetaOnly,owner,completeness,-userPermissions',
     size: 100,
     html: 'vuetify',
     ids: datasetsIds.join(','),
@@ -234,18 +249,3 @@ useJsonLd(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    application: Application
-    applicationNotFound: The requested application was not found
-    applicationError: An error occurred while loading the application
-    backToApplications: Go to applications catalog
-    datasetsUsed: Dataset used | Dataset used | Datasets used
-  fr:
-    application: Visualisation
-    applicationNotFound: La visualisation demandée n'a pas été trouvée
-    applicationError: Une erreur est survenue lors du chargement de la visualisation
-    backToApplications: Aller au catalogue de visualisations
-    datasetsUsed: Jeu de données utilisé | Jeu de données utilisé | Jeux de données utilisés
-</i18n>

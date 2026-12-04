@@ -17,10 +17,10 @@
       :max-width="!element.fullWidth ? '400' : undefined"
       :append-inner-icon="element.btnPosition === 'included' ? mdiMagnify : undefined"
       :single-line="element.hideLabel"
+      bg-color="surface"
       clearable
       flat
       hide-details
-      bg-color="surface"
       @keyup.enter="onSearch"
       @click:append-inner="onSearch"
       @click:clear="search = ''"
@@ -45,6 +45,16 @@
     </v-text-field>
   </div>
 </template>
+
+<i18n lang="yaml">
+  en:
+    searchLabel: Enter your search
+    searchBtn: Search
+
+  fr:
+    searchLabel: Saisissez votre recherche
+    searchBtn: Rechercher
+</i18n>
 
 <script setup lang="ts">
 import type { SearchElement } from '#api/types/page-elements/index.ts'
@@ -94,16 +104,6 @@ const onSearch = () => {
 }
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    searchLabel: Enter your search
-    searchBtn: Search
-
-  fr:
-    searchLabel: Saisissez votre recherche
-    searchBtn: Rechercher
-</i18n>
 
 <style scoped>
 /* Remove margin between input and appended button for attached button position */

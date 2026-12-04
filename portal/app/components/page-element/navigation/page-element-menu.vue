@@ -68,6 +68,13 @@
   </div>
 </template>
 
+<i18n lang="yaml">
+  en:
+    newWindow: New window
+  fr:
+    newWindow: Nouvelle fenêtre
+</i18n>
+
 <script setup lang="ts">
 import type { MenuElement } from '#api/types/page-elements/index.ts'
 import { mdiChevronDown } from '@mdi/js'
@@ -99,10 +106,3 @@ const btnHover = useButtonHover(() => config.value)
   /* needed for btn but not for chip ?!! */
 }
 </style>
-
-<i18n lang="yaml">
-  en:
-    newWindow: New window
-  fr:
-    newWindow: Nouvelle fenêtre
-</i18n>

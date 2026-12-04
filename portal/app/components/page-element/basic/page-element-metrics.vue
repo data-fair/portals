@@ -32,6 +32,19 @@
   </v-row>
 </template>
 
+<i18n lang="yaml">
+  en:
+    title:
+      datasets: Datasets
+      records: Records
+      applications: Applications
+  fr:
+    title:
+      datasets: Jeux de données
+      records: Enregistrements
+      applications: Visualisations
+</i18n>
+
 <script setup lang="ts">
 import type { MetricsElement } from '#api/types/page-elements/index.ts'
 
@@ -75,16 +88,3 @@ if (!preview) {
 }
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    title:
-      datasets: Datasets
-      records: Records
-      applications: Applications
-  fr:
-    title:
-      datasets: Jeux de données
-      records: Enregistrements
-      applications: Visualisations
-</i18n>

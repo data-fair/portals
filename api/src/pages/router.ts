@@ -33,7 +33,7 @@ router.get('', requireOperationScope('listPages'), async (req, res, next) => {
 
   // If isReference=true, we get all references pages, without owner filter
   const query = params.isReference === 'true' ? { isReference: true } : findUtils.filterPermissions(params, session)
-  const queryWithFilters = Object.assign(filters, query)
+  const queryWithFilters = Object.assign({ ...filters }, query)
 
   // Filter by owner (if showAll)
   const showAll = params.showAll === 'true'
@@ -50,7 +50,7 @@ router.get('', requireOperationScope('listPages'), async (req, res, next) => {
   const [count, results, facets] = await Promise.all([
     mongo.pages.countDocuments(queryWithFilters),
     size ? mongo.pages.find(queryWithFilters).project(project).skip(skip).limit(size).sort(sort).toArray() : [],
-    mongo.pages.aggregate(pageFacets(query, showAll)).toArray()
+    mongo.pages.aggregate(pageFacets(query, showAll, filters)).toArray()
   ])
 
   const siteUrl = reqSiteUrl(req)

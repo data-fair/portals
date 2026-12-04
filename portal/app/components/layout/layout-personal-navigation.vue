@@ -15,8 +15,8 @@
     <v-list
       id="sidebar-navigation"
       :bg-color="portalConfig.personal.navigationColor"
-      class="pa-1"
       :role="undefined"
+      class="pa-1"
       tag="ul"
       tabindex="-1"
       style="list-style: none"
@@ -26,8 +26,8 @@
         <v-list-item
           :prepend-avatar="ownerAvatar"
           :subtitle="t('backToPortal')"
-          to="/"
           :role="undefined"
+          to="/"
           tabindex="0"
         >
           <v-list-item-title class="text-wrap">
@@ -48,8 +48,8 @@
       <li>
         <v-list-item
           :prepend-icon="mdiAccount"
-          to="/me/account"
           :role="undefined"
+          to="/me/account"
           tabindex="0"
         >
           <v-list-item-title class="text-wrap">
@@ -60,8 +60,8 @@
       <li v-if="!portalConfig.personal.hidePages.includes('notifications')">
         <v-list-item
           :prepend-icon="mdiBell"
-          to="/me/notifications"
           :role="undefined"
+          to="/me/notifications"
           tabindex="0"
         >
           <v-list-item-title class="text-wrap">
@@ -90,8 +90,8 @@
       <li v-if="session.account.value.type === 'organization' && !session.account.value.department && session.accountRole.value === 'admin'">
         <v-list-item
           :prepend-icon="mdiAccountGroup"
-          to="/me/organization"
           :role="undefined"
+          to="/me/organization"
           tabindex="0"
         >
           <v-list-item-title class="text-wrap">
@@ -103,8 +103,8 @@
       <li v-if="portalConfig.reuses?.allowUserReuses && !isPortalOwner">
         <v-list-item
           :prepend-icon="mdiPageNext"
-          to="/me/reuses"
           :role="undefined"
+          to="/me/reuses"
           tabindex="0"
         >
           <v-list-item-title class="text-wrap">
@@ -116,8 +116,8 @@
       <li v-if="!session.account.value.department && session.accountRole.value === 'admin' && !portalConfig.personal.hidePages.includes('api-keys')">
         <v-list-item
           :prepend-icon="mdiCloudKey"
-          to="/me/api-keys"
           :role="undefined"
+          to="/me/api-keys"
           tabindex="0"
         >
           <v-list-item-title class="text-wrap">
@@ -129,8 +129,8 @@
       <li v-if="(datasetsCount.rest || datasetsCount.file) && !portalConfig.personal.hidePages.includes('contribute')">
         <v-list-item
           :prepend-icon="mdiUpload"
-          to="/me/update-dataset"
           :role="undefined"
+          to="/me/update-dataset"
           tabindex="0"
         >
           <v-list-item-title class="text-wrap">
@@ -142,8 +142,8 @@
       <li v-if="processingsCount && !portalConfig.personal.hidePages.includes('processings')">
         <v-list-item
           :prepend-icon="mdiCogTransferOutline"
-          to="/me/processings"
           :role="undefined"
+          to="/me/processings"
           tabindex="0"
         >
           <v-list-item-title class="text-wrap">
@@ -195,10 +195,10 @@
     >
       <v-list-item
         ref="copyrightItem"
+        :role="undefined"
         href="https://koumoul.com"
         target="_blank"
         rel="noopener external"
-        :role="undefined"
         tabindex="0"
       >
         <template #title>
@@ -208,6 +208,40 @@
     </template>
   </v-navigation-drawer>
 </template>
+
+<i18n lang="yaml">
+  en:
+    activeAccount: Active Account
+    apiKeys: API Keys
+    backToPortal: Back to portal
+    backOffice: Go to Back Office
+    contribute: Contribute
+    myAccount: My Account
+    myNotifications: My Notifications
+    myReuses: My Reuses
+    newWindow: New window
+    organizationManagement: Organization Management
+    personalAccount: Personal Account
+    personalSpace: Personal Space
+    processings: Processings
+    publishYourData: Publish your own data
+
+  fr:
+    activeAccount: Compte actif
+    apiKeys: Clés d'API
+    backToPortal: Retour au portail
+    backOffice: Aller au Back-Office
+    contribute: Contribuer
+    myAccount: Mon compte
+    myNotifications: Mes notifications
+    myReuses: Mes réutilisations
+    newWindow: Nouvelle fenêtre
+    organizationManagement: Gestion de l'organisation
+    personalAccount: Compte personnel
+    personalSpace: Espace personnel
+    processings: Traitements
+    publishYourData: Publiez vos propres données
+</i18n>
 
 <script setup lang="ts">
 import { mdiAccount, mdiBell, mdiAccountGroup, mdiCloudKey, mdiUpload, mdiCogTransferOutline, mdiPageNext, mdiWrench } from '@mdi/js'
@@ -321,37 +355,3 @@ onMounted(async () => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    activeAccount: Active Account
-    apiKeys: API Keys
-    backToPortal: Back to portal
-    backOffice: Go to Back Office
-    contribute: Contribute
-    myAccount: My Account
-    myNotifications: My Notifications
-    myReuses: My Reuses
-    newWindow: New window
-    organizationManagement: Organization Management
-    personalAccount: Personal Account
-    personalSpace: Personal Space
-    processings: Processings
-    publishYourData: Publish your own data
-
-  fr:
-    activeAccount: Compte actif
-    apiKeys: Clés d'API
-    backToPortal: Retour au portail
-    backOffice: Aller au Back-Office
-    contribute: Contribuer
-    myAccount: Mon compte
-    myNotifications: Mes notifications
-    myReuses: Mes réutilisations
-    newWindow: Nouvelle fenêtre
-    organizationManagement: Gestion de l'organisation
-    personalAccount: Compte personnel
-    personalSpace: Espace personnel
-    processings: Traitements
-    publishYourData: Publiez vos propres données
-</i18n>

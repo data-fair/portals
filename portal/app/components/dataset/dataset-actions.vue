@@ -44,19 +44,6 @@
   />
 </template>
 
-<script setup lang="ts">
-import type { Dataset } from '#api/types/index.ts'
-import type { ActionButtons } from '#api/types/portal-config'
-import { mdiCog, mdiMapMarker, mdiTableLarge } from '@mdi/js'
-
-const { dataset } = defineProps<{ dataset: Dataset }>()
-const { portalConfig } = usePortalStore()
-const { t } = useI18n()
-
-const metadataConfig = computed(() => portalConfig.value.datasets.page.metadata || {})
-const shouldShowActionButton = (button: ActionButtons[number]) => metadataConfig.value.actionButtons?.includes(button)
-</script>
-
 <i18n lang="yaml">
   en:
     text:
@@ -77,3 +64,16 @@ const shouldShowActionButton = (button: ActionButtons[number]) => metadataConfig
       table: Ouvrir la vue tableau en pleine page
       api: Ouvrir la documentation d'API en pleine page
 </i18n>
+
+<script setup lang="ts">
+import type { Dataset } from '#api/types/index.ts'
+import type { ActionButtons } from '#api/types/portal-config'
+import { mdiCog, mdiMapMarker, mdiTableLarge } from '@mdi/js'
+
+const { dataset } = defineProps<{ dataset: Dataset }>()
+const { portalConfig } = usePortalStore()
+const { t } = useI18n()
+
+const metadataConfig = computed(() => portalConfig.value.datasets.page.metadata || {})
+const shouldShowActionButton = (button: ActionButtons[number]) => metadataConfig.value.actionButtons?.includes(button)
+</script>

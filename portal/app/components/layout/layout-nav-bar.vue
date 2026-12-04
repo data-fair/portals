@@ -14,8 +14,8 @@
       class="pa-0 h-100"
     >
       <v-row
-        no-gutters
         class="h-100 flex-nowrap align-center"
+        no-gutters
       >
         <layout-header-logo
           v-if="logo"
@@ -68,6 +68,13 @@
   </div>
 </template>
 
+<i18n lang="yaml">
+  en:
+    openNotificationList: "Open notification list"
+  fr:
+    openNotificationList: "Ouvrir la liste des notifications"
+</i18n>
+
 <script setup lang="ts">
 import type { NavBar } from '#api/types/portal-config'
 import { DfNotificationQueue } from '@data-fair/lib-vuetify-events'
@@ -102,10 +109,3 @@ const logo = computed(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    openNotificationList: "Open notification list"
-  fr:
-    openNotificationList: "Ouvrir la liste des notifications"
-</i18n>

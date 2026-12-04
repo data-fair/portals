@@ -15,6 +15,15 @@
   />
 </template>
 
+<i18n lang="yaml">
+  en:
+    dataset: Dataset
+    table: Table
+  fr:
+    dataset: Jeu de données
+    table: Tableau
+</i18n>
+
 <script setup lang="ts">
 import type { Dataset } from '#api/types/index.ts'
 import type { LinkItem } from '#api/types/portal'
@@ -88,12 +97,3 @@ usePageSeo({
 
 onMounted(() => window.parent.postMessage(['df-child', 'reinit-height'], '*'))
 </script>
-
-<i18n lang="yaml">
-  en:
-    dataset: Dataset
-    table: Table
-  fr:
-    dataset: Jeu de données
-    table: Tableau
-</i18n>

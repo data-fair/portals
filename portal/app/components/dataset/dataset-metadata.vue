@@ -36,8 +36,8 @@
           <a
             :href="dataset.origin"
             :rel="linkRel(dataset.origin, true)"
-            target="_blank"
             :title="t('thisSource') + ' - ' + t('newWindow')"
+            target="_blank"
             class="simple-link"
           >
             {{ t('thisSource') }}
@@ -92,8 +92,8 @@
         <a
           :href="dataset.license.href"
           :rel="linkRel(dataset.license.href, true)"
-          target="_blank"
           :title="dataset.license.title + ' - ' + t('newWindow')"
+          target="_blank"
           class="simple-link"
         >
           {{ dataset.license.title }}
@@ -139,8 +139,8 @@
           v-if="customMeta.type === 'link' && /^https?:\/\//.test(customLink(customMeta.key).url)"
           :href="customLink(customMeta.key).url"
           :rel="linkRel(customLink(customMeta.key).url, true)"
-          target="_blank"
           :title="(customLink(customMeta.key).title || customLink(customMeta.key).url) + ' - ' + t('newWindow')"
+          target="_blank"
           class="simple-link"
         >
           {{ customLink(customMeta.key).title || customLink(customMeta.key).url }}
@@ -197,8 +197,8 @@
             v-if="dataset.conformsTo.url"
             :href="dataset.conformsTo.url"
             :rel="linkRel(dataset.conformsTo.url, true)"
-            target="_blank"
             :title="(dataset.conformsTo.title || dataset.conformsTo.url) + ' - ' + t('newWindow')"
+            target="_blank"
             class="simple-link"
           >
             {{ dataset.conformsTo.title || dataset.conformsTo.url }}
@@ -211,6 +211,57 @@
             :text="dataset.conformsTo.version"
             :prepend-icon="mdiLabel"
             size="small"
+          />
+        </div>
+      </v-col>
+
+      <v-col
+        v-if="metadataConfig.showMetadataQuality && dataset.completeness"
+        v-bind="metadataColProps"
+      >
+        <div class="text-body-small text-medium-emphasis">
+          {{ t('quality.label') }}
+        </div>
+        <div class="d-flex align-center ga-1 pr-2">
+          <v-menu
+            v-if="dataset.completeness.criteria.length"
+            location="bottom end"
+          >
+            <template #activator="{ props: menuProps }">
+              <v-btn
+                v-bind="menuProps"
+                :icon="mdiInformation"
+                :title="t('quality.detail')"
+                :aria-label="t('quality.detail')"
+                size="small"
+                density="comfortable"
+                variant="text"
+              />
+            </template>
+            <v-card max-width="420">
+              <v-card-title class="text-wrap">
+                {{ t('quality.title') }}
+              </v-card-title>
+              <v-list density="compact">
+                <v-list-item
+                  v-for="criterion of dataset.completeness.criteria"
+                  :key="(criterion.custom ? 'custom.' : '') + criterion.key"
+                  :title="qualityLabel(criterion)"
+                  :subtitle="qualityHint(criterion)"
+                >
+                  <template #prepend>
+                    <v-icon
+                      :icon="[mdiCloseCircle, mdiAlertCircle, mdiCheckCircle][criterion.note * 2]"
+                      :color="['error', 'warning', 'success'][criterion.note * 2]"
+                    />
+                  </template>
+                </v-list-item>
+              </v-list>
+            </v-card>
+          </v-menu>
+          <dataset-quality-bar
+            :score="dataset.completeness.score"
+            class="flex-grow-1"
           />
         </div>
       </v-col>
@@ -301,9 +352,9 @@
           :dataset="dataset"
         />
         <edit-resource-btn
-          kind="dataset"
           :resource="dataset"
           :action-style="metadataConfig.actionsStyle"
+          kind="dataset"
         />
       </v-col>
 
@@ -321,10 +372,147 @@
   </v-card>
 </template>
 
+<i18n lang="yaml">
+  en:
+    attachments: 'Attachments:'
+    creator: 'Producer:'
+    dataFrom: 'Data from'
+    dataProducedBy: 'Origin:'
+    resources: 'Resources:'
+    records: '0 record | {formatted} record | {formatted} records'
+    frequencyLabels:
+      annual: 'Every year'
+      biennial: 'Every 2 years'
+      bimonthly: 'Every 2 months'
+      biweekly: 'Every 2 weeks'
+      continuous: 'Continuous'
+      daily: 'Every day'
+      irregular: 'Irregular'
+      monthly: 'Every month'
+      quarterly: 'Every quarter'
+      semiannual: 'Twice a year'
+      semimonthly: 'Twice a month'
+      semiweekly: 'Twice a week'
+      threeTimesAMonth: '3 times a month'
+      threeTimesAWeek: '3 times a week'
+      threeTimesAYear: '3 times a year'
+      triennial: 'Every 3 years'
+      weekly: 'Every week'
+    conformsTo: 'Schema:'
+    keywords: 'Keywords:'
+    lastUpdate: 'Last update:'
+    license: 'License:'
+    modified: 'Data last modified:'
+    newWindow: 'New window'
+    owner: 'Owner:'
+    ownerOverride: '{owner}:'
+    share: 'Share:'
+    size: 'Size:'
+    spatial: 'Geographic coverage:'
+    temporal: 'Temporal coverage:'
+    temporalStart: 'From'
+    thisSource: 'this source'
+    frequency: 'Update frequency:'
+    topics: 'Topics:'
+    updatedAt: Updated at
+    quality:
+      label: 'Metadata completeness score:'
+      title: Metadata completeness score
+      detail: Metadata completeness score detail
+      empty: Not filled
+      chars: 'no characters | {n} character | {n} characters'
+      values: 'no values | {n} value | {n} values'
+      range: '{min} to {max} recommended'
+      min: 'at least {min} recommended'
+      max: 'at most {max} recommended'
+      criteria:
+        summary: Summary
+        description: Description
+        license: License
+        origin: Origin
+        image: Image
+        topics: Topics
+        relatedDatasets: Related datasets
+        creator: Producer
+        spatial: Geographic coverage
+        temporal: Temporal coverage
+        frequency: Update frequency
+        modified: Data last modified
+        keywords: Keywords
+        searchTerms: Search terms
+  fr:
+    attachments: 'Pièces jointes :'
+    creator: 'Producteur :'
+    dataFrom: 'Données issues de'
+    dataProducedBy: 'Provenance :'
+    resources: 'Ressources :'
+    records: '0 enregistrement | {formatted} enregistrement | {formatted} enregistrements'
+    frequencyLabels:
+      annual: 'Tous les ans'
+      biennial: 'Tous les 2 ans'
+      bimonthly: 'Tous les 2 mois'
+      biweekly: 'Toutes les 2 semaines'
+      continuous: 'En continu'
+      daily: 'Tous les jours'
+      irregular: 'Irrégulière'
+      monthly: 'Tous les mois'
+      quarterly: 'Chaque trimestre'
+      semiannual: '2 fois par an'
+      semimonthly: '2 fois par mois'
+      semiweekly: '2 fois par semaine'
+      threeTimesAMonth: '3 fois par mois'
+      threeTimesAWeek: '3 fois par semaine'
+      threeTimesAYear: '3 fois par an'
+      triennial: 'Tous les 3 ans'
+      weekly: 'Chaque semaine'
+    conformsTo: 'Schéma :'
+    keywords: 'Mots-clés :'
+    lastUpdate: 'Dernière mise à jour :'
+    license: 'Licence :'
+    modified: 'Dernière mise à jour des données :'
+    newWindow: 'Nouvelle fenêtre'
+    owner: 'Propriétaire :'
+    ownerOverride: '{owner} :'
+    share: 'Partager :'
+    size: 'Taille :'
+    spatial: 'Couverture géographique :'
+    temporal: 'Couverture temporelle :'
+    temporalStart: 'À partir de'
+    thisSource: 'cette source'
+    frequency: 'Fréquence de mise à jour :'
+    topics: 'Thématiques :'
+    updatedAt: Mis à jour le
+    quality:
+      label: 'Score de complétion des métadonnées :'
+      title: Score de complétion des métadonnées
+      detail: Détail du score de complétion des métadonnées
+      empty: Non renseignée
+      chars: 'aucun caractère | {n} caractère | {n} caractères'
+      values: 'aucune valeur | {n} valeur | {n} valeurs'
+      range: '{min} à {max} recommandés'
+      min: 'au moins {min} recommandés'
+      max: 'au plus {max} recommandés'
+      criteria:
+        summary: Résumé
+        description: Description
+        license: Licence
+        origin: Provenance
+        image: Image
+        topics: Thématiques
+        relatedDatasets: Jeux de données liés
+        creator: Producteur
+        spatial: Couverture géographique
+        temporal: Couverture temporelle
+        frequency: Fréquence de mise à jour
+        modified: Dernière mise à jour des données
+        keywords: Mots-clés
+        searchTerms: Termes de recherche
+</i18n>
+
 <script setup lang="ts">
 import type { Dataset } from '#api/types/index.ts'
 import type { ActionButtons } from '#api/types/portal-config'
-import { mdiLabel } from '@mdi/js'
+import { mdiAlertCircle, mdiCheckCircle, mdiCloseCircle, mdiInformation, mdiLabel } from '@mdi/js'
 import OwnerAvatar from '@data-fair/lib-vuetify/owner-avatar.vue'
 import formatBytes from '@data-fair/lib-vue/format/bytes.js'
 
@@ -380,91 +568,19 @@ const formatCustomValue = (definition: CustomMetadataDefinition) => {
   return value
 }
 
-</script>
+type QualityCriterion = NonNullable<Dataset['completeness']>['criteria'][number]
+const qualityLabel = (criterion: QualityCriterion) => {
+  if (criterion.custom) return metadataSettings.data.value?.custom?.find(c => c.key === criterion.key)?.title || criterion.key
+  return (metadataSettings.data.value as Record<string, { title?: string } | undefined>)?.[criterion.key]?.title || t('quality.criteria.' + criterion.key)
+}
+// same wording as the data-fair back-office
+const qualityHint = (criterion: QualityCriterion) => {
+  if (criterion.note === 0) return t('quality.empty')
+  const { size, recommendedMin: min, recommendedMax: max } = criterion
+  if (size === undefined || (min === undefined && max === undefined)) return undefined
+  const value = criterion.custom ? dataset.customMetadata?.[criterion.key] : (dataset as Record<string, unknown>)[criterion.key]
+  const range = min !== undefined && max !== undefined ? t('quality.range', { min, max }) : min !== undefined ? t('quality.min', { min }) : t('quality.max', { max })
+  return `${t(Array.isArray(value) ? 'quality.values' : 'quality.chars', size)} · ${range}`
+}
 
-<i18n lang="yaml">
-  en:
-    attachments: 'Attachments:'
-    creator: 'Producer:'
-    dataFrom: 'Data from'
-    dataProducedBy: 'Origin:'
-    resources: 'Resources:'
-    records: '0 record | {formatted} record | {formatted} records'
-    frequencyLabels:
-      annual: 'Every year'
-      biennial: 'Every 2 years'
-      bimonthly: 'Every 2 months'
-      biweekly: 'Every 2 weeks'
-      continuous: 'Continuous'
-      daily: 'Every day'
-      irregular: 'Irregular'
-      monthly: 'Every month'
-      quarterly: 'Every quarter'
-      semiannual: 'Twice a year'
-      semimonthly: 'Twice a month'
-      semiweekly: 'Twice a week'
-      threeTimesAMonth: '3 times a month'
-      threeTimesAWeek: '3 times a week'
-      threeTimesAYear: '3 times a year'
-      triennial: 'Every 3 years'
-      weekly: 'Every week'
-    conformsTo: 'Schema:'
-    keywords: 'Keywords:'
-    lastUpdate: 'Last update:'
-    license: 'License:'
-    modified: 'Data last modified:'
-    newWindow: 'New window'
-    owner: 'Owner:'
-    ownerOverride: '{owner}:'
-    share: 'Share:'
-    size: 'Size:'
-    spatial: 'Geographic coverage:'
-    temporal: 'Temporal coverage:'
-    temporalStart: 'From'
-    thisSource: 'this source'
-    frequency: 'Update frequency:'
-    topics: 'Topics:'
-    updatedAt: Updated at
-  fr:
-    attachments: 'Pièces jointes :'
-    creator: 'Producteur :'
-    dataFrom: 'Données issues de'
-    dataProducedBy: 'Provenance :'
-    resources: 'Ressources :'
-    records: '0 enregistrement | {formatted} enregistrement | {formatted} enregistrements'
-    frequencyLabels:
-      annual: 'Tous les ans'
-      biennial: 'Tous les 2 ans'
-      bimonthly: 'Tous les 2 mois'
-      biweekly: 'Toutes les 2 semaines'
-      continuous: 'En continu'
-      daily: 'Tous les jours'
-      irregular: 'Irrégulière'
-      monthly: 'Tous les mois'
-      quarterly: 'Chaque trimestre'
-      semiannual: '2 fois par an'
-      semimonthly: '2 fois par mois'
-      semiweekly: '2 fois par semaine'
-      threeTimesAMonth: '3 fois par mois'
-      threeTimesAWeek: '3 fois par semaine'
-      threeTimesAYear: '3 fois par an'
-      triennial: 'Tous les 3 ans'
-      weekly: 'Chaque semaine'
-    conformsTo: 'Schéma :'
-    keywords: 'Mots-clés :'
-    lastUpdate: 'Dernière mise à jour :'
-    license: 'Licence :'
-    modified: 'Dernière mise à jour des données :'
-    newWindow: 'Nouvelle fenêtre'
-    owner: 'Propriétaire :'
-    ownerOverride: '{owner} :'
-    share: 'Partager :'
-    size: 'Taille :'
-    spatial: 'Couverture géographique :'
-    temporal: 'Couverture temporelle :'
-    temporalStart: 'À partir de'
-    thisSource: 'cette source'
-    frequency: 'Fréquence de mise à jour :'
-    topics: 'Thématiques :'
-    updatedAt: Mis à jour le
-</i18n>
+</script>

@@ -38,6 +38,21 @@
   >
 </template>
 
+<i18n lang="yaml">
+  en:
+    home: Home
+    newWindow: New window
+    imageAlt: Main logo of the site
+    imageAltSecondary: Secondary logo of the site
+
+  fr:
+    home: Accueil
+    newWindow: Nouvelle fenêtre
+    imageAlt: Logo principal du site
+    imageAltSecondary: Logo secondaire du site
+
+</i18n>
+
 <script setup lang="ts">
 import type { ImageRef } from '#api/types/image-ref/index.ts'
 
@@ -54,18 +69,3 @@ const { linkRel } = useNavigationStore()
 const getPortalImageSrc = usePortalImageSrc()
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    home: Home
-    newWindow: New window
-    imageAlt: Main logo of the site
-    imageAltSecondary: Secondary logo of the site
-
-  fr:
-    home: Accueil
-    newWindow: Nouvelle fenêtre
-    imageAlt: Logo principal du site
-    imageAltSecondary: Logo secondaire du site
-
-</i18n>

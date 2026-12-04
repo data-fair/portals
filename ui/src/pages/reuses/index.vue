@@ -64,6 +64,21 @@
   </v-container>
 </template>
 
+<i18n lang="yaml">
+  en:
+    createReuse: Create a new reuse
+    noReusesCreated: You haven't created any reuses yet.
+    noReusesDisplayed: No results match the search criteria.
+    reusesDisplayed: No reuses | {displayed}/{count} reuse displayed | {displayed}/{count} reuses displayed
+
+  fr:
+    createReuse: Créer une nouvelle réutilisation
+    noReusesCreated: Vous n'avez pas encore créé de réutilisation.
+    noReusesDisplayed: Aucun résultat ne correspond aux critères de recherche.
+    reusesDisplayed: Aucune réutilisation | {displayed}/{count} réutilisation affichée | {displayed}/{count} réutilisations affichées
+
+</i18n>
+
 <script setup lang="ts">
 import { mdiPageNext } from '@mdi/js'
 import type { ReusesGetRes, ReusesFacets } from '#api/doc/reuses/get-res'
@@ -118,18 +133,3 @@ watch(
 )
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    createReuse: Create a new reuse
-    noReusesCreated: You haven't created any reuses yet.
-    noReusesDisplayed: No results match the search criteria.
-    reusesDisplayed: No reuses | {displayed}/{count} reuse displayed | {displayed}/{count} reuses displayed
-
-  fr:
-    createReuse: Créer une nouvelle réutilisation
-    noReusesCreated: Vous n'avez pas encore créé de réutilisation.
-    noReusesDisplayed: Aucun résultat ne correspond aux critères de recherche.
-    reusesDisplayed: Aucune réutilisation | {displayed}/{count} réutilisation affichée | {displayed}/{count} réutilisations affichées
-
-</i18n>

@@ -1,6 +1,5 @@
 <template>
   <catalog-layout
-    catalog-type="reuses"
     :element="element"
     :context="context"
     :count-label="t('reusesCount', { count: itemsCount })"
@@ -12,6 +11,7 @@
     :sort="sort"
     :order="order"
     :sort-items="sortItems"
+    catalog-type="reuses"
     @go-to-page="goToPage"
     @load-more="loadMore(element.pagination?.position)"
     @update:sort="(v) => sort = v"
@@ -32,6 +32,19 @@
     </template>
   </catalog-layout>
 </template>
+
+<i18n lang="yaml">
+  en:
+    reusesCount: 'No reuse | {count} reuse | {count} reuses'
+    sort:
+      title: Alphabetical order
+      updatedAt: Update date
+  fr:
+    reusesCount: 'Aucune réutilisation | {count} réutilisation | {count} réutilisations'
+    sort:
+      title: Ordre alphabétique
+      updatedAt: Date de mise à jour
+</i18n>
 
 <script setup lang="ts">
 import type { Reuse } from '#api/types/reuse'
@@ -85,16 +98,3 @@ const sortItems = [
   { title: t('sort.updatedAt'), value: 'updatedAt' }
 ]
 </script>
-
-<i18n lang="yaml">
-  en:
-    reusesCount: 'No reuse | {count} reuse | {count} reuses'
-    sort:
-      title: Alphabetical order
-      updatedAt: Update date
-  fr:
-    reusesCount: 'Aucune réutilisation | {count} réutilisation | {count} réutilisations'
-    sort:
-      title: Ordre alphabétique
-      updatedAt: Date de mise à jour
-</i18n>

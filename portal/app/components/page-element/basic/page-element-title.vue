@@ -22,6 +22,13 @@
   </v-hover>
 </template>
 
+<i18n lang="yaml">
+  en:
+    newWindow: New window
+  fr:
+    newWindow: Nouvelle fenêtre
+</i18n>
+
 <script setup lang="ts">
 import type { TitleElement } from '#api/types/page-elements/index.ts'
 
@@ -84,10 +91,3 @@ const margins = {
   h1: '7'
 }
 </script>
-
-<i18n lang="yaml">
-  en:
-    newWindow: New window
-  fr:
-    newWindow: Nouvelle fenêtre
-</i18n>

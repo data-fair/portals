@@ -34,6 +34,37 @@ test.describe('pages management', () => {
     await assert.rejects(orgUser.get('/api/pages'), (err: any) => err.status === 403)
   })
 
+  // an agent listing the pages of one portal read facets of the whole account (types summing over the count)
+  test('each facet counts the pages of the other filters, not of its own', async () => {
+    const portal = (await orgAdmin.post('/api/portals', { config: { title: 'P', menu: { children: [] } } })).data
+    const other = (await orgAdmin.post('/api/portals', { config: { title: 'Other', menu: { children: [] } } })).data
+    const create = async (type: string, portals: string[]) => {
+      const page = (await orgAdmin.post('/api/pages', { type, config: { title: type, elements: [] } })).data
+      if (portals.length) await orgAdmin.patch(`/api/pages/${page._id}`, { portals })
+    }
+    await create('generic', [portal._id])
+    await create('event', [portal._id])
+    await create('generic', [other._id])
+    await create('generic', [])
+
+    const onPortal = (await orgAdmin.get('/api/pages', { params: { portal: portal._id } })).data
+    assert.equal(onPortal.count, 2)
+    assert.deepEqual(onPortal.facets.types, { generic: 1, event: 1 })
+    // its own filter left out: the other portals stay offered with their counts
+    assert.deepEqual(onPortal.facets.portals, { [portal._id]: 2, [other._id]: 1 })
+
+    const generic = (await orgAdmin.get('/api/pages', { params: { type: 'generic', portal: portal._id } })).data
+    assert.equal(generic.count, 1)
+    assert.deepEqual(generic.facets.types, { generic: 1, event: 1 })
+    assert.deepEqual(generic.facets.portals, { [portal._id]: 1, [other._id]: 1 })
+
+    // the text search narrows every facet
+    const searched = (await orgAdmin.get('/api/pages', { params: { q: 'event' } })).data
+    assert.equal(searched.count, 1)
+    assert.deepEqual(searched.facets.types, { event: 1 })
+    assert.deepEqual(searched.facets.portals, { [portal._id]: 1 })
+  })
+
   // an agent asked for the link to a page or to its editor guessed the back-office address: the API gives both
   test('a page gives its back-office and editing links', async () => {
     const siteUrl = new URL(baseURL).origin

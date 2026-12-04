@@ -14,6 +14,15 @@
   <slot v-else />
 </template>
 
+<i18n lang="yaml">
+  en:
+    contactInfoExample: <strong>My address</strong></br>Peace Street</br>75000Paris, France
+
+  fr:
+    contactInfoExample: <strong>Mon adresse</strong></br>rue de la paix</br>75000 Paris, France
+
+</i18n>
+
 <script setup lang="ts">
 import type { PortalConfig } from '#api/types/portal-config'
 import type { Ref } from 'vue'
@@ -141,12 +150,3 @@ watch([themeColors, previewDark], () => {
 }, { immediate: true })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    contactInfoExample: <strong>My address</strong></br>Peace Street</br>75000Paris, France
-
-  fr:
-    contactInfoExample: <strong>Mon adresse</strong></br>rue de la paix</br>75000 Paris, France
-
-</i18n>

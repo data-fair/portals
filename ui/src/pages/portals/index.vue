@@ -61,6 +61,21 @@
   </v-container>
 </template>
 
+<i18n lang="yaml">
+  en:
+    noPortalsCreated: You haven't created any portals yet.
+    createPortal: Create a new portal
+    noPortalsDisplayed: No results match the search criteria.
+    portalDisplayed: No portals | {displayed}/{count} portal displayed | {displayed}/{count} portals displayed
+
+  fr:
+    noPortalsCreated: Vous n'avez pas encore créé de portail.
+    createPortal: Créer un nouveau portail
+    noPortalsDisplayed: Aucun résultat ne correspond aux critères de recherche.
+    portalDisplayed: Aucun portail | {displayed}/{count} portail affiché | {displayed}/{count} portails affichés
+
+</i18n>
+
 <script setup lang="ts">
 import type { Portal } from '#api/types/portal/index'
 import { mdiMonitorDashboard } from '@mdi/js'
@@ -115,18 +130,3 @@ watch(
 )
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    noPortalsCreated: You haven't created any portals yet.
-    createPortal: Create a new portal
-    noPortalsDisplayed: No results match the search criteria.
-    portalDisplayed: No portals | {displayed}/{count} portal displayed | {displayed}/{count} portals displayed
-
-  fr:
-    noPortalsCreated: Vous n'avez pas encore créé de portail.
-    createPortal: Créer un nouveau portail
-    noPortalsDisplayed: Aucun résultat ne correspond aux critères de recherche.
-    portalDisplayed: Aucun portail | {displayed}/{count} portail affiché | {displayed}/{count} portails affichés
-
-</i18n>

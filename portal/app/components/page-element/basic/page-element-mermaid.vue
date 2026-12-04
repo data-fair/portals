@@ -18,10 +18,10 @@
     />
     <v-alert
       v-else-if="error && preview"
-      type="warning"
-      variant="tonal"
       :title="t('renderError')"
       :text="error"
+      type="warning"
+      variant="tonal"
     />
     <pre
       v-else-if="error"
@@ -34,12 +34,19 @@
       :class="['d-flex', justify]"
     >
       <v-progress-circular
-        indeterminate
         color="primary"
+        indeterminate
       />
     </div>
   </div>
 </template>
+
+<i18n lang="yaml">
+  en:
+    renderError: This diagram could not be rendered
+  fr:
+    renderError: Ce diagramme n'a pas pu être affiché
+</i18n>
 
 <script setup lang="ts">
 import type { MermaidElement } from '#api/types/page-elements/index.ts'
@@ -90,10 +97,3 @@ const render = async () => {
 onMounted(render)
 watch(() => [element.code, theme.current.value.dark, theme.current.value.colors], render)
 </script>
-
-<i18n lang="yaml">
-  en:
-    renderError: This diagram could not be rendered
-  fr:
-    renderError: Ce diagramme n'a pas pu être affiché
-</i18n>

@@ -1,5 +1,11 @@
 node_modules
-.nuxt
-.output
+**/node_modules
+**/dist
+ui/dts
+**/.nuxt
+**/.output
+.env
+data
+.git
 api/assets
 /google-fonts-complete

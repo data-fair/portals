@@ -34,15 +34,15 @@
           @update:model-value="onOrderChange"
         >
           <v-btn
-            value="-1"
             :icon="mdiSortDescending"
             :title="t('descending')"
+            value="-1"
             stacked
           />
           <v-btn
-            value="1"
             :icon="mdiSortAscending"
             :title="t('ascending')"
+            value="1"
             stacked
           />
         </v-btn-toggle>
@@ -62,20 +62,33 @@
       @update:model-value="onOrderChange"
     >
       <v-btn
-        value="-1"
         :icon="mdiSortDescending"
         :title="t('descending')"
+        value="-1"
         class="flex-grow-1"
       />
       <v-btn
-        value="1"
         :icon="mdiSortAscending"
         :title="t('ascending')"
+        value="1"
         class="flex-grow-1"
       />
     </v-btn-toggle>
   </div>
 </template>
+
+<i18n lang="yaml">
+en:
+  sortBy: Sort by
+  ascending: Ascending order
+  descending: Descending order
+  sortDisabledRelevance: 'Sorting is disabled during a search: results are sorted by relevance'
+fr:
+  sortBy: Trier par
+  ascending: Ordre croissant
+  descending: Ordre décroissant
+  sortDisabledRelevance: 'Tri désactivé pendant une recherche : les résultats sont triés par pertinence'
+</i18n>
 
 <script setup lang="ts">
 import { mdiSortAscending, mdiSortDescending } from '@mdi/js'
@@ -99,16 +112,3 @@ const onOrderChange = (val: string) => emit('update:order', val as '-1' | '1')
 const { t } = useI18n({ useScope: 'local' })
 
 </script>
-
-<i18n lang="yaml">
-en:
-  sortBy: Sort by
-  ascending: Ascending order
-  descending: Descending order
-  sortDisabledRelevance: 'Sorting is disabled during a search: results are sorted by relevance'
-fr:
-  sortBy: Trier par
-  ascending: Ordre croissant
-  descending: Ordre décroissant
-  sortDisabledRelevance: 'Tri désactivé pendant une recherche : les résultats sont triés par pertinence'
-</i18n>

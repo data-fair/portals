@@ -38,30 +38,6 @@
   </custom-router-link>
 </template>
 
-<script setup lang="ts">
-import type { Page } from '#api/types/page'
-import { mdiFolderInformationOutline, mdiInformationOutline } from '@mdi/js'
-
-const { t } = useI18n()
-const session = useSessionAuthenticated()
-const showAll = useBooleanSearchParam('showAll')
-
-const { page, portalId, portalsById = {} } = defineProps<{
-  page: Page
-  portalId?: string
-  // title and url of the portals, fetched once by the list
-  portalsById?: Record<string, { title: string, url: string }>
-}>()
-
-const sites = (ids?: string[]) => (ids ?? []).map(id => portalsById[id]).filter(p => !!p)
-
-const pageLink = computed(() => {
-  const base = `/pages/${page._id}`
-  if (portalId) return `${base}?portal=${portalId}`
-  return base
-})
-</script>
-
 <i18n lang="yaml">
   en:
     pageType:
@@ -98,3 +74,27 @@ const pageLink = computed(() => {
       news: Actualité
       generic: Contenu libre
 </i18n>
+
+<script setup lang="ts">
+import type { Page } from '#api/types/page'
+import { mdiFolderInformationOutline, mdiInformationOutline } from '@mdi/js'
+
+const { t } = useI18n()
+const session = useSessionAuthenticated()
+const showAll = useBooleanSearchParam('showAll')
+
+const { page, portalId, portalsById = {} } = defineProps<{
+  page: Page
+  portalId?: string
+  // title and url of the portals, fetched once by the list
+  portalsById?: Record<string, { title: string, url: string }>
+}>()
+
+const sites = (ids?: string[]) => (ids ?? []).map(id => portalsById[id]).filter(p => !!p)
+
+const pageLink = computed(() => {
+  const base = `/pages/${page._id}`
+  if (portalId) return `${base}?portal=${portalId}`
+  return base
+})
+</script>

@@ -4,14 +4,14 @@
     :loading="validateDraft.loading.value"
     :disabled="cancelDraft.loading.value || !hasDraftDiff"
     :title="t('validateDraft')"
-    role="button"
     :aria-disabled="String(cancelDraft.loading.value || !hasDraftDiff)"
+    role="button"
     @click="validateDraft.execute()"
   >
     <template #prepend>
       <v-icon
-        color="success"
         :icon="mdiFileReplace"
+        color="success"
       />
     </template>
   </v-list-item>
@@ -28,23 +28,23 @@
         :loading="cancelDraft.loading.value"
         :disabled="validateDraft.loading.value || !hasDraftDiff"
         :title="t('cancelDraft')"
-        role="button"
         :aria-disabled="String(validateDraft.loading.value || !hasDraftDiff)"
+        role="button"
       >
         <template #prepend>
           <v-icon
-            color="warning"
             :icon="mdiFileCancel"
+            color="warning"
           />
         </template>
       </v-list-item>
     </template>
     <template #default="{ isActive }">
       <v-card
-        variant="elevated"
         :title="t('cancelingDraft')"
         :text="t('confirmCancelDraft')"
         :loading="cancelDraft.loading.value ? 'warning' : undefined"
+        variant="elevated"
       >
         <v-card-actions>
           <v-spacer />
@@ -55,9 +55,9 @@
             {{ t('no') }}
           </v-btn>
           <v-btn
+            :loading="cancelDraft.loading.value"
             color="warning"
             variant="flat"
-            :loading="cancelDraft.loading.value"
             @click="cancelDraft.execute()"
           >
             {{ t('yes') }}
@@ -82,8 +82,8 @@
     >
       <template #prepend>
         <v-icon
-          color="primary"
           :icon="mdiOpenInNew"
+          color="primary"
         />
       </template>
       {{ t('viewOn', { portalTitle: portalsById[portal]?.title }) }}
@@ -116,6 +116,33 @@
     </v-btn-group>
   </div>
 </template>
+
+<i18n lang="yaml">
+  en:
+    cancelDraft: Cancel draft
+    cancelingDraft: Canceling draft
+    confirmCancelDraft: Are you sure you want to cancel the draft? All changes will be lost and cannot be recovered.
+    validateDraft: Validate draft
+    draftValidated: The draft was validated.
+    draftCanceled: The draft was canceled.
+    viewOn: View on {portalTitle}
+    no: No
+    yes: Yes
+    undo: Undo last change
+    redo: Redo last change
+  fr:
+    cancelDraft: Annuler le brouillon
+    cancelingDraft: Annulation du brouillon
+    confirmCancelDraft: Êtes-vous sûr de vouloir annuler le brouillon ? Tous les changements seront perdus et ne pourront pas être récupérés.
+    validateDraft: Valider le brouillon
+    draftValidated: Le brouillon a été validé.
+    draftCanceled: Le brouillon a été annulé.
+    viewOn: Voir sur {portalTitle}
+    no: Non
+    yes: Oui
+    undo: Annuler le dernier changement
+    redo: Rétablir le dernier changement
+</i18n>
 
 <script setup lang="ts">
 import type { Portal } from '#api/types/portal/index.ts'
@@ -168,30 +195,3 @@ const portalsById = computed(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    cancelDraft: Cancel draft
-    cancelingDraft: Canceling draft
-    confirmCancelDraft: Are you sure you want to cancel the draft? All changes will be lost and cannot be recovered.
-    validateDraft: Validate draft
-    draftValidated: The draft was validated.
-    draftCanceled: The draft was canceled.
-    viewOn: View on {portalTitle}
-    no: No
-    yes: Yes
-    undo: Undo last change
-    redo: Redo last change
-  fr:
-    cancelDraft: Annuler le brouillon
-    cancelingDraft: Annulation du brouillon
-    confirmCancelDraft: Êtes-vous sûr de vouloir annuler le brouillon ? Tous les changements seront perdus et ne pourront pas être récupérés.
-    validateDraft: Valider le brouillon
-    draftValidated: Le brouillon a été validé.
-    draftCanceled: Le brouillon a été annulé.
-    viewOn: Voir sur {portalTitle}
-    no: Non
-    yes: Oui
-    undo: Annuler le dernier changement
-    redo: Rétablir le dernier changement
-</i18n>

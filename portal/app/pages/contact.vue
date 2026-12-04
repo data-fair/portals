@@ -13,6 +13,13 @@
   </layout-page>
 </template>
 
+<i18n lang="yaml">
+  en:
+    contact: Contact
+  fr:
+    contact: Contact
+</i18n>
+
 <script setup lang="ts">
 import type { PageConfig } from '#api/types/page'
 
@@ -36,10 +43,3 @@ usePageSeo({
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    contact: Contact
-  fr:
-    contact: Contact
-</i18n>

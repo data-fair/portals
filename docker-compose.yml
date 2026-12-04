@@ -175,7 +175,7 @@ services:
       - SECRET_EVENTS=secret-events
       # the image has no model by default: the mock provider of agents' development config
       - PROVIDERS=[{"type":"mock","id":"global-mock","name":"Global Mock","enabled":true}]
-      - MODELS=[{"id":"mock-model","name":"Global Mock Model","provider":"global-mock","usage":["assistant","tools","summarizer","moderator"],"inputPricePerMillion":0,"outputPricePerMillion":0}]
+      - MODELS=[{"id":"mock-model","name":"Global Mock Model","provider":"global-mock","usage":["assistant","tools","summarizer","evaluator","moderator"],"inputPricePerMillion":0,"outputPricePerMillion":0}]
       - DEFAULT_MODELS={"assistant":{"provider":"global-mock","id":"mock-model"}}
       - DEFAULT_CREDITS=-1
       # NODE_ENV=development only for POST /api/test-env/autonomous-agent: an NHI seeded in
@@ -267,6 +267,9 @@ services:
       - xpack.watcher.enabled=false
       - stack.templates.enabled=false
       - cluster.deprecation_indexing.enabled=false
+      # CI runners start about 85% full: past the 90% watermark new shards are not allocated
+      # and index creation hangs (cluster red), a dev or CI ES has no disk to protect
+      - cluster.routing.allocation.disk.threshold_enabled=false
       # heap starts at 64m and grows up to 512m (pre-touching a fixed 512m cost ~360m per idle stack)
       - ES_JAVA_OPTS=-Xms64m -Xmx512m
     volumes:

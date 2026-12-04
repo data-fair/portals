@@ -31,6 +31,13 @@
   </v-navigation-drawer>
 </template>
 
+<i18n lang="yaml">
+  en:
+    mobileNavigation: 'Navigation menu'
+  fr:
+    mobileNavigation: 'Menu de navigation'
+</i18n>
+
 <script setup lang="ts">
 import type { MenuItem } from '#api/types/portal'
 
@@ -77,10 +84,3 @@ function close () {
   margin-top: 4px;
 }
 </style>
-
-<i18n lang="yaml">
-  en:
-    mobileNavigation: 'Navigation menu'
-  fr:
-    mobileNavigation: 'Menu de navigation'
-</i18n>

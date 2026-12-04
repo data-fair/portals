@@ -1,9 +1,9 @@
 <template>
   <v-alert
     v-if="!portals?.length"
+    :title="t('noPortal')"
     type="warning"
     variant="outlined"
-    :title="t('noPortal')"
   >
     <template #append>
       <v-btn
@@ -18,9 +18,9 @@
   <template v-else-if="page">
     <v-alert
       v-if="warnings.length"
+      :title="t('warning.title')"
       type="warning"
       variant="outlined"
-      :title="t('warning.title')"
     >
       <p
         v-for="(warning,i) in warnings"
@@ -63,39 +63,39 @@
           <!-- Warning for home page that cannot be unpublished -->
           <v-alert
             v-if="page.type === 'home' && isPublished(portal)"
+            :text="t('standardPage.cannotUnpublishHome')"
             class="mt-2"
             density="compact"
             type="warning"
             variant="outlined"
-            :text="t('standardPage.cannotUnpublishHome')"
           />
           <!-- Warning for conflicting standard page -->
           <v-alert
             v-if="['home', 'contact', 'accessibility', 'terms-of-service', 'legal-notice', 'privacy-policy', 'cookie-policy', 'datasets', 'applications', 'reuses', 'event-catalog', 'news-catalog'].includes(page.type) && !isPublished(portal) && getExistingPageOnPortal(portal)"
+            :text="t('standardPage.willReplace', { pageType: t(`pageType.${page.type}`), pageTitle: getExistingPageOnPortal(portal)!.title })"
             class="mt-2"
             density="compact"
             type="warning"
             variant="outlined"
-            :text="t('standardPage.willReplace', { pageType: t(`pageType.${page.type}`), pageTitle: getExistingPageOnPortal(portal)!.title })"
           />
           <v-row class="my-0">
             <v-switch
-              hide-details
-              density="compact"
               :model-value="isPublished(portal)"
               :disabled="(warnings.length && !isPublished(portal)) || !canPublish(portal) || !canUnpublish(portal)"
               :label="t('published')"
+              density="compact"
               class="mt-0 ml-6"
+              hide-details
               @update:model-value="togglePortals(portal)"
             />
             <v-switch
               v-if="page.owner.type === 'organization' && !portal.staging && !page.portals.includes(portal._id)"
-              hide-details
-              density="compact"
               :model-value="page.requestedPortals.includes(portal._id)"
               :disabled="(warnings.length && !page.requestedPortals.includes(portal._id)) || !canRequestPublication(portal)"
               :label="t('publicationRequested')"
+              density="compact"
               class="mt-0 ml-6"
+              hide-details
               @update:model-value="toggleRequestedPortals(portal._id)"
             />
           </v-row>
@@ -104,6 +104,58 @@
     </v-list>
   </template>
 </template>
+
+<i18n lang="yaml">
+  en:
+    createPortal: Create a portal
+    noPortal: You have not configured any portal yet.
+    publicationRequested: Publication requested by a contributor
+    published: Published
+    warning:
+      title: Cannot publish until these warnings are fixed
+      content: The page is empty
+    standardPage:
+      cannotUnpublishHome: You cannot unpublish a home page. You can only replace it with another home page.
+      willReplace: 'Publishing this {pageType} on this portal will replace the page "{pageTitle}" with this one.'
+    pageType:
+      home: home page
+      contact: contact page
+      privacy-policy: privacy policy page
+      accessibility: accessibility page
+      legal-notice: legal notice page
+      cookie-policy: cookie policy page
+      terms-of-service: terms of service page
+      datasets: datasets catalog page
+      applications: applications catalog page
+      reuses: reuses catalog page
+      event-catalog: events catalog page
+      news-catalog: news catalog page
+
+  fr:
+    createPortal: Créer un portail
+    noPortal: Vous n'avez pas encore configuré de portail.
+    publicationRequested: Publication demandée par un contributeur
+    published: Publié
+    warning:
+      title: Publication impossible tant que ces avertissements ne sont pas corrigés
+      content: Le contenu de la page est vide
+    standardPage:
+      cannotUnpublishHome: Vous ne pouvez pas dépublier une page d'accueil. Vous pouvez seulement la remplacer par une autre page d'accueil.
+      willReplace: 'Publier cette {pageType} sur ce portail remplacera la page "{pageTitle}" par celle-ci.'
+    pageType:
+      home: page d'accueil
+      contact: page de contact
+      privacy-policy: page de politique de confidentialité
+      accessibility: page d'accessibilité
+      legal-notice: page de mentions légales
+      cookie-policy: page de politique de cookies
+      terms-of-service: page de conditions générales d'utilisation
+      datasets: page de catalogue de données
+      applications: page de catalogue de visualisations
+      reuses: page de catalogue de réutilisations
+      event-catalog: page de catalogue d'événements
+      news-catalog: page de catalogue d'actualités
+</i18n>
 
 <script setup lang="ts">
 import type { Portal } from '#api/types/portal'
@@ -196,55 +248,3 @@ const getPortalUrl = (portal: PartialPortal): string => {
 }
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    createPortal: Create a portal
-    noPortal: You have not configured any portal yet.
-    publicationRequested: Publication requested by a contributor
-    published: Published
-    warning:
-      title: Cannot publish until these warnings are fixed
-      content: The page is empty
-    standardPage:
-      cannotUnpublishHome: You cannot unpublish a home page. You can only replace it with another home page.
-      willReplace: 'Publishing this {pageType} on this portal will replace the page "{pageTitle}" with this one.'
-    pageType:
-      home: home page
-      contact: contact page
-      privacy-policy: privacy policy page
-      accessibility: accessibility page
-      legal-notice: legal notice page
-      cookie-policy: cookie policy page
-      terms-of-service: terms of service page
-      datasets: datasets catalog page
-      applications: applications catalog page
-      reuses: reuses catalog page
-      event-catalog: events catalog page
-      news-catalog: news catalog page
-
-  fr:
-    createPortal: Créer un portail
-    noPortal: Vous n'avez pas encore configuré de portail.
-    publicationRequested: Publication demandée par un contributeur
-    published: Publié
-    warning:
-      title: Publication impossible tant que ces avertissements ne sont pas corrigés
-      content: Le contenu de la page est vide
-    standardPage:
-      cannotUnpublishHome: Vous ne pouvez pas dépublier une page d'accueil. Vous pouvez seulement la remplacer par une autre page d'accueil.
-      willReplace: 'Publier cette {pageType} sur ce portail remplacera la page "{pageTitle}" par celle-ci.'
-    pageType:
-      home: page d'accueil
-      contact: page de contact
-      privacy-policy: page de politique de confidentialité
-      accessibility: page d'accessibilité
-      legal-notice: page de mentions légales
-      cookie-policy: page de politique de cookies
-      terms-of-service: page de conditions générales d'utilisation
-      datasets: page de catalogue de données
-      applications: page de catalogue de visualisations
-      reuses: page de catalogue de réutilisations
-      event-catalog: page de catalogue d'événements
-      news-catalog: page de catalogue d'actualités
-</i18n>

@@ -15,9 +15,9 @@
             {{ t('msg') }}
           </p>
           <v-btn
-            block
-            color="primary"
             :prepend-icon="mdiPlus"
+            color="primary"
+            block
             @click="addToggle = true"
           >
             {{ t('addFontAsset') }}
@@ -51,18 +51,18 @@
               <v-spacer />
 
               <v-btn
-                size="small"
                 :disabled="addFontAsset.loading.value"
+                size="small"
                 @click="addToggle = false"
               >
                 {{ t('cancel') }}
               </v-btn>
               <v-btn
+                :disabled="!formValid"
+                :loading="addFontAsset.loading.value"
                 size="small"
                 color="primary"
                 variant="elevated"
-                :disabled="!formValid"
-                :loading="addFontAsset.loading.value"
                 @click="addFontAsset.execute()"
               >
                 {{ t('add') }}
@@ -75,8 +75,8 @@
         <v-card
           v-for="(variants, familyName) in fontsByFamily"
           :key="familyName"
-          class="mb-2"
           :title="familyName"
+          class="mb-2"
         >
           <v-divider />
           <v-list>
@@ -107,18 +107,18 @@
                         v-bind="menuProps"
                         :title="t('delete')"
                         :icon="mdiDelete"
+                        :loading="deleteFontAsset.loading.value && deletingId === fontAsset._id"
                         variant="text"
                         color="warning"
                         density="compact"
-                        :loading="deleteFontAsset.loading.value && deletingId === fontAsset._id"
                       />
                     </template>
                     <template #default="{ isActive }">
                       <v-card
-                        variant="elevated"
                         :title="t('confirmDeleteTitle')"
                         :text="t('confirmDeleteText', { name: fontAsset.file.name })"
                         :loading="deleteFontAsset.loading.value ? 'warning' : undefined"
+                        variant="elevated"
                       >
                         <v-card-actions>
                           <v-spacer />
@@ -129,9 +129,9 @@
                             {{ t('cancel') }}
                           </v-btn>
                           <v-btn
+                            :loading="deleteFontAsset.loading.value"
                             color="warning"
                             variant="flat"
-                            :loading="deleteFontAsset.loading.value"
                             @click="deleteFontAsset.execute(fontAsset._id)"
                           >
                             {{ t('delete') }}
@@ -166,11 +166,11 @@
                     {{ t('cancel') }}
                   </v-btn>
                   <v-btn
+                    :disabled="!editFormValid"
+                    :loading="saveFontAsset.loading.value"
                     size="small"
                     variant="flat"
                     color="primary"
-                    :disabled="!editFormValid"
-                    :loading="saveFontAsset.loading.value"
                     @click="saveFontAsset.execute(fontAsset._id)"
                   >
                     {{ t('save') }}
@@ -224,6 +224,60 @@
     </v-row>
   </v-container>
 </template>
+
+<i18n lang="yaml">
+  en:
+    msg: Upload one file per variant. Give the same family name to all variants.
+    portals: Portals
+    fontAssets: Font families
+    addFontAsset: Add a font file
+    cancel: Cancel
+    add: Add
+    save: Save
+    edit: Edit
+    delete: Delete
+    latinExt: Latin extended
+    confirmDeleteTitle: Delete font file
+    confirmDeleteText: "Delete {name}?"
+    helpTitle: Help
+    help:
+      variantsTitle: Multiple variants
+      variantsBody: To load several variants of the same font (regular, bold, italic, extended charset…), upload one file per variant and use the exact same family name each time.
+      formatsTitle: "Supported formats: WOFF2, OTF, TTF"
+      formatsBody: WOFF2 is the recommended format for the web (smaller size, broad support). OTF and TTF are also accepted.
+      weightTitle: Weight mapping
+      weightBody: "Common weight names and their numeric values:"
+      weightRangeTitle: Weight range vs single value
+      weightRangeBody: "WOFF2 variable fonts can cover a weight range (e.g. 300 700). Static OTF or TTF files must use a single value (e.g. 400)."
+      subsetTitle: Latin vs Latin extended
+      subsetBody: Latin covers Western European languages (French, English, Spanish…). Latin extended adds Central and Eastern European characters (Polish, Czech, Romanian…). Upload both subsets for maximum coverage.
+
+  fr:
+    msg: Chargez un fichier par variante. Donnez le même nom de famille à toutes les variantes.
+    portals: Portails
+    fontAssets: Polices de caractères
+    addFontAsset: Ajouter un fichier de police
+    cancel: Annuler
+    add: Ajouter
+    save: Enregistrer
+    edit: Modifier
+    delete: Supprimer
+    latinExt: Latin étendu
+    confirmDeleteTitle: Supprimer le fichier de police
+    confirmDeleteText: "Supprimer {name} ?"
+    helpTitle: Aide
+    help:
+      variantsTitle: Plusieurs variantes
+      variantsBody: Pour charger plusieurs variantes d'une même police (regular, gras, italique, latin étendu…), chargez un fichier par variante en utilisant exactement le même nom de famille à chaque fois.
+      formatsTitle: "Formats supportés : WOFF2, OTF, TTF"
+      formatsBody: Le format WOFF2 est recommandé pour le web (taille réduite, large support). Les formats OTF et TTF sont aussi acceptés.
+      weightTitle: Correspondance des poids
+      weightBody: "Noms courants et leurs valeurs numériques :"
+      weightRangeTitle: Plage de poids ou valeur unique
+      weightRangeBody: "Les polices WOFF2 variables peuvent couvrir une plage de poids (ex. 300 700). Les fichiers OTF ou TTF statiques doivent utiliser une valeur unique (ex. 400)."
+      subsetTitle: Latin vs Latin étendu
+      subsetBody: "Latin couvre les langues d'Europe occidentale (français, anglais, espagnol…). Latin étendu ajoute les caractères d'Europe centrale et orientale (polonais, tchèque, roumain…). Chargez les deux pour une couverture maximale."
+</i18n>
 
 <script setup lang="ts">
 import type { FontAsset } from '#api/types/font-asset'
@@ -292,57 +346,3 @@ const vjsfOptions = { density: 'comfortable' }
 
 const subsetLabel = (subset: string) => subset === 'latin-ext' ? t('latinExt') : 'Latin'
 </script>
-
-<i18n lang="yaml">
-  en:
-    msg: Upload one file per variant. Give the same family name to all variants.
-    portals: Portals
-    fontAssets: Font families
-    addFontAsset: Add a font file
-    cancel: Cancel
-    add: Add
-    save: Save
-    edit: Edit
-    delete: Delete
-    latinExt: Latin extended
-    confirmDeleteTitle: Delete font file
-    confirmDeleteText: "Delete {name}?"
-    helpTitle: Help
-    help:
-      variantsTitle: Multiple variants
-      variantsBody: To load several variants of the same font (regular, bold, italic, extended charset…), upload one file per variant and use the exact same family name each time.
-      formatsTitle: "Supported formats: WOFF2, OTF, TTF"
-      formatsBody: WOFF2 is the recommended format for the web (smaller size, broad support). OTF and TTF are also accepted.
-      weightTitle: Weight mapping
-      weightBody: "Common weight names and their numeric values:"
-      weightRangeTitle: Weight range vs single value
-      weightRangeBody: "WOFF2 variable fonts can cover a weight range (e.g. 300 700). Static OTF or TTF files must use a single value (e.g. 400)."
-      subsetTitle: Latin vs Latin extended
-      subsetBody: Latin covers Western European languages (French, English, Spanish…). Latin extended adds Central and Eastern European characters (Polish, Czech, Romanian…). Upload both subsets for maximum coverage.
-
-  fr:
-    msg: Chargez un fichier par variante. Donnez le même nom de famille à toutes les variantes.
-    portals: Portails
-    fontAssets: Polices de caractères
-    addFontAsset: Ajouter un fichier de police
-    cancel: Annuler
-    add: Ajouter
-    save: Enregistrer
-    edit: Modifier
-    delete: Supprimer
-    latinExt: Latin étendu
-    confirmDeleteTitle: Supprimer le fichier de police
-    confirmDeleteText: "Supprimer {name} ?"
-    helpTitle: Aide
-    help:
-      variantsTitle: Plusieurs variantes
-      variantsBody: Pour charger plusieurs variantes d'une même police (regular, gras, italique, latin étendu…), chargez un fichier par variante en utilisant exactement le même nom de famille à chaque fois.
-      formatsTitle: "Formats supportés : WOFF2, OTF, TTF"
-      formatsBody: Le format WOFF2 est recommandé pour le web (taille réduite, large support). Les formats OTF et TTF sont aussi acceptés.
-      weightTitle: Correspondance des poids
-      weightBody: "Noms courants et leurs valeurs numériques :"
-      weightRangeTitle: Plage de poids ou valeur unique
-      weightRangeBody: "Les polices WOFF2 variables peuvent couvrir une plage de poids (ex. 300 700). Les fichiers OTF ou TTF statiques doivent utiliser une valeur unique (ex. 400)."
-      subsetTitle: Latin vs Latin étendu
-      subsetBody: "Latin couvre les langues d'Europe occidentale (français, anglais, espagnol…). Latin étendu ajoute les caractères d'Europe centrale et orientale (polonais, tchèque, roumain…). Chargez les deux pour une couverture maximale."
-</i18n>

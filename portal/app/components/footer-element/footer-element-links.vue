@@ -102,6 +102,13 @@
   </div>
 </template>
 
+<i18n lang="yaml">
+  en:
+    newWindow: New window
+  fr:
+    newWindow: Nouvelle fenêtre
+</i18n>
+
 <script setup lang="ts">
 import type { FooterLinksElement } from '#api/types/footer-elements/index.ts'
 
@@ -122,10 +129,3 @@ const { resolveLink, resolveLinkTitle, linkRel } = useNavigationStore()
   row-gap: 4px;
 }
 </style>
-
-<i18n lang="yaml">
-  en:
-    newWindow: New window
-  fr:
-    newWindow: Nouvelle fenêtre
-</i18n>

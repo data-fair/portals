@@ -8,8 +8,8 @@
   >
     <template #prepend>
       <v-icon
-        color="success"
         :icon="mdiFileReplace"
+        color="success"
       />
     </template>
   </v-list-item>
@@ -29,18 +29,18 @@
       >
         <template #prepend>
           <v-icon
-            color="warning"
             :icon="mdiFileCancel"
+            color="warning"
           />
         </template>
       </v-list-item>
     </template>
     <template #default="{ isActive }">
       <v-card
-        variant="elevated"
         :title="t('cancelingDraft')"
         :text="t('confirmCancelDraft')"
         :loading="cancelDraft.loading.value ? 'warning' : undefined"
+        variant="elevated"
       >
         <v-card-actions>
           <v-spacer />
@@ -51,9 +51,9 @@
             {{ t('no') }}
           </v-btn>
           <v-btn
+            :loading="cancelDraft.loading.value"
             color="warning"
             variant="flat"
-            :loading="cancelDraft.loading.value"
             @click="cancelDraft.execute()"
           >
             {{ t('yes') }}
@@ -90,6 +90,27 @@
   </div>
 </template>
 
+<i18n lang="yaml">
+  en:
+    validateDraft: Validate draft
+    cancelDraft: Cancel draft
+    cancelingDraft: Canceling draft
+    confirmCancelDraft: Are you sure you want to cancel the draft? All changes will be lost and cannot be recovered.
+    no: No
+    yes: Yes
+    undo: Undo last change
+    redo: Redo last change
+  fr:
+    validateDraft: Valider le brouillon
+    cancelDraft: Annuler le brouillon
+    cancelingDraft: Annulation du brouillon
+    confirmCancelDraft: Êtes-vous sûr de vouloir annuler le brouillon ? Tous les changements seront perdus et ne pourront pas être récupérés.
+    no: Non
+    yes: Oui
+    undo: Annuler le dernier changement
+    redo: Rétablir le dernier changement
+</i18n>
+
 <script setup lang="ts">
 import { mdiFileReplace, mdiFileCancel, mdiUndo, mdiRedo } from '@mdi/js'
 
@@ -112,24 +133,3 @@ const cancelDraft = useAsyncAction(async () => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    validateDraft: Validate draft
-    cancelDraft: Cancel draft
-    cancelingDraft: Canceling draft
-    confirmCancelDraft: Are you sure you want to cancel the draft? All changes will be lost and cannot be recovered.
-    no: No
-    yes: Yes
-    undo: Undo last change
-    redo: Redo last change
-  fr:
-    validateDraft: Valider le brouillon
-    cancelDraft: Annuler le brouillon
-    cancelingDraft: Annulation du brouillon
-    confirmCancelDraft: Êtes-vous sûr de vouloir annuler le brouillon ? Tous les changements seront perdus et ne pourront pas être récupérés.
-    no: Non
-    yes: Oui
-    undo: Annuler le dernier changement
-    redo: Rétablir le dernier changement
-</i18n>

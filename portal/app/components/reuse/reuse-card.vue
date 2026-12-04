@@ -9,8 +9,8 @@
       :elevation="hoverFx.elevation(isHovering, cardConfig.elevation ?? portalConfig.defaults?.elevation)"
       :color="hoverFx.background(isHovering)"
       :rounded="cardConfig.rounded ?? portalConfig.defaults?.rounded"
-      class="h-100 d-flex flex-column"
       :style="hoverFx.rootStyle(isHovering)"
+      class="h-100 d-flex flex-column"
       link
     >
       <!-- no link in preview -->
@@ -35,21 +35,16 @@
             cols="4"
             class="overflow-hidden"
           >
-            <template v-if="currentThumbnailUrl">
-              <div
-                aria-hidden="true"
-                :style="[leftThumbnailStyle, hoverFx.imageStyle(isHovering)]"
-              />
-              <!-- background-image emits no error event, this hidden probe drives the fallback -->
-              <img
-                ref="thumbnailProbe"
-                :src="currentThumbnailUrl"
-                class="d-none"
-                alt=""
-                aria-hidden="true"
-                @error="onThumbnailError"
-              >
-            </template>
+            <img
+              v-if="currentThumbnailUrl"
+              ref="leftThumbnail"
+              :src="currentThumbnailUrl"
+              :style="[leftThumbnailStyle, hoverFx.imageStyle(isHovering)]"
+              class="d-block"
+              alt=""
+              aria-hidden="true"
+              @error="onThumbnailError"
+            >
           </v-col>
           <v-divider vertical />
         </template>
@@ -72,9 +67,9 @@
             <v-img
               :src="currentThumbnailUrl"
               :cover="thumbnail.crop"
+              :style="hoverFx.imageStyle(isHovering)"
               height="170"
               alt=""
-              :style="hoverFx.imageStyle(isHovering)"
               @error="onThumbnailError"
             />
           </div>
@@ -95,9 +90,9 @@
             <v-img
               :src="currentThumbnailUrl"
               :cover="thumbnail.crop"
+              :style="hoverFx.imageStyle(isHovering)"
               height="170"
               alt=""
-              :style="hoverFx.imageStyle(isHovering)"
               @error="onThumbnailError"
             />
           </div>
@@ -113,8 +108,8 @@
 
           <!-- Publication/update date -->
           <v-row
-            no-gutters
             class="px-4 py-2"
+            no-gutters
           >
             <v-col cols="12">
               <p
@@ -133,6 +128,16 @@
     </v-card>
   </v-hover>
 </template>
+
+<i18n lang="yaml">
+  en:
+    updatedAt: Updated at
+    publishedBy: Published by {author}
+  fr:
+    updatedAt: Mise à jour le
+    publishedBy: Publié par {author}
+
+</i18n>
 
 <script setup lang="ts">
 import type { Reuse } from '#api/types/reuse'
@@ -166,30 +171,16 @@ const candidates = computed(() => reuseThumbnailCandidates(
   isPortalConfig ? getPortalImageSrc : getPageImageSrc
 ))
 
-const thumbnailProbe = useTemplateRef('thumbnailProbe')
-const { currentThumbnailUrl, onThumbnailError } = useThumbnailFallback(candidates, thumbnailProbe)
+const leftThumbnail = useTemplateRef('leftThumbnail')
+const { currentThumbnailUrl, onThumbnailError } = useThumbnailFallback(candidates, leftThumbnail)
 
-// Set thumbnail in background for left location to cover full height of the card
-const leftThumbnailStyle = computed(() => {
-  if (!currentThumbnailUrl.value) return undefined
-  return {
-    backgroundImage: `url("${currentThumbnailUrl.value}")`,
-    backgroundSize: thumbnail.value.crop ? 'cover' : 'contain',
-    backgroundPosition: 'center',
-    backgroundRepeat: 'no-repeat',
-    minHeight: '200px',
-    height: '100%'
-  }
-})
+// fills the column whatever the card height, the image is cropped or letterboxed inside it
+const leftThumbnailStyle = computed(() => ({
+  width: '100%',
+  height: '100%',
+  minHeight: '200px',
+  objectFit: thumbnail.value.crop ? 'cover' : 'contain',
+  objectPosition: 'center'
+}) as const)
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    updatedAt: Updated at
-    publishedBy: Published by {author}
-  fr:
-    updatedAt: Mise à jour le
-    publishedBy: Publié par {author}
-
-</i18n>

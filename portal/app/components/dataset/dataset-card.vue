@@ -9,8 +9,8 @@
       :elevation="hoverFx.elevation(isHovering, cardConfig.elevation ?? portalConfig.defaults?.elevation)"
       :color="hoverFx.background(isHovering)"
       :rounded="cardConfig.rounded ?? portalConfig.defaults?.rounded"
-      class="h-100 d-flex flex-column"
       :style="hoverFx.rootStyle(isHovering)"
+      class="h-100 d-flex flex-column"
       link
     >
       <!-- no link in preview -->
@@ -35,21 +35,16 @@
             cols="4"
             class="overflow-hidden"
           >
-            <template v-if="currentThumbnailUrl">
-              <div
-                aria-hidden="true"
-                :style="[leftThumbnailStyle, hoverFx.imageStyle(isHovering)]"
-              />
-              <!-- background-image emits no error event, this hidden probe drives the fallback -->
-              <img
-                ref="thumbnailProbe"
-                :src="currentThumbnailUrl"
-                class="d-none"
-                alt=""
-                aria-hidden="true"
-                @error="onThumbnailError"
-              >
-            </template>
+            <img
+              v-if="currentThumbnailUrl"
+              ref="leftThumbnail"
+              :src="currentThumbnailUrl"
+              :style="[leftThumbnailStyle, hoverFx.imageStyle(isHovering)]"
+              class="d-block"
+              alt=""
+              aria-hidden="true"
+              @error="onThumbnailError"
+            >
           </v-col>
           <v-divider vertical />
         </template>
@@ -72,9 +67,9 @@
             <v-img
               :src="currentThumbnailUrl"
               :cover="thumbnail.crop"
+              :style="hoverFx.imageStyle(isHovering)"
               height="170"
               alt=""
-              :style="hoverFx.imageStyle(isHovering)"
               @error="onThumbnailError"
             />
           </div>
@@ -95,9 +90,9 @@
             <v-img
               :src="currentThumbnailUrl"
               :cover="thumbnail.crop"
+              :style="hoverFx.imageStyle(isHovering)"
               height="170"
               alt=""
-              :style="hoverFx.imageStyle(isHovering)"
               @error="onThumbnailError"
             />
           </div>
@@ -143,6 +138,19 @@
               />
               {{ t(`contentTypes.${content.key}`) }}
             </span>
+          </div>
+
+          <!-- Metadata quality -->
+          <div
+            v-if="cardConfig.showMetadataQuality && dataset.completeness"
+            class="d-flex align-center ga-2 px-4 mt-2 text-body-medium"
+          >
+            {{ t('metadataQuality') }}
+            <dataset-quality-bar
+              :score="dataset.completeness.score"
+              class="flex-grow-1"
+              style="max-width: 160px"
+            />
           </div>
 
           <!-- Owner / Updated At -->
@@ -268,6 +276,41 @@
   </v-hover>
 </template>
 
+<i18n lang="yaml">
+  en:
+    updatedAt: Updated at
+    metadataQuality: Metadata completeness score
+    contentTypes:
+      metadata: Metadata
+      data: Data
+      applications: Visualizations
+    text:
+      table: Table
+      map: Map
+      api: API
+    tooltip:
+      table: Open the table view in full page
+      map: Open the map view in full page
+      api: Open the API documentation in full page
+
+  fr:
+    updatedAt: Mis à jour le
+    metadataQuality: Score de complétion des métadonnées
+    contentTypes:
+      metadata: Métadonnées
+      data: Données
+      applications: Visualisations
+    text:
+      table: Tableau
+      map: Carte
+      api: API
+    tooltip:
+      table: Ouvrir la vue tableau en pleine page
+      map: Ouvrir la vue carte en pleine page
+      api: Ouvrir la documentation d'API en pleine page
+
+</i18n>
+
 <script setup lang="ts">
 import type { Dataset } from '#api/types/index.ts'
 import type { DatasetCard } from '#api/types/portal/index.js'
@@ -305,53 +348,16 @@ const contentTypes = computed(() => [
   ...(dataset.extras?.applications?.length ? [{ key: 'applications', icon: mdiChartBar }] : [])
 ])
 
-const thumbnailProbe = useTemplateRef('thumbnailProbe')
-const { currentThumbnailUrl, onThumbnailError } = useThumbnailFallback(candidates, thumbnailProbe)
+const leftThumbnail = useTemplateRef('leftThumbnail')
+const { currentThumbnailUrl, onThumbnailError } = useThumbnailFallback(candidates, leftThumbnail)
 
-// Set thumbnail in background for left location to cover full height of the card
-const leftThumbnailStyle = computed(() => {
-  if (!currentThumbnailUrl.value) return undefined
-  return {
-    backgroundImage: `url("${currentThumbnailUrl.value}")`,
-    backgroundSize: thumbnail.value.crop ? 'cover' : 'contain',
-    backgroundPosition: 'center',
-    backgroundRepeat: 'no-repeat',
-    minHeight: '200px',
-    height: '100%'
-  }
-})
+// fills the column whatever the card height, the image is cropped or letterboxed inside it
+const leftThumbnailStyle = computed(() => ({
+  width: '100%',
+  height: '100%',
+  minHeight: '200px',
+  objectFit: thumbnail.value.crop ? 'cover' : 'contain',
+  objectPosition: 'center'
+}) as const)
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    updatedAt: Updated at
-    contentTypes:
-      metadata: Metadata
-      data: Data
-      applications: Visualizations
-    text:
-      table: Table
-      map: Map
-      api: API
-    tooltip:
-      table: Open the table view in full page
-      map: Open the map view in full page
-      api: Open the API documentation in full page
-
-  fr:
-    updatedAt: Mis à jour le
-    contentTypes:
-      metadata: Métadonnées
-      data: Données
-      applications: Visualisations
-    text:
-      table: Tableau
-      map: Carte
-      api: API
-    tooltip:
-      table: Ouvrir la vue tableau en pleine page
-      map: Ouvrir la vue carte en pleine page
-      api: Ouvrir la documentation d'API en pleine page
-
-</i18n>

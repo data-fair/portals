@@ -13,6 +13,20 @@
   </layout-page>
 </template>
 
+<i18n lang="yaml">
+  en:
+    events: Events
+    emptyList: No events available
+    loadError: Error while loading events
+    seoDescription: 'Browse and discover events. Find information about upcoming and past events.'
+
+  fr:
+    events: Événements
+    emptyList: Aucun événement disponible
+    loadError: Erreur lors du chargement des événements
+    seoDescription: 'Parcourez et découvrez les événements. Trouvez des informations sur les événements à venir et passés.'
+</i18n>
+
 <script setup lang="ts">
 import type { PageConfig } from '#api/types/page'
 
@@ -45,17 +59,3 @@ useJsonLd(() => {
   })
 })
 </script>
-
-<i18n lang="yaml">
-  en:
-    events: Events
-    emptyList: No events available
-    loadError: Error while loading events
-    seoDescription: 'Browse and discover events. Find information about upcoming and past events.'
-
-  fr:
-    events: Événements
-    emptyList: Aucun événement disponible
-    loadError: Erreur lors du chargement des événements
-    seoDescription: 'Parcourez et découvrez les événements. Trouvez des informations sur les événements à venir et passés.'
-</i18n>

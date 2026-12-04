@@ -58,6 +58,29 @@
   </v-row>
 </template>
 
+<i18n lang="yaml">
+  en:
+    notFound: The requested page does not exist.
+    unauthorized: You must be logged in to access this page.
+    forbidden: You do not have permission to access this page.
+    error: An unexpected error has occurred.
+    goToHome: Go to Home
+    tabNotFound: Page not found
+    tabUnauthorized: Authentication required
+    tabForbidden: Access forbidden
+    tabError: Error
+  fr:
+    notFound: La page demandée n'existe pas.
+    unauthorized: Vous devez être authentifié pour accéder à cette page.
+    forbidden: Vous n'avez pas les droits pour accéder à cette page.
+    error: Une erreur indéterminée s'est produite.
+    goToHome: Aller à l'accueil
+    tabNotFound: Page introuvable
+    tabUnauthorized: Authentification requise
+    tabForbidden: Accès interdit
+    tabError: Erreur
+</i18n>
+
 <script setup lang="ts">
 import type { LinkItem } from '#api/types/portal/index.js'
 import { mdiChevronLeft } from '@mdi/js'
@@ -99,26 +122,3 @@ const getErrorImageSrc = (type: 'notFound' | 'forbidden' | 'fallback') => {
   return getPortalImageSrc(image, false)
 }
 </script>
-
-<i18n lang="yaml">
-  en:
-    notFound: The requested page does not exist.
-    unauthorized: You must be logged in to access this page.
-    forbidden: You do not have permission to access this page.
-    error: An unexpected error has occurred.
-    goToHome: Go to Home
-    tabNotFound: Page not found
-    tabUnauthorized: Authentication required
-    tabForbidden: Access forbidden
-    tabError: Error
-  fr:
-    notFound: La page demandée n'existe pas.
-    unauthorized: Vous devez être authentifié pour accéder à cette page.
-    forbidden: Vous n'avez pas les droits pour accéder à cette page.
-    error: Une erreur indéterminée s'est produite.
-    goToHome: Aller à l'accueil
-    tabNotFound: Page introuvable
-    tabUnauthorized: Authentification requise
-    tabForbidden: Accès interdit
-    tabError: Erreur
-</i18n>

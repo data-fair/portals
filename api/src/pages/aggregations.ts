@@ -1,5 +1,22 @@
+// the filter of the list each facet stands for: a facet counts the pages of every other filter, never of its own,
+// so that the values it offers stay the alternatives to the current choice
+const facetFilterKeys: Record<string, string> = {
+  types: 'type',
+  portals: 'portals',
+  requestedPortals: 'requestedPortals',
+  groups: 'config.genericMetadata.group._id'
+}
+
+const othersMatch = (filters: Record<string, any>, own?: string) => {
+  const $match = { ...filters }
+  if (own) delete $match[own]
+  return Object.keys($match).length ? [{ $match }] : []
+}
+
 // read by the dashboard of data-fair (facets.requestedPortals with size=0): changing it needs a coordinated release
-export const pageFacets = (query: Record<string, any>, showAll: boolean) => {
+export const pageFacets = (query: Record<string, any>, showAll: boolean, allFilters: Record<string, any> = {}) => {
+  // the text search narrows every facet, and mongo accepts $text only in the first stage
+  const { $text, ...filters } = allFilters
   const aggregationPipeline = [
     {
       $facet: {
@@ -111,8 +128,13 @@ export const pageFacets = (query: Record<string, any>, showAll: boolean) => {
     }
   ] as any[]
 
+  for (const [facet, key] of Object.entries(facetFilterKeys)) {
+    aggregationPipeline[0].$facet[facet].unshift(...othersMatch(filters, key))
+  }
+
   if (showAll) {
     aggregationPipeline[0].$facet.owners = [
+      ...othersMatch(filters),
       {
         $group: {
           _id: {
@@ -172,9 +194,9 @@ export const pageFacets = (query: Record<string, any>, showAll: boolean) => {
       }
     ]
     aggregationPipeline[1].$replaceRoot.newRoot.owners = { $ifNull: ['$owners', []] }
-  } else {
-    aggregationPipeline.unshift({ $match: query })
   }
+  const $match = { ...(showAll ? {} : query), ...($text ? { $text } : {}) }
+  if (Object.keys($match).length) aggregationPipeline.unshift({ $match })
 
   return aggregationPipeline
 }

@@ -32,8 +32,8 @@
          sans recadrer le contenu. -->
     <div
       v-else
-      class="mx-auto"
       :style="pillarboxStyle"
+      class="mx-auto"
     >
       <d-frame-wrapper
         :iframe-title="`${t('application')} - ${element.application.title}`"
@@ -55,6 +55,17 @@
     />
   </div>
 </template>
+
+<i18n lang="yaml">
+  en:
+    application: Application
+    previewTooltip: For performance reasons, the preview only shows a screenshot of the visualization
+    filtersTool: 'Filters: {title}'
+  fr:
+    application: Application
+    previewTooltip: Pour des raisons de performance, l'aperçu affiche uniquement une capture de la visualisation
+    filtersTool: 'Filtres : {title}'
+</i18n>
 
 <script setup lang="ts">
 import type { Application } from '#api/types/index.ts'
@@ -140,14 +151,3 @@ const applicationFetch = applicationFetcher(() => element.application?.id ? '/da
 const application = computed(() => applicationFetch.data.value)
 const unavailable = computed(() => isContentUnavailable(applicationFetch.error?.value))
 </script>
-
-<i18n lang="yaml">
-  en:
-    application: Application
-    previewTooltip: For performance reasons, the preview only shows a screenshot of the visualization
-    filtersTool: 'Filters: {title}'
-  fr:
-    application: Application
-    previewTooltip: Pour des raisons de performance, l'aperçu affiche uniquement une capture de la visualisation
-    filtersTool: 'Filtres : {title}'
-</i18n>

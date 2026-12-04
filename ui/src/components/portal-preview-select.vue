@@ -2,16 +2,23 @@
   <v-select
     v-model="previewPortalId"
     :items="portalsItems"
-    item-title="title"
-    item-value="_id"
     :label="t('previewPortal')"
     :loading="portalsFetch.loading.value"
+    item-title="title"
+    item-value="_id"
     class="mt-4 mx-4"
     density="compact"
-    hide-details
     variant="outlined"
+    hide-details
   />
 </template>
+
+<i18n lang="yaml">
+  en:
+    previewPortal: Preview portal
+  fr:
+    previewPortal: Portail de prévisualisation
+</i18n>
 
 <script setup lang="ts">
 
@@ -30,10 +37,3 @@ const portalsItems = computed(() => {
   return [...pagePortals, ...otherPortals]
 })
 </script>
-
-<i18n lang="yaml">
-  en:
-    previewPortal: Preview portal
-  fr:
-    previewPortal: Portail de prévisualisation
-</i18n>

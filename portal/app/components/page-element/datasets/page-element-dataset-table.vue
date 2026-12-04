@@ -12,6 +12,15 @@
   />
 </template>
 
+<i18n lang="yaml">
+  en:
+    datasetTable: Table
+    filtersTool: 'Filters: {title}'
+  fr:
+    datasetTable: Tableau
+    filtersTool: 'Filtres : {title}'
+</i18n>
+
 <script setup lang="ts">
 import type { DatasetTable } from '#api/types/page-elements/index.ts'
 import { usePageFilterDescribeTool } from '../../../composables/agent/page-filter-describe-tool'
@@ -38,7 +47,8 @@ const syncParams = computed(() => {
 
 const url = computed(() => {
   if (!element.dataset) return
-  const route = element.interactions && element.editable ? 'table-edit' : 'table'
+  let route = 'table'
+  if (element.interactions && element.editable) route = element.ownLines ? 'edit-own-lines' : 'table-edit'
   let ret = `/data-fair/embed/dataset/${element.dataset.id}/${route}?interaction=${element.interactions}`
   if (element.display) ret += `&display=${element.display}`
   if (element.cols && element.cols.length) ret += `&cols=${element.cols.join(',')}`
@@ -46,12 +56,3 @@ const url = computed(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    datasetTable: Table
-    filtersTool: 'Filters: {title}'
-  fr:
-    datasetTable: Tableau
-    filtersTool: 'Filtres : {title}'
-</i18n>

@@ -2,7 +2,6 @@
   <content-unavailable v-if="unavailable" />
   <catalog-layout
     v-else
-    catalog-type="applications"
     :element="element"
     :context="context"
     :count-label="t('applicationsCount', { count: itemsCount })"
@@ -14,6 +13,7 @@
     :sort="sort"
     :order="order"
     :sort-items="sortItems"
+    catalog-type="applications"
     @go-to-page="goToPage"
     @load-more="loadMore(element.pagination?.position)"
     @update:sort="(v) => sort = v"
@@ -33,6 +33,24 @@
     </template>
   </catalog-layout>
 </template>
+
+<i18n lang="yaml">
+  en:
+    applicationsCount: 'No application | {count} application | {count} applications'
+    sort:
+      createdAt: Creation date
+      title: Alphabetical order
+      updatedAt: Update date
+      owner: Owner
+
+  fr:
+    applicationsCount: 'Aucune visualisation | {count} visualisation | {count} visualisations'
+    sort:
+      createdAt: Date de création
+      title: Ordre alphabétique
+      updatedAt: Date de mise à jour
+      owner: Propriétaire
+</i18n>
 
 <script setup lang="ts">
 import type { Application } from '#api/types/index.ts'
@@ -114,21 +132,3 @@ const sortItems = [
   { title: portalConfig.value?.labelsOverrides?.owner || t('sort.owner'), value: 'owner.departmentName' }
 ]
 </script>
-
-<i18n lang="yaml">
-  en:
-    applicationsCount: 'No application | {count} application | {count} applications'
-    sort:
-      createdAt: Creation date
-      title: Alphabetical order
-      updatedAt: Update date
-      owner: Owner
-
-  fr:
-    applicationsCount: 'Aucune visualisation | {count} visualisation | {count} visualisations'
-    sort:
-      createdAt: Date de création
-      title: Ordre alphabétique
-      updatedAt: Date de mise à jour
-      owner: Propriétaire
-</i18n>

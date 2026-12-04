@@ -4,8 +4,8 @@
     <v-list-item link>
       <template #prepend>
         <v-icon
-          color="primary"
           :icon="mdiFileEdit"
+          color="primary"
         />
       </template>
       {{ t('editDraft') }}
@@ -17,14 +17,14 @@
     :loading="validateDraft.loading.value"
     :disabled="cancelDraft.loading.value || !hasDraftDiff"
     :title="t('validateDraft')"
-    role="button"
     :aria-disabled="String(cancelDraft.loading.value || !hasDraftDiff)"
+    role="button"
     @click="validateDraft.execute()"
   >
     <template #prepend>
       <v-icon
-        color="success"
         :icon="mdiFileReplace"
+        color="success"
       />
     </template>
   </v-list-item>
@@ -41,23 +41,23 @@
         :loading="cancelDraft.loading.value"
         :disabled="validateDraft.loading.value || !hasDraftDiff"
         :title="t('cancelDraft')"
-        role="button"
         :aria-disabled="String(validateDraft.loading.value || !hasDraftDiff)"
+        role="button"
       >
         <template #prepend>
           <v-icon
-            color="warning"
             :icon="mdiFileCancel"
+            color="warning"
           />
         </template>
       </v-list-item>
     </template>
     <template #default="{ isActive }">
       <v-card
-        variant="elevated"
         :title="t('cancelingDraft')"
         :text="t('confirmCancelDraft')"
         :loading="cancelDraft.loading.value ? 'warning' : undefined"
+        variant="elevated"
       >
         <v-card-actions>
           <v-spacer />
@@ -68,9 +68,9 @@
             {{ t('no') }}
           </v-btn>
           <v-btn
+            :loading="cancelDraft.loading.value"
             color="warning"
             variant="flat"
-            :loading="cancelDraft.loading.value"
             @click="cancelDraft.execute()"
           >
             {{ t('yes') }}
@@ -87,8 +87,8 @@
     <v-list-item link>
       <template #prepend>
         <v-icon
-          color="primary"
           :icon="mdiClipboardTextClock"
+          color="primary"
         />
       </template>
       {{ t('events') }}
@@ -109,8 +109,8 @@
       >
         <template #prepend>
           <v-icon
-            color="warning"
             :icon="mdiAccount"
+            color="warning"
           />
         </template>
         {{ t('changeOwner') }}
@@ -125,8 +125,8 @@
       </v-card-title>
       <v-progress-linear
         v-if="changeOwner.loading.value"
-        indeterminate
         color="warning"
+        indeterminate
       />
       <v-card-text>
         <owner-pick
@@ -135,9 +135,9 @@
           hide-message
         />
         <v-alert
-          type="warning"
           :title="t('sensitiveOperation')"
           :text="t('changeOwnerWarning')"
+          type="warning"
           variant="outlined"
         />
       </v-card-text>
@@ -150,10 +150,10 @@
           {{ t('cancel') }}
         </v-btn>
         <v-btn
-          color="warning"
-          variant="flat"
           :disabled="!ownersReady"
           :loading="changeOwner.loading.value"
+          color="warning"
+          variant="flat"
           @click="changeOwner.execute()"
         >
           {{ t('confirm') }}
@@ -175,18 +175,18 @@
       >
         <template #prepend>
           <v-icon
-            color="warning"
             :icon="mdiDelete"
+            color="warning"
           />
         </template>
       </v-list-item>
     </template>
     <template #default="{ isActive }">
       <v-card
-        variant="elevated"
         :title="t('deletingPage')"
         :text="t('confirmDeletePage', { title: pageFetch.data.value?.config.title })"
         :loading="deletePage.loading.value ? 'warning' : undefined"
+        variant="elevated"
       >
         <v-card-actions>
           <v-spacer />
@@ -197,9 +197,9 @@
             {{ t('no') }}
           </v-btn>
           <v-btn
+            :loading="deletePage.loading.value"
             color="warning"
             variant="flat"
-            :loading="deletePage.loading.value"
             @click="deletePage.execute()"
           >
             {{ t('yes') }}
@@ -226,8 +226,8 @@
     >
       <template #prepend>
         <v-icon
-          color="primary"
           :icon="mdiOpenInNew"
+          color="primary"
         />
       </template>
       {{ t('viewOn', { portalTitle: portalsById[portal]?.title }) }}
@@ -243,6 +243,56 @@
     variant="outlined"
   />
 </template>
+
+<i18n lang="yaml">
+  en:
+    cancel: Cancel
+    cancelDraft: Cancel draft
+    cancelingDraft: Canceling draft
+    confirmCancelDraft: Are you sure you want to cancel the draft? All changes will be lost and cannot be recovered.
+    changeOwner: Change owner
+    changeOwnerWarning: Changing the owner of a page may have consequences on permissions.
+    confirm: Confirm
+    confirmDeletePage: Do you really want to delete the page "{title}"? Deletion is permanent and data cannot be recovered.
+    deletePage: Delete page
+    deletingPage: Deleting page
+    editDraft: Edit draft
+    errorChangingOwner: Error while changing the owner
+    events: Events
+    ownerChanged: Owner changed!
+    sensitiveOperation: Sensitive operation
+    validateDraft: Validate draft
+    draftValidated: The draft was validated.
+    draftCanceled: The draft was canceled.
+    viewOn: View on {portalTitle}
+    notPublishedOnAnyPortal: This page is not published on any portal
+    yes: Yes
+    no: No
+  fr:
+    cancel: Annuler
+    cancelDraft: Annuler le brouillon
+    cancelingDraft: Annulation du brouillon
+    confirmCancelDraft: Êtes-vous sûr de vouloir annuler le brouillon ? Tous les changements seront perdus et ne pourront pas être récupérés.
+    changeOwner: Changer le propriétaire
+    changeOwnerWarning: Changer le propriétaire d'une page peut avoir des conséquences sur les permissions.
+    confirm: Confirmer
+    confirmDeletePage: Voulez-vous vraiment supprimer la page "{title}" ? La suppression est définitive et les données ne pourront pas être récupérées.
+    deletePage: Supprimer la page
+    deletingPage: Suppression de la page
+    editDraft: Éditer le brouillon
+    errorChangingOwner: Erreur lors du changement de propriétaire
+    events: Traçabilité
+    ownerChanged: Propriétaire changé !
+    sensitiveOperation: Opération sensible
+    validateDraft: Valider le brouillon
+    draftValidated: Le brouillon a été validé.
+    draftCanceled: Le brouillon a été annulé.
+    viewOn: Voir sur {portalTitle}
+    notPublishedOnAnyPortal: Cette page n'est publiée sur aucun portail
+    yes: Oui
+    no: Non
+
+</i18n>
 
 <script setup lang="ts">
 import type { Portal } from '#api/types/portal/index.ts'
@@ -319,53 +369,3 @@ const portalsById = computed(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    cancel: Cancel
-    cancelDraft: Cancel draft
-    cancelingDraft: Canceling draft
-    confirmCancelDraft: Are you sure you want to cancel the draft? All changes will be lost and cannot be recovered.
-    changeOwner: Change owner
-    changeOwnerWarning: Changing the owner of a page may have consequences on permissions.
-    confirm: Confirm
-    confirmDeletePage: Do you really want to delete the page "{title}"? Deletion is permanent and data cannot be recovered.
-    deletePage: Delete page
-    deletingPage: Deleting page
-    editDraft: Edit draft
-    errorChangingOwner: Error while changing the owner
-    events: Events
-    ownerChanged: Owner changed!
-    sensitiveOperation: Sensitive operation
-    validateDraft: Validate draft
-    draftValidated: The draft was validated.
-    draftCanceled: The draft was canceled.
-    viewOn: View on {portalTitle}
-    notPublishedOnAnyPortal: This page is not published on any portal
-    yes: Yes
-    no: No
-  fr:
-    cancel: Annuler
-    cancelDraft: Annuler le brouillon
-    cancelingDraft: Annulation du brouillon
-    confirmCancelDraft: Êtes-vous sûr de vouloir annuler le brouillon ? Tous les changements seront perdus et ne pourront pas être récupérés.
-    changeOwner: Changer le propriétaire
-    changeOwnerWarning: Changer le propriétaire d'une page peut avoir des conséquences sur les permissions.
-    confirm: Confirmer
-    confirmDeletePage: Voulez-vous vraiment supprimer la page "{title}" ? La suppression est définitive et les données ne pourront pas être récupérées.
-    deletePage: Supprimer la page
-    deletingPage: Suppression de la page
-    editDraft: Éditer le brouillon
-    errorChangingOwner: Erreur lors du changement de propriétaire
-    events: Traçabilité
-    ownerChanged: Propriétaire changé !
-    sensitiveOperation: Opération sensible
-    validateDraft: Valider le brouillon
-    draftValidated: Le brouillon a été validé.
-    draftCanceled: Le brouillon a été annulé.
-    viewOn: Voir sur {portalTitle}
-    notPublishedOnAnyPortal: Cette page n'est publiée sur aucun portail
-    yes: Oui
-    no: Non
-
-</i18n>

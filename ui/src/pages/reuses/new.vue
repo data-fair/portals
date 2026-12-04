@@ -1,7 +1,7 @@
 <template>
   <v-container
-    data-iframe-height
     class="pa-0"
+    data-iframe-height
     fluid
   >
     <v-stepper
@@ -12,20 +12,20 @@
       <v-stepper-header>
         <template v-if="hasDepartments">
           <v-stepper-item
-            value="owner"
             :title="t('selectOwner')"
             :color="step === 'owner' ? 'primary' : ''"
-            editable
             :icon="mdiAccount"
+            value="owner"
+            editable
           />
           <v-divider />
         </template>
         <v-stepper-item
-          value="information"
           :title="t('reuseInformation')"
           :color="step === 'information' ? 'primary' : ''"
           :editable="!hasDepartments || ownersReady"
           :icon="mdiTextBox"
+          value="information"
         />
       </v-stepper-header>
 
@@ -63,10 +63,10 @@
       >
         <template #next>
           <v-btn
-            color="primary"
-            variant="flat"
             :disabled="isNextButtonDisabled"
             :loading="createReuse.loading.value"
+            color="primary"
+            variant="flat"
             @click="goToNextStep()"
           >
             {{ step === 'information' ? t('create') : t('next') }}
@@ -76,6 +76,33 @@
     </v-stepper>
   </v-container>
 </template>
+
+<i18n lang="yaml">
+  en:
+    reuses: Reuses
+    create: Create
+    createReuse: Create a reuse
+    errorCreatingReuse: Error while creating the reuse
+    reuseInformation: Reuse information
+    next: Next
+    reuseTitle: Reuse title
+    reuseTitleRequired: Reuse title is required
+    previous: Previous
+    selectOwner: Select owner
+
+  fr:
+    reuses: Réutilisations
+    create: Créer
+    createReuse: Créer une réutilisation
+    errorCreatingReuse: Erreur lors de la création de la réutilisation
+    reuseInformation: Informations de la réutilisation
+    next: Suivant
+    reuseTitle: Titre de la réutilisation
+    reuseTitleRequired: Le titre de la réutilisation est requis
+    previous: Précédent
+    selectOwner: Sélection du propriétaire
+
+</i18n>
 
 <script setup lang="ts">
 import type { Reuse } from '#api/types/reuse/index.ts'
@@ -144,30 +171,3 @@ setBreadcrumbs([
 ])
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    reuses: Reuses
-    create: Create
-    createReuse: Create a reuse
-    errorCreatingReuse: Error while creating the reuse
-    reuseInformation: Reuse information
-    next: Next
-    reuseTitle: Reuse title
-    reuseTitleRequired: Reuse title is required
-    previous: Previous
-    selectOwner: Select owner
-
-  fr:
-    reuses: Réutilisations
-    create: Créer
-    createReuse: Créer une réutilisation
-    errorCreatingReuse: Erreur lors de la création de la réutilisation
-    reuseInformation: Informations de la réutilisation
-    next: Suivant
-    reuseTitle: Titre de la réutilisation
-    reuseTitleRequired: Le titre de la réutilisation est requis
-    previous: Précédent
-    selectOwner: Sélection du propriétaire
-
-</i18n>

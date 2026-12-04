@@ -67,10 +67,13 @@ const requestedPortalsLabel = titleLabel('requestedPortals', 'requestedPortalTit
 
 const listResponse = (concise: string[]) => ({ rows: '/results', concise, detailed: true as const })
 
-const portalFields = ['_id', 'title', 'owner', 'staging', 'ingress', 'updatedAt']
+// url, not ingress: the address to give, without every redirect of the ingress
+const portalFields = ['_id', 'title', 'owner', 'staging', 'url', 'updatedAt']
 const pageFields = ['_id', 'title', 'type', 'portals', 'requestedPortals', 'owner', 'updatedAt']
 // the back-office links, computed by the API whatever the select: the links to give to the person
 const linkFields = ['page', 'editPage']
+const portalReadFields = ['_id', 'title', 'url', 'owner', 'staging', 'contributorDepartments', 'updatedAt']
+const pageReadFields = [...pageFields, ...linkFields, 'createdAt', 'configUpdatedAt']
 const reuseFields = ['_id', 'title', 'slug', 'portals', 'requestedPortals', 'owner', 'updatedAt']
 
 const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageOperations, AgentOperation | AgentOperation[]>> = {
@@ -78,7 +81,7 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
   listPortals: {
     name: 'list_portals',
     title: { en: 'List portals', fr: 'Lister les portails' },
-    description: 'List the portals of the active account, page by page (count is the total). Returns their id, title, owner, staging mode and address (ingress).',
+    description: 'List the portals of the active account, page by page (count is the total). Returns their id, title, owner, staging mode and public address (url, the link to give to open the portal).',
     fixed: { select: portalFields.join(',') },
     response: listResponse(portalFields)
   },
@@ -91,9 +94,10 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
   getPortal: {
     name: 'get_portal',
     title: { en: 'Get a portal', fr: 'Lire un portail' },
-    description: 'Read a portal: its title, owner, settings and public address (url, the link to give to open the portal). Read its draft configuration with form_getData (form "portals_portal_config").',
+    description: 'Read a portal: its title, owner, settings and public address (url, the link to give to open the portal). detailed adds its published configuration (config); its draft configuration is read with the form_* tools (form "portals_portal_config"), offered with the portals write scope.',
     params: idParam('portal'),
-    response: { concise: ['_id', 'title', 'url', 'owner', 'staging', 'contributorDepartments', 'updatedAt'], detailed: true }
+    // no draftConfig: about the size of config again, and mostly equal to it
+    response: { concise: portalReadFields, detailed: [...portalReadFields, 'config', 'ingress'] }
   },
   updatePortal: {
     name: 'update_portal_settings',
@@ -116,6 +120,7 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     title: { en: 'Publish the draft configuration of a portal', fr: 'Publier le brouillon de configuration d\'un portail' },
     description: 'Put the draft configuration of a portal live: the portal shows it from now on, and its publication site in data-fair is updated.',
     params: idParam('portal'),
+    annotations: { destructiveHint: true },
     labels: portalLabel
   },
   cancelPortalDraft: {
@@ -177,9 +182,10 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
   getPage: {
     name: 'get_page',
     title: { en: 'Get a page', fr: 'Lire une page' },
-    description: 'Read a page: its title, type, owner, the portals it is attached to or requested on, and its back-office links (page: its screen, editPage: its editor, the links to give to manage or edit it). Read its draft content with form_getData (form "portals_page_config").',
+    description: 'Read a page: its title, type, owner, the portals it is attached to or requested on, and its back-office links (page: its screen, editPage: its editor, the links to give to manage or edit it). detailed adds its published content (config); its draft content is read with the form_* tools (form "portals_page_config"), offered with the pages write scope.',
     params: idParam('page'),
-    response: { concise: [...pageFields, ...linkFields, 'createdAt', 'configUpdatedAt'], detailed: true }
+    // no draftConfig: about the size of config again, and mostly equal to it
+    response: { concise: pageReadFields, detailed: [...pageReadFields, 'config'] }
   },
   // one admin view for the fields that put a page live somewhere or change its hands, all at the admin tier: the
   // approval card tells them apart by the field sent (portals, requestedPortals, owner). The back-office title
@@ -205,6 +211,7 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     title: { en: 'Publish the draft of a page', fr: 'Publier le brouillon d\'une page' },
     description: 'Put the draft configuration of a page live: the portals it is attached to show it from now on. Attach it to portals with portals_update_page_settings.',
     params: idParam('page'),
+    annotations: { destructiveHint: true },
     labels: pageLabel
   },
   cancelPageDraft: {
@@ -302,6 +309,7 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     title: { en: 'Publish the draft of a reuse', fr: 'Publier le brouillon d\'une réutilisation' },
     description: 'Put the draft configuration of a reuse live: the portals it is attached to show it from now on.',
     params: idParam('reuse'),
+    annotations: { destructiveHint: true },
     labels: reuseLabel
   },
   cancelReuseDraft: {

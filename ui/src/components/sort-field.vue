@@ -23,26 +23,6 @@
   </v-tooltip>
 </template>
 
-<script setup lang="ts">
-const { t } = useI18n()
-
-const sort = defineModel({ type: String, default: 'createdAt:-1' })
-
-const { titleField = 'title', disabled } = defineProps<{
-  titleField?: string
-  disabled?: boolean
-}>()
-
-const sortItems = computed(() => [
-  { title: t('sortCreatedAtDesc'), value: 'createdAt:-1' },
-  { title: t('sortCreatedAtAsc'), value: 'createdAt:1' },
-  { title: t('sortUpdatedAtDesc'), value: 'updatedAt:-1' },
-  { title: t('sortUpdatedAtAsc'), value: 'updatedAt:1' },
-  { title: t('sortTitleAsc'), value: `${titleField}:1` },
-  { title: t('sortTitleDesc'), value: `${titleField}:-1` },
-])
-</script>
-
 <i18n lang="yaml">
   en:
     sort: Sort by
@@ -64,3 +44,23 @@ const sortItems = computed(() => [
     sortTitleAsc: Titre (A → Z)
     sortTitleDesc: Titre (Z → A)
 </i18n>
+
+<script setup lang="ts">
+const { t } = useI18n()
+
+const sort = defineModel({ type: String, default: 'createdAt:-1' })
+
+const { titleField = 'title', disabled } = defineProps<{
+  titleField?: string
+  disabled?: boolean
+}>()
+
+const sortItems = computed(() => [
+  { title: t('sortCreatedAtDesc'), value: 'createdAt:-1' },
+  { title: t('sortCreatedAtAsc'), value: 'createdAt:1' },
+  { title: t('sortUpdatedAtDesc'), value: 'updatedAt:-1' },
+  { title: t('sortUpdatedAtAsc'), value: 'updatedAt:1' },
+  { title: t('sortTitleAsc'), value: `${titleField}:1` },
+  { title: t('sortTitleDesc'), value: `${titleField}:-1` },
+])
+</script>

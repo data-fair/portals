@@ -7,8 +7,8 @@
       <!-- Portal url -->
       <card-meta-line
         :icon="mdiWeb"
-        icon-color="primary"
         :text="url.replace(/^https?:\/\//, '')"
+        icon-color="primary"
       />
 
       <!-- Portal description -->
@@ -30,6 +30,15 @@
   </custom-router-link>
 </template>
 
+<i18n lang="yaml">
+  en:
+    privateHelp: Login required to view the portal.
+    publicHelp: Portal available without login.
+  fr:
+    privateHelp: Connexion requise pour consulter le portail.
+    publicHelp: Portail accessible sans connexion.
+</i18n>
+
 <script setup lang="ts">
 import type { Portal } from '#api/types/portal'
 import { mdiWeb } from '@mdi/js'
@@ -48,12 +57,3 @@ const isPrivate = computed(() => props.portal.config.authentication === 'require
 // same rule as the "open the portal" action
 const url = computed(() => props.portal.ingress?.url || $uiConfig.portalUrlPattern.replace('{subdomain}', props.portal._id))
 </script>
-
-<i18n lang="yaml">
-  en:
-    privateHelp: Login required to view the portal.
-    publicHelp: Portal available without login.
-  fr:
-    privateHelp: Connexion requise pour consulter le portail.
-    publicHelp: Portail accessible sans connexion.
-</i18n>

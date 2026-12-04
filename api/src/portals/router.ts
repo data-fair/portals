@@ -28,7 +28,12 @@ router.get('', requireOperationScope('listPortals'), async (req, res, next) => {
 
   const sort = findUtils.sort(req.query.sort || 'createdAt:-1')
   const { skip, size } = findUtils.pagination(req.query)
-  const project = findUtils.project(req.query.select)
+  // url (the address to give, as getPortal computes it) is not stored: it is read from the ingress, which a select of
+  // url alone leaves out of the response (an agent read every ingress redirect)
+  const select = params.select?.split(',')
+  const withUrl = !select || select.includes('url')
+  const ingressForUrl = !!select && withUrl && !select.includes('ingress')
+  const project = findUtils.project(ingressForUrl ? params.select + ',ingress.url' : params.select)
   const filters = findUtils.query(params)
 
   // If isReference=true, we get all references portals, without owner filter
@@ -42,7 +47,16 @@ router.get('', requireOperationScope('listPortals'), async (req, res, next) => {
     size ? mongo.portals.find(queryWithFilters).project(project).skip(skip).limit(size).sort(sort).toArray() : []
   ])
 
-  res.json({ results, count })
+  res.json({
+    count,
+    results: !withUrl
+      ? results
+      : results.map(portal => {
+        const withAddress: Record<string, any> = { ...portal, url: portalUrl(portal as Portal) }
+        if (ingressForUrl) delete withAddress.ingress
+        return withAddress
+      })
+  })
 })
 
 router.post('', requireOperationScope('createPortal'), async (req, res, next) => {

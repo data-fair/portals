@@ -29,6 +29,19 @@
   </preview>
 </template>
 
+<i18n lang="yaml">
+  en:
+    titleExample: Title example
+    paragraphExample: This is a paragraph example using the "body" font family.
+    buttonExample: Button example
+
+  fr:
+    titleExample: Exemple de titre
+    paragraphExample: Ceci est un exemple de paragraphe utilisant la police "body".
+    buttonExample: Exemple de bouton
+
+</i18n>
+
 <script setup lang="ts">
 const { t } = useI18n()
 const { portalConfig } = usePortalStore()
@@ -55,16 +68,3 @@ const fontFamiliesCss = computed(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    titleExample: Title example
-    paragraphExample: This is a paragraph example using the "body" font family.
-    buttonExample: Button example
-
-  fr:
-    titleExample: Exemple de titre
-    paragraphExample: Ceci est un exemple de paragraphe utilisant la police "body".
-    buttonExample: Exemple de bouton
-
-</i18n>

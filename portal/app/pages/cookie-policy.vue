@@ -15,6 +15,13 @@
   </layout-page>
 </template>
 
+<i18n lang="yaml">
+  en:
+    cookiePolicy: Cookie Policy
+  fr:
+    cookiePolicy: Politique de cookies
+</i18n>
+
 <script setup lang="ts">
 import type { PageConfig } from '#api/types/page'
 
@@ -37,10 +44,3 @@ usePageSeo({
   ogImage: () => pageConfigFetch.data.value?.thumbnail ? getPageImageSrc(pageConfigFetch.data.value.thumbnail) : undefined
 })
 </script>
-
-<i18n lang="yaml">
-  en:
-    cookiePolicy: Cookie Policy
-  fr:
-    cookiePolicy: Politique de cookies
-</i18n>

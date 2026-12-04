@@ -68,6 +68,33 @@
   </v-container>
 </template>
 
+<i18n lang="yaml">
+  en:
+    pages: Pages
+    groupTitle:
+      standard: Standard pages
+      event: Events
+      news: News
+      default: Other pages
+    createPage: Create a new page
+    noPagesCreated: You haven't created any page yet.
+    noPagesDisplayed: No result matches your criteria.
+    pagesDisplayed: No pages | {displayed}/{count} page displayed | {displayed}/{count} pages displayed
+
+  fr:
+    pages: Pages
+    groupTitle:
+      standard: Pages standard
+      event: Événements
+      news: Actualités
+      default: Autres pages
+    createPage: Créer une nouvelle page
+    noPagesCreated: Vous n'avez pas encore créé de page.
+    noPagesDisplayed: Aucun résultat ne correspond à vos critères.
+    pagesDisplayed: Aucune page | {displayed}/{count} page affichée | {displayed}/{count} pages affichées
+
+</i18n>
+
 <script setup lang="ts">
 import { mdiViewDashboardEdit } from '@mdi/js'
 import { useAgentState } from '@data-fair/lib-vue-agents'
@@ -167,30 +194,3 @@ watch(
 )
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    pages: Pages
-    groupTitle:
-      standard: Standard pages
-      event: Events
-      news: News
-      default: Other pages
-    createPage: Create a new page
-    noPagesCreated: You haven't created any page yet.
-    noPagesDisplayed: No result matches your criteria.
-    pagesDisplayed: No pages | {displayed}/{count} page displayed | {displayed}/{count} pages displayed
-
-  fr:
-    pages: Pages
-    groupTitle:
-      standard: Pages standard
-      event: Événements
-      news: Actualités
-      default: Autres pages
-    createPage: Créer une nouvelle page
-    noPagesCreated: Vous n'avez pas encore créé de page.
-    noPagesDisplayed: Aucun résultat ne correspond à vos critères.
-    pagesDisplayed: Aucune page | {displayed}/{count} page affichée | {displayed}/{count} pages affichées
-
-</i18n>
