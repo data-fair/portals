@@ -82,15 +82,21 @@ export const patchPortal = async (portal: Portal, patch: Partial<Portal>, sessio
     throw httpError(400, 'The footer must show the Koumoul mention: enable the copyright line or add the Koumoul logo in an images block.')
   }
 
-  if (patch.contributorDepartments && patch.contributorDepartments.length && portal.owner.department) {
+  // Change of ownership - Check permissions, the images follow below
+  if (patch.owner) {
+    // data-fair can only move a publication site between the root and the departments of its organization
+    if (patch.owner.type !== portal.owner.type || patch.owner.id !== portal.owner.id) {
+      throw httpError(400, 'the owner of a portal can only change inside its organization')
+    }
+    assertAccountRole(session, patch.owner, 'admin')
+    if (patch.owner.department && !patch.contributorDepartments) patch.contributorDepartments = []
+  }
+
+  if (patch.contributorDepartments && patch.contributorDepartments.length && (patch.owner ?? portal.owner).department) {
     throw httpError(400, 'contributorDepartments is only allowed when the portal owner is the organisation root')
   }
 
-  // Change of ownership - Check permissions and propagate to images
-  if (patch.owner) {
-    assertAccountRole(session, patch.owner, 'admin')
-    await transferResourceImages({ type: 'portal', _id: portal._id }, portal.owner, patch.owner)
-  }
+  if (patch.owner) await transferResourceImages({ type: 'portal', _id: portal._id }, portal.owner, patch.owner)
 
   const fullPatch = {
     ...patch,
@@ -357,7 +363,10 @@ export async function syncPortalUpdate (portal: Portal, previousPortal: Portal |
   if (caller) assertCanSyncPortal(caller.session, portal)
 
   const publicationSite = getPublicationSite(portal)
-  if (!forceSync.includes('df') && equal(publicationSite, previousPortal && getPublicationSite(previousPortal))) {
+  const ownerChanged = !!previousPortal && (previousPortal.owner.department ?? null) !== (portal.owner.department ?? null)
+  // a delete + post would unpublish every dataset and application of the portal, the move keeps them
+  const sitePath = publicationSitesPath(portal) + (ownerChanged ? '/move' : '')
+  if (!forceSync.includes('df') && !ownerChanged && equal(publicationSite, previousPortal && getPublicationSite(previousPortal))) {
     debugSyncPortal('nothing new to sync to data-fair', publicationSite)
   } else {
     debugSyncPortal('sync to data-fair', publicationSite)
@@ -366,7 +375,7 @@ export async function syncPortalUpdate (portal: Portal, previousPortal: Portal |
     if (syncPath(caller.session, caller.headers) === 'cookie') {
       try {
         await axios.post(
-          `${reqOrigin}/data-fair${publicationSitesPath(portal)}`,
+          `${reqOrigin}/data-fair${sitePath}`,
           publicationSite,
           { headers: { cookie: caller.headers.cookie } }
         )
@@ -377,7 +386,7 @@ export async function syncPortalUpdate (portal: Portal, previousPortal: Portal |
       const headers = dataFairSecretHeaders()
       let response: { created: boolean, subscriptions?: unknown[] } | undefined
       try {
-        response = (await axios.post(`${config.privateDataFairUrl}${publicationSitesPath(portal)}`, publicationSite, { headers })).data
+        response = (await axios.post(`${config.privateDataFairUrl}${sitePath}`, publicationSite, { headers })).data
       } catch (err: any) {
         formatSyncError('data-fair', err)
       }
