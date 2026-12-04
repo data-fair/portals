@@ -168,6 +168,9 @@ router.get('/:id/preview', requireOperationScope('previewPage'), async (req, res
   const query = req.query as Record<string, unknown>
   const draft = booleanQuery(query.draft, 'draft', true)
   const fullPage = booleanQuery(query.fullPage, 'fullPage', false)
+  const anonymous = booleanQuery(query.anonymous, 'anonymous', false)
+  // the draft is only shown to the people who can edit the page: there is nothing to see without a session
+  if (anonymous && draft) throw httpError(400, 'anonymous needs draft=false: only the published page is shown to visitors')
   if (query.viewport !== undefined && query.viewport !== 'desktop' && query.viewport !== 'mobile') throw httpError(400, 'query parameter "viewport" must be desktop or mobile')
   if (query.portal !== undefined && typeof query.portal !== 'string') throw httpError(400, 'query parameter "portal" must be a portal id')
   const ownerFilter = { 'owner.type': page.owner.type, 'owner.id': page.owner.id }
@@ -204,6 +207,7 @@ router.get('/:id/preview', requireOperationScope('previewPage'), async (req, res
     throw httpError(429, `too many page previews, retry in ${retryAfter} seconds`)
   }
 
-  const cookie = await pseudoSessionCookie(session)
+  // anonymous: no session at all, what a visitor gets (a private dataset empty or refused, a private portal's login)
+  const cookie = anonymous ? undefined : await pseudoSessionCookie(session)
   res.json(await inspect(previewTarget(managerUrl, portal, page, draft), cookie, { mobile: query.viewport === 'mobile', fullPage }))
 })

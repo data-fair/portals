@@ -78,12 +78,12 @@ export const pseudoSessionCookie = async (session: SessionStateAuthenticated): P
 
 export type InspectResult = { image: { data: string, mediaType: string }, text: string, report: Record<string, unknown> }
 
-/** Renders the target as the owner of the cookie, through the internal /inspect route of capture. */
-export const inspect = async (target: string, cookie: string, opts: { mobile: boolean, fullPage: boolean }): Promise<InspectResult> => {
+/** Renders the target as the owner of the cookie (anonymously without one), through the internal /inspect route of capture. */
+export const inspect = async (target: string, cookie: string | undefined, opts: { mobile: boolean, fullPage: boolean }): Promise<InspectResult> => {
   try {
     const res = await axios.get(`${config.privateCaptureUrl}/api/v1/inspect`, {
       params: { target, mobile: String(opts.mobile), fullPage: String(opts.fullPage) },
-      headers: { 'x-secret-key': config.secretKeys.capture, Cookie: cookie },
+      headers: { 'x-secret-key': config.secretKeys.capture, ...(cookie ? { Cookie: cookie } : {}) },
       timeout: 60000
     })
     return res.data

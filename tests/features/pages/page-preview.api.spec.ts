@@ -133,6 +133,24 @@ test.describe('GET /pages/:id/preview', () => {
     assert.doesNotMatch(res.data.text, /Texte du brouillon/)
   })
 
+  test('anonymous is refused on a draft, and must be a boolean', async () => {
+    const { page } = await seed()
+    assert.equal(await statusOf(orgAdmin.get(`/api/pages/${page._id}/preview`, { params: { anonymous: true } })), 400)
+    assert.equal(await statusOf(orgAdmin.get(`/api/pages/${page._id}/preview`, { params: { draft: false, anonymous: 'yes' } })), 400)
+  })
+
+  test('renders the published page as an anonymous visitor with anonymous=true', async () => {
+    skipUnlessRenderable()
+    const { page } = await seed()
+    const signedIn = await orgAdmin.get(`/api/pages/${page._id}/preview`, { params: { draft: false } })
+    const anonymous = await orgAdmin.get(`/api/pages/${page._id}/preview`, { params: { draft: false, anonymous: true } })
+    assert.equal(anonymous.status, 200)
+    assert.match(anonymous.data.text, /Un texte\./)
+    // the header offers to log in to an anonymous visitor only
+    assert.match(anonymous.data.text, /Se connecter/)
+    assert.doesNotMatch(signedIn.data.text, /Se connecter/)
+  })
+
   test('a healthy published page renders without console errors, chat on and no favicon', async () => {
     skipUnlessRenderable()
     // the chat cannot open in the GET-only pseudo session of a preview, and a portal without favicon used to
