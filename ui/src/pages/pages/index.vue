@@ -100,7 +100,6 @@ import { mdiViewDashboardEdit } from '@mdi/js'
 import { useAgentState } from '@data-fair/lib-vue-agents'
 import { PAGES_LIST_GUIDANCE } from '~/utils/agent-editor-guidance'
 import type { Page } from '#api/types/page'
-import type { Portal } from '#api/types/portal'
 import type { PagesGetRes, PagesFacets } from '#api/doc/pages/get-res'
 
 const session = useSessionAuthenticated()
@@ -142,17 +141,7 @@ const pagesParams = computed(() => {
 const pagesFetch = useFetch<PagesGetRes>($apiPath + '/pages', { query: pagesParams })
 const facets = computed<PagesFacets>(() => pagesFetch.data.value?.facets ?? { types: {}, groups: {} })
 
-// title and url of the portals for the publication sites of the cards
-const portalsLookupFetch = useFetch<{ results: Pick<Portal, '_id' | 'title' | 'ingress'>[] }>($apiPath + '/portals', {
-  query: computed(() => ({ select: '_id,title,ingress', size: 10000, showAll: showAll.value || undefined }))
-})
-const portalsById = computed(() => {
-  const map: Record<string, { title: string, url: string }> = {}
-  for (const portal of portalsLookupFetch.data.value?.results ?? []) {
-    map[portal._id] = { title: portal.title, url: portal.ingress?.url || $uiConfig.portalUrlPattern.replace('{subdomain}', portal._id) }
-  }
-  return map
-})
+const portalsById = usePortalsById(showAll)
 
 const displayPages = computed(() => {
   const pages = (pagesFetch.data.value?.results ?? [])
