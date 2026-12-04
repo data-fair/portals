@@ -27,4 +27,8 @@ withDefaults(defineProps<{ root?: boolean }>(), {
 
 const elements = defineModel<PageElement[]>()
 
+// the blocks under this renderer are shown, not edited: the page editor lays some of them out its own way
+// (a responsive grid as a list of its items), the read-only previews of a draft must not
+provide('page-elements-read-only', true)
+
 </script>
