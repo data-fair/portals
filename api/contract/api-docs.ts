@@ -215,7 +215,7 @@ const paths = {
   '/portals': {
     get: operation('listPortals', 'Portals', 'List portals', {
       parameters: [...paginationParams, selectParam],
-      responses: ok('The portals of the active account.', listOf(ref('portal')))
+      responses: ok('The portals of the active account, with their public address (url).', listOf(ref('portalRead')))
     }),
     post: operation('createPortal', 'Portals', 'Create a portal', {
       requestBody: jsonBody(ref('portalPostBody')),
@@ -383,7 +383,7 @@ const paths = {
         ...paginationParams,
         selectParam
       ],
-      responses: ok('The pages of the active account.', listOf(ref('pageRead'), { facets: { type: 'object', description: 'Counts per type, portal, group and owner.' } }))
+      responses: ok('The pages of the active account.', listOf(ref('pageRead'), { facets: { type: 'object', description: 'Counts per type, portal, group and owner. Each facet counts the pages of the other filters (and q), not of its own.' } }))
     }),
     post: operation('createPage', 'Pages', 'Create a page', {
       description: 'portals needs the admin tier.',

@@ -64,6 +64,17 @@ test.describe('portals management', () => {
     )
   })
 
+  // an agent listing the portals read every ingress redirect: the list gives the address alone when url is selected
+  test('the list gives the address of a portal (url) without its ingress', async () => {
+    const portal = (await orgAdmin.post('/api/portals', { config: { title: 'Org portal', menu: { children: [] } } })).data
+    const { url } = (await orgAdmin.get(`/api/portals/${portal._id}`)).data
+    const list = (await orgAdmin.get('/api/portals', { params: { select: '_id,title,url' } })).data
+    assert.equal(list.results[0].url, url)
+    assert.equal(list.results[0].ingress, undefined)
+    const withIngress = (await orgAdmin.get('/api/portals', { params: { select: '_id,url,ingress' } })).data
+    assert.equal(withIngress.results[0].url, url)
+  })
+
   // the list asks the same role as reading a portal by its id (getPortal): admin or contrib of the account
   test('a contributor lists and reads the portals of the account, cannot create one nor list the reference portals', async () => {
     const portal = (await orgAdmin.post('/api/portals', { config: { title: 'Org portal', menu: { children: [] } } })).data

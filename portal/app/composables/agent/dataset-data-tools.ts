@@ -70,7 +70,7 @@ export function useAgentDatasetDataTools (locale: Ref<string>, localFetch: $Fetc
     annotations: { ...getFieldValues.annotations[localeVal], readOnlyHint: true },
     execute: async (params) => {
       const { path, query } = getFieldValues.buildQuery(params)
-      const values = await localFetch<unknown>(apiBase + path, { query })
+      const values = await localFetch<unknown[]>(apiBase + path, { query })
       const result = getFieldValues.formatResult(values, params)
       return { content: [{ type: 'text' as const, text: result.text }], structuredContent: result.structuredContent }
     }

@@ -220,6 +220,25 @@ test.describe('agent surface of the api docs', () => {
     for (const name of ['upload_image', 'upload_font_asset']) assert.ok(!withoutStore.includes(name), name)
   })
 
+  // detailed gave config and draftConfig in full, mostly equal: twice the payload
+  test('get_page and get_portal detailed give the published configuration, not the draft', async () => {
+    const config = { title: 'Live', elements: [] }
+    const served: Record<string, unknown> = {
+      '/pages/p1': { _id: 'p1', title: 'P', type: 'generic', config, draftConfig: { ...config, title: 'Draft' } },
+      '/portals/x1': { _id: 'x1', title: 'X', url: 'https://x.example.org', config, draftConfig: { ...config, title: 'Draft' } }
+    }
+    const fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const body = served[new URL(new Request(input, init).url).pathname.replace('/portals-manager/api', '')]
+      return body ? Response.json(body) : new Response('not found', { status: 404 })
+    }) as typeof globalThis.fetch
+    const toolSet = await loadSurface({ fetch })
+    for (const [name, id] of [['get_page', 'p1'], ['get_portal', 'x1']]) {
+      const { text } = await toolSet.tools.find(t => t.name === name)!.execute({ id, response_format: 'detailed' })
+      assert.match(text, /Live/, name)
+      assert.doesNotMatch(text, /Draft|draftConfig/, name)
+    }
+  })
+
   test('the page_config and portal_config editors compile the served schemas', async () => {
     test.slow()
     const { pageConfigSchema, portalConfigSchema } = await import('../../../api/src/draft-configs/service.ts')
