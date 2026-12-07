@@ -69,7 +69,7 @@ const listResponse = (concise: string[]) => ({ rows: '/results', concise, detail
 
 // url, not ingress: the address to give, without every redirect of the ingress
 const portalFields = ['_id', 'title', 'owner', 'staging', 'url', 'updatedAt']
-const pageFields = ['_id', 'title', 'type', 'portals', 'requestedPortals', 'owner', 'updatedAt']
+const pageFields = ['_id', 'title', 'type', 'portals', 'requestedPortals', 'owner', 'updatedAt', 'hasDraft']
 // the back-office links, computed by the API whatever the select: the links to give to the person
 const linkFields = ['page', 'editPage']
 const portalReadFields = ['_id', 'title', 'url', 'owner', 'staging', 'contributorDepartments', 'updatedAt']
@@ -176,7 +176,7 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
   createPage: {
     name: 'create_page',
     title: { en: 'Create a page', fr: 'Créer une page' },
-    description: 'Create a page of the active account, attached to no portal. Give its type and config.title, or the id of a page to duplicate (sourcePageId). Event, news and free (generic) pages get a slug from their title, unique per owner. Then build its content with the form_* tools (form "portals_page_config"), publish it with portals_publish_page and attach it to portals with portals_update_page_settings.',
+    description: 'Create a page of the active account, attached to no portal. Give its type and config.title, or the id of a page to duplicate (sourcePageId): a duplicate is a full copy, its live configuration included, which an attached copy shows at once. For a new page built on another one\'s model with its own content, read that page and create this one with only its title, then write the content in its draft. Event, news and free (generic) pages get a slug from their title, unique per owner. Then build its content with the form_* tools (form "portals_page_config"), publish it with portals_publish_page and attach it to portals with portals_update_page_settings.',
     bodyFields: ['type', 'title', 'config', 'sourcePageId']
   },
   getPage: {
@@ -209,7 +209,7 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
   publishPageDraft: {
     name: 'publish_page',
     title: { en: 'Publish the draft of a page', fr: 'Publier le brouillon d\'une page' },
-    description: 'Put the draft configuration of a page live: the portals it is attached to show it from now on. Attach it to portals with portals_update_page_settings.',
+    description: 'Put the draft configuration of a page live, whole: the portals it is attached to show it from now on. Every change waiting in the draft goes live with yours, someone else\'s included: a page whose hasDraft was true before you edited it holds a change that is not yours (portals-pages skill, « Changing existing pages »). Attach it to portals with portals_update_page_settings.',
     params: idParam('page'),
     annotations: { destructiveHint: true },
     labels: pageLabel

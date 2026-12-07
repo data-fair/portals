@@ -56,6 +56,32 @@ test.describe('page draft config', () => {
     assert.equal(await statusOf(orgAdmin.put(`/api/pages/${page._id}/draft-config`, read)), 200)
   })
 
+  // whoever changes or publishes a page must see that someone's change is waiting in its draft: publishing puts the
+  // whole draft live, that change included
+  test('a page says whether its draft differs from its live configuration', async () => {
+    const page = await createPage()
+    const hasDraft = async () => (await orgAdmin.get(`/api/pages/${page._id}`)).data.hasDraft
+    const listed = async (select?: string) =>
+      (await orgAdmin.get('/api/pages', { params: select ? { select } : {} })).data.results.find((p: any) => p._id === page._id)
+    assert.equal(await hasDraft(), false)
+    assert.equal((await listed('_id,title,hasDraft')).hasDraft, false)
+
+    await orgAdmin.put(`/api/pages/${page._id}/draft-config`, { title: 'Draft page', elements: [{ type: 'text', content: 'Pending.' }], genericMetadata: { slug: 'draft-page' } })
+    assert.equal(await hasDraft(), true)
+    const selected = await listed('_id,title,hasDraft')
+    assert.equal(selected.hasDraft, true)
+    // only the fields selected: the two configurations read to compare are not sent
+    assert.equal(selected.config, undefined)
+    assert.equal(selected.draftConfig, undefined)
+
+    await orgAdmin.post(`/api/pages/${page._id}/draft`)
+    assert.equal(await hasDraft(), false)
+    await orgAdmin.put(`/api/pages/${page._id}/draft-config`, { title: 'Draft page', elements: [], genericMetadata: { slug: 'draft-page' } })
+    assert.equal(await hasDraft(), true)
+    await orgAdmin.delete(`/api/pages/${page._id}/draft`)
+    assert.equal(await hasDraft(), false)
+  })
+
   test('a stored draft with leftover properties is read healed, and saved again as read', async () => {
     const page = (await orgAdmin.post('/api/pages', {
       type: 'generic',
