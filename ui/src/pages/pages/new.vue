@@ -332,7 +332,6 @@
               v-model="newTitle"
               :label="t('pageTitle')"
               :rules="[v => !!v || t('pageTitleRequired')]"
-              hide-details="auto"
               autofocus
               required
             />

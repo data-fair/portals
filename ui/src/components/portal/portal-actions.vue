@@ -268,7 +268,6 @@
           :disabled="updateAdminConfig.loading.value"
           color="admin"
           density="comfortable"
-          hide-details
           @update:model-value="(value) => updateAdminConfig.execute('whiteLabel', !!value)"
         />
         <v-checkbox
@@ -277,7 +276,6 @@
           :disabled="updateAdminConfig.loading.value"
           color="admin"
           density="comfortable"
-          hide-details
           @update:model-value="(value) => updateAdminConfig.execute('isReference', !!value)"
         />
         <v-checkbox
@@ -286,7 +284,6 @@
           :disabled="updateAdminConfig.loading.value"
           color="admin"
           density="comfortable"
-          hide-details
           @update:model-value="(value) => updateAdminConfig.execute('md2Compat', !!value)"
         />
       </v-card-text>

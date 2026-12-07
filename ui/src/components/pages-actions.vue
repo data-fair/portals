@@ -66,7 +66,6 @@
             class="mt-4"
             density="comfortable"
             variant="outlined"
-            hide-details
           />
         </v-card-text>
         <v-card-actions>

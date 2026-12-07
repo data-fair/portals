@@ -62,7 +62,6 @@
               v-model="generalInformations.title.value"
               :label="t('form.title')"
               :rules="[v => !!v || t('form.titleRequired')]"
-              hide-details="auto"
               autofocus
               required
             />

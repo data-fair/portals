@@ -48,7 +48,6 @@
               v-model="newReuseTitle"
               :label="t('reuseTitle')"
               :rules="[v => !!v || t('reuseTitleRequired')]"
-              hide-details="auto"
               autofocus
               required
             />

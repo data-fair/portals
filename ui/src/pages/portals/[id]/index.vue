@@ -4,9 +4,6 @@
 
     <v-defaults-provider
       :defaults="{
-        global: {
-          hideDetails: 'auto'
-        },
         VjsfVerticalTabs: {
           VTabs: { color: 'primary' }
         }
