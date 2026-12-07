@@ -163,7 +163,7 @@ test.describe('agent surface of the api docs', () => {
     assert.ok(preview)
     assert.equal(preview.annotations?.readOnlyHint, true)
     assert.equal(preview.annotations?.openWorldHint, true)
-    assert.deepEqual(Object.keys(preview.inputSchema.properties).sort(), ['draft', 'fullPage', 'id', 'portal', 'viewport'])
+    assert.deepEqual(Object.keys(preview.inputSchema.properties).sort(), ['anonymous', 'draft', 'fullPage', 'id', 'portal', 'viewport'])
     const names = (scopes: string[]) => toolsForScopes(toolSet, scopes).tools.map(t => t.name)
     assert.ok(names(['pages:read']).includes('preview_portal_page'))
     for (const scopes of [['portals:admin'], ['reuses:admin']]) assert.ok(!names(scopes).includes('preview_portal_page'), scopes.join())
