@@ -413,10 +413,11 @@
 </i18n>
 
 <script setup lang="ts">
+import type { Portal } from '#api/types/portal/index.ts'
+
 import { mdiDelete, mdiFileReplace, mdiFileExport, mdiFileCancel, mdiOpenInNew, mdiShieldLinkVariant, mdiAccount, mdiAccountGroup, mdiClipboardTextClock, mdiShieldStar, mdiViewDashboardEdit } from '@mdi/js'
 import ownerPick from '@data-fair/lib-vuetify/owner-pick.vue'
 import { emitAgentEvent } from '@data-fair/lib-vue-agents'
-import { Portal } from '#api/types/portal/index.ts'
 
 const { t } = useI18n()
 const router = useRouter()
