@@ -356,6 +356,26 @@ const postPublicationSiteSubscriptions = async (response: { created: boolean, su
   }
 }
 
+// TODO: unify on the secret-key path once every supported data-fair has it
+const writePublicationSite = async (method: 'post' | 'put', sitePath: string, body: unknown, reqOrigin: string, caller: SyncCaller, portal: Portal) => {
+  if (syncPath(caller.session, caller.headers) === 'cookie') {
+    try {
+      await axios[method](`${reqOrigin}/data-fair${sitePath}`, body, { headers: { cookie: caller.headers.cookie } })
+    } catch (err: any) {
+      formatSyncError('data-fair', err)
+    }
+    return
+  }
+  const headers = dataFairSecretHeaders()
+  let response: { created: boolean, subscriptions?: unknown[] } | undefined
+  try {
+    response = (await axios[method](`${config.privateDataFairUrl}${sitePath}`, body, { headers })).data
+  } catch (err: any) {
+    formatSyncError('data-fair', err)
+  }
+  if (response) await postPublicationSiteSubscriptions(response, reqOrigin, caller.headers, portal)
+}
+
 // portals are synced to settings.publicationSites in data-fair and to a dataset containing images
 // caller null: a maintenance script, that acts for no user and so cannot sync data-fair
 export async function syncPortalUpdate (portal: Portal, previousPortal: Portal | null, reqOrigin: string, forceSync: SyncPart[], caller: SyncCaller | null) {
@@ -364,34 +384,22 @@ export async function syncPortalUpdate (portal: Portal, previousPortal: Portal |
 
   const publicationSite = getPublicationSite(portal)
   const ownerChanged = !!previousPortal && (previousPortal.owner.department ?? null) !== (portal.owner.department ?? null)
-  // a delete + post would unpublish every dataset and application of the portal, the move keeps them
-  const sitePath = publicationSitesPath(portal) + (ownerChanged ? '/move' : '')
   if (!forceSync.includes('df') && !ownerChanged && equal(publicationSite, previousPortal && getPublicationSite(previousPortal))) {
     debugSyncPortal('nothing new to sync to data-fair', publicationSite)
   } else {
     debugSyncPortal('sync to data-fair', publicationSite)
     if (!caller) throw httpError(500, 'the publication site of a portal can only be synced on behalf of a user')
-    // TODO: unify on the secret-key path once every supported data-fair has it
-    if (syncPath(caller.session, caller.headers) === 'cookie') {
+    if (ownerChanged && previousPortal) {
+      // a delete + post would unpublish every dataset and application of the portal, the owner change keeps them
+      const { type, id, department } = portal.owner
       try {
-        await axios.post(
-          `${reqOrigin}/data-fair${sitePath}`,
-          publicationSite,
-          { headers: { cookie: caller.headers.cookie } }
-        )
+        await writePublicationSite('put', `${publicationSitesPath(previousPortal)}/data-fair-portals/${portal._id}/owner`, { type, id, department }, reqOrigin, caller, portal)
       } catch (err: any) {
-        formatSyncError('data-fair', err)
+        // no copy of the site in the organization: the post below creates it
+        if (err.status !== 404) throw err
       }
-    } else {
-      const headers = dataFairSecretHeaders()
-      let response: { created: boolean, subscriptions?: unknown[] } | undefined
-      try {
-        response = (await axios.post(`${config.privateDataFairUrl}${sitePath}`, publicationSite, { headers })).data
-      } catch (err: any) {
-        formatSyncError('data-fair', err)
-      }
-      if (response) await postPublicationSiteSubscriptions(response, reqOrigin, caller.headers, portal)
     }
+    await writePublicationSite('post', publicationSitesPath(portal), publicationSite, reqOrigin, caller, portal)
   }
 
   const sdSites = await getSDSites(portal)
