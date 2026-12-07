@@ -264,8 +264,6 @@
 import type { PagesFacets } from '#api/doc/pages/get-res/index.ts'
 import type { Group } from '#api/types/group'
 import { mdiPlusCircle, mdiDelete } from '@mdi/js'
-import dfNavigationRight from '@data-fair/lib-vuetify/navigation-right.vue'
-import dfSearchField from '@data-fair/lib-vuetify/search-field.vue'
 
 const { t } = useI18n()
 const { departmentLabel } = useDisplayOwner()

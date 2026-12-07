@@ -47,10 +47,10 @@
       </v-form>
     </portal-preview-provider>
 
-    <navigation-right>
+    <df-navigation-right>
       <unsaved-edit-alert v-if="unsavedEdit" />
       <page-edit-actions :changes-stack="changesStack" />
-    </navigation-right>
+    </df-navigation-right>
   </v-container>
 </template>
 
@@ -83,7 +83,6 @@ import type { ErrorObject } from 'ajv'
 import equal from 'fast-deep-equal'
 import { validate as validatePageConfig } from '#api/types/page-config/index.ts'
 import { renderMarkdown } from '@data-fair/portals-shared-markdown'
-import NavigationRight from '@data-fair/lib-vuetify/navigation-right.vue'
 import { DfAgentChatAction } from '@data-fair/lib-vuetify-agents'
 import { usePageConfigWebMCP } from '~/composables/use-page-config-webmcp'
 import { useEditorAgentState } from '~/composables/use-editor-agent-state'

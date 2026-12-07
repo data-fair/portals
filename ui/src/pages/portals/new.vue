@@ -72,7 +72,7 @@
             <h2 class="text-title-large mt-4">
               {{ t('form.owner') }}
             </h2>
-            <owner-pick
+            <df-owner-pick
               v-model="generalInformations.owner.value"
               v-model:ready="ownersReady"
               hide-message
@@ -681,7 +681,6 @@ import type { Page } from '#api/types/page/index.ts'
 import type { Account } from '@data-fair/lib-common-types/session/index.js'
 
 import { mdiCheckAll, mdiDatabase, mdiHome, mdiImageMultiple, mdiTextBox } from '@mdi/js'
-import OwnerPick from '@data-fair/lib-vuetify/owner-pick.vue'
 
 const hasDepartments = useHasDepartments()
 const session = useSessionAuthenticated()

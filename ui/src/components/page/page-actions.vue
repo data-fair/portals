@@ -129,7 +129,7 @@
         indeterminate
       />
       <v-card-text>
-        <owner-pick
+        <df-owner-pick
           v-model="newOwner"
           v-model:ready="ownersReady"
           hide-message
@@ -297,7 +297,6 @@
 <script setup lang="ts">
 import type { Portal } from '#api/types/portal/index.ts'
 import { mdiAccount, mdiFileEdit, mdiFileReplace, mdiFileCancel, mdiDelete, mdiClipboardTextClock, mdiOpenInNew } from '@mdi/js'
-import ownerPick from '@data-fair/lib-vuetify/owner-pick.vue'
 import { emitAgentEvent } from '@data-fair/lib-vue-agents'
 import { pageDraftValidatedDetail } from '~/utils/agent-editor-guidance'
 

@@ -32,7 +32,7 @@
       <v-stepper-window>
         <!-- Step 1: Select owner (optional) -->
         <v-stepper-window-item value="owner">
-          <owner-pick
+          <df-owner-pick
             v-model="newOwner"
             v-model:ready="ownersReady"
           />
@@ -107,7 +107,6 @@
 import type { Reuse } from '#api/types/reuse/index.ts'
 import type { Account } from '@data-fair/lib-common-types/session/index.js'
 import { mdiAccount, mdiTextBox } from '@mdi/js'
-import OwnerPick from '@data-fair/lib-vuetify/owner-pick.vue'
 
 const hasDepartments = useHasDepartments()
 const session = useSessionAuthenticated()

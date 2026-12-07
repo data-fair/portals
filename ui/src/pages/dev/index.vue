@@ -36,7 +36,7 @@
         </v-btn>
       </v-toolbar-items>
       <v-spacer />
-      <personal-menu />
+      <df-personal-menu />
     </v-app-bar>
 
     <p>
@@ -47,7 +47,5 @@
 </template>
 
 <script setup lang="ts">
-import personalMenu from '@data-fair/lib-vuetify/personal-menu.vue'
-
 const session = useSession()
 </script>

@@ -23,9 +23,9 @@
       </vjsf-reuse-config>
     </v-form>
 
-    <navigation-right>
+    <df-navigation-right>
       <reuse-edit-actions :changes-stack="changesStack" />
-    </navigation-right>
+    </df-navigation-right>
   </v-container>
 </template>
 
@@ -44,7 +44,6 @@
 import type { Options as VjsfOptions } from '@koumoul/vjsf'
 import type { ReuseConfig } from '#api/types/reuse-config'
 import { renderMarkdown } from '@data-fair/portals-shared-markdown'
-import NavigationRight from '@data-fair/lib-vuetify/navigation-right.vue'
 
 const { t, locale } = useI18n()
 const route = useRoute<'/reuses/[id]/edit-config'>()

@@ -34,9 +34,9 @@
       </vjsf-page-config-simple>
     </v-form>
 
-    <navigation-right>
+    <df-navigation-right>
       <page-edit-actions :changes-stack="changesStack" />
-    </navigation-right>
+    </df-navigation-right>
   </v-container>
 </template>
 
@@ -66,7 +66,6 @@ import type { ErrorObject } from 'ajv'
 
 import { validate as validatePageConfig } from '#api/types/page-config/index.ts'
 import { renderMarkdown } from '@data-fair/portals-shared-markdown'
-import NavigationRight from '@data-fair/lib-vuetify/navigation-right.vue'
 import { DfAgentChatAction } from '@data-fair/lib-vuetify-agents'
 
 const { t, locale } = useI18n()
