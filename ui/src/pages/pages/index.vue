@@ -13,11 +13,7 @@
         cols="12"
         class="d-flex"
       >
-        <v-skeleton-loader
-          :class="$vuetify.theme.current.dark ? 'w-100' : 'w-100 skeleton'"
-          height="200"
-          type="article"
-        />
+        <card-skeleton />
       </v-col>
     </v-row>
 
@@ -101,6 +97,7 @@ import { useAgentState } from '@data-fair/lib-vue-agents'
 import { PAGES_LIST_GUIDANCE } from '~/utils/agent-editor-guidance'
 import type { Page } from '#api/types/page'
 import type { PagesGetRes, PagesFacets } from '#api/doc/pages/get-res'
+import cardSkeleton from '~/components/card/card-skeleton.vue'
 
 const session = useSessionAuthenticated()
 const { t } = useI18n()

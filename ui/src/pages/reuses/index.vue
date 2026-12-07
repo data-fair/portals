@@ -13,11 +13,7 @@
         cols="12"
         class="d-flex"
       >
-        <v-skeleton-loader
-          :class="$vuetify.theme.current.dark ? 'w-100' : 'w-100 skeleton'"
-          height="200"
-          type="article"
-        />
+        <card-skeleton />
       </v-col>
     </v-row>
 
@@ -82,6 +78,7 @@
 <script setup lang="ts">
 import { mdiPageNext } from '@mdi/js'
 import type { ReusesGetRes, ReusesFacets } from '#api/doc/reuses/get-res'
+import cardSkeleton from '~/components/card/card-skeleton.vue'
 
 const showAll = useBooleanSearchParam('showAll')
 const search = useStringSearchParam('q')
