@@ -1,6 +1,6 @@
 <template>
   <preview :colors-key="colorsKey">
-    <lib-colors-preview
+    <df-colors-preview
       :colors-key="colorsKey"
       :theme="theme"
       :default-theme="defaultTheme"
@@ -11,7 +11,6 @@
 </template>
 
 <script setup lang="ts">
-import LibColorsPreview from '@data-fair/lib-vuetify/colors-preview.vue'
 import type { Theme } from '@data-fair/lib-common-types/theme/index.js'
 import { defaultTheme } from '@data-fair/lib-common-types/theme/index.js'
 

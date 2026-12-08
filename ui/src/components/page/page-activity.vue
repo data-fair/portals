@@ -20,7 +20,6 @@
       :model-value="page.isReference"
       :label="t('referenceCheckbox')"
       color="admin"
-      hide-details
       @click="patchPage.execute({ isReference: !page.isReference })"
     />
   </v-alert>

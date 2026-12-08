@@ -56,9 +56,9 @@
         </v-tabs-window-item>
       </v-tabs-window>
     </v-card>
-    <navigation-right>
+    <df-navigation-right>
       <page-actions />
-    </navigation-right>
+    </df-navigation-right>
   </v-container>
 </template>
 
@@ -96,7 +96,6 @@
 </i18n>
 
 <script lang="ts" setup>
-import NavigationRight from '@data-fair/lib-vuetify/navigation-right.vue'
 import { useAgentState } from '@data-fair/lib-vue-agents'
 import { usePagePublicationAgentState } from '~/composables/use-page-publication-agent-state'
 import { pageViewGuidance } from '~/utils/agent-editor-guidance'

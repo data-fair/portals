@@ -64,8 +64,6 @@
 
 <script setup lang="ts">
 import { mdiFormatFont, mdiPlusCircle } from '@mdi/js'
-import dfSearchField from '@data-fair/lib-vuetify/search-field.vue'
-import dfNavigationRight from '@data-fair/lib-vuetify/navigation-right.vue'
 
 const { t } = useI18n()
 const session = useSessionAuthenticated()

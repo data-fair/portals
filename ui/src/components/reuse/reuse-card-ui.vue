@@ -16,7 +16,7 @@
 
         <!-- Owner or Submitter -->
         <template #append>
-          <owner-avatar
+          <df-owner-avatar
             v-if="showAll || !!(reuse.owner.department && !session.state.account.department)"
             :owner="reuse.owner"
           />
@@ -57,7 +57,6 @@
 
 <script setup lang="ts">
 import type { Reuse } from '#api/types/reuse/index'
-import ownerAvatar from '@data-fair/lib-vuetify/owner-avatar.vue'
 import { mdiAlertCircle } from '@mdi/js'
 
 const { t } = useI18n()

@@ -46,24 +46,22 @@
             <!-- v-show instead of v-if to preload the component and avoid lag when toggling -->
             <v-card-text v-show="editingReuseId === reuse._id">
               <v-form v-model="formValid">
-                <v-defaults-provider :defaults="{ global: { hideDetails: 'auto' } }">
-                  <vjsf-reuse-config
-                    v-model="reuse.draftConfig"
-                    :locale="locale"
-                    :options="vjsfOptions"
-                  >
-                    <template #image-upload="{ node, statefulLayout, width, height, label }">
-                      <image-upload
-                        :model-value="node.data"
-                        :label="label"
-                        :width="width"
-                        :height="height"
-                        :resource="{ type: 'reuse', _id: reuse._id }"
-                        @update:model-value="(data: any) => statefulLayout.input(node, data)"
-                      />
-                    </template>
-                  </vjsf-reuse-config>
-                </v-defaults-provider>
+                <vjsf-reuse-config
+                  v-model="reuse.draftConfig"
+                  :locale="locale"
+                  :options="vjsfOptions"
+                >
+                  <template #image-upload="{ node, statefulLayout, width, height, label }">
+                    <image-upload
+                      :model-value="node.data"
+                      :label="label"
+                      :width="width"
+                      :height="height"
+                      :resource="{ type: 'reuse', _id: reuse._id }"
+                      @update:model-value="(data: any) => statefulLayout.input(node, data)"
+                    />
+                  </template>
+                </vjsf-reuse-config>
               </v-form>
             </v-card-text>
 
