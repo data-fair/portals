@@ -1,39 +1,31 @@
 <template>
   <v-container data-iframe-height>
-    <v-defaults-provider
-      :defaults="{
-        global: {
-          hideDetails: 'auto'
-        }
-      }"
+    <v-form
+      v-if="editConfig"
+      v-model="formValid"
     >
-      <v-form
-        v-if="editConfig"
-        v-model="formValid"
+      <vjsf-reuse-config
+        v-model="editConfig"
+        :locale="locale"
+        :options="vjsfOptions"
+        @update:model-value="saveConfig.execute()"
       >
-        <vjsf-reuse-config
-          v-model="editConfig"
-          :locale="locale"
-          :options="vjsfOptions"
-          @update:model-value="saveConfig.execute()"
-        >
-          <template #image-upload="{ node, statefulLayout, width, height, label }">
-            <image-upload
-              :model-value="node.data"
-              :label="label"
-              :width="width"
-              :height="height"
-              :resource="{ type: 'reuse' as const, _id: route.params.id }"
-              @update:model-value="(data: any) => statefulLayout.input(node, data)"
-            />
-          </template>
-        </vjsf-reuse-config>
-      </v-form>
-    </v-defaults-provider>
+        <template #image-upload="{ node, statefulLayout, width, height, label }">
+          <image-upload
+            :model-value="node.data"
+            :label="label"
+            :width="width"
+            :height="height"
+            :resource="{ type: 'reuse' as const, _id: route.params.id }"
+            @update:model-value="(data: any) => statefulLayout.input(node, data)"
+          />
+        </template>
+      </vjsf-reuse-config>
+    </v-form>
 
-    <navigation-right>
+    <df-navigation-right>
       <reuse-edit-actions :changes-stack="changesStack" />
-    </navigation-right>
+    </df-navigation-right>
   </v-container>
 </template>
 
@@ -52,7 +44,6 @@
 import type { Options as VjsfOptions } from '@koumoul/vjsf'
 import type { ReuseConfig } from '#api/types/reuse-config'
 import { renderMarkdown } from '@data-fair/portals-shared-markdown'
-import NavigationRight from '@data-fair/lib-vuetify/navigation-right.vue'
 
 const { t, locale } = useI18n()
 const route = useRoute<'/reuses/[id]/edit-config'>()

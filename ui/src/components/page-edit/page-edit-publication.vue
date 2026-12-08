@@ -85,7 +85,6 @@
               :label="t('published')"
               density="compact"
               class="mt-0 ml-6"
-              hide-details
               @update:model-value="togglePortals(portal)"
             />
             <v-switch
@@ -95,7 +94,6 @@
               :label="t('publicationRequested')"
               density="compact"
               class="mt-0 ml-6"
-              hide-details
               @update:model-value="toggleRequestedPortals(portal._id)"
             />
           </v-row>

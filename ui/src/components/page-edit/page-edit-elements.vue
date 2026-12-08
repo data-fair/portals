@@ -56,7 +56,6 @@
         :width="width"
         :height="height"
         :resource="pageRef"
-        hide-details="auto"
         @update:model-value="(data: any) => statefulLayout.input(node, data)"
       />
     </template>

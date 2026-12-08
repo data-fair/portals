@@ -10,7 +10,6 @@
         color="success"
         density="compact"
         class="flex-grow-0"
-        hide-details
       />
     </template>
     <div

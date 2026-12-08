@@ -4,9 +4,6 @@
 
     <v-defaults-provider
       :defaults="{
-        global: {
-          hideDetails: 'auto'
-        },
         VjsfVerticalTabs: {
           VTabs: { color: 'primary' }
         }
@@ -171,7 +168,7 @@
       </v-form>
     </v-defaults-provider>
 
-    <navigation-right v-if="portalFetch.data.value">
+    <df-navigation-right v-if="portalFetch.data.value">
       <unsaved-edit-alert v-if="unsavedEdit" />
       <portal-actions
         :has-draft-diff="hasDraftDiff"
@@ -179,7 +176,7 @@
         :portal="portalFetch.data.value"
         @refresh-portal="onDraftValidated"
       />
-    </navigation-right>
+    </df-navigation-right>
   </v-container>
 </template>
 
@@ -212,7 +209,6 @@ import type { Page, Group } from '#api/types/page'
 import type { Options as VjsfOptions } from '@koumoul/vjsf'
 
 import { forEachFooterBlock } from '#api/types/portal-config-footer/walk.ts'
-import NavigationRight from '@data-fair/lib-vuetify/navigation-right.vue'
 import { DfAgentChatAction } from '@data-fair/lib-vuetify-agents'
 import { renderMarkdown } from '@data-fair/portals-shared-markdown'
 import { defaultTheme, fillTheme } from '@data-fair/lib-common-types/theme/index.js'

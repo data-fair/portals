@@ -1,6 +1,6 @@
 <template>
   <slot
-    v-if="preview"
+    v-if="editing"
     :on-update="(newElements: PageElement[]) => ({ ...element, children: newElements })"
     :elements="element.children"
     :add-item-message="t('addBlock')"
@@ -46,6 +46,9 @@ import type { PageElement, ResponsiveGridElement } from '#api/types/page-element
 defineOptions({ inheritAttrs: false })
 const { element } = defineProps<{ element: ResponsiveGridElement }>()
 const { preview } = usePortalStore()
+// the page editor shows the items as a list to edit; every render of the page (the portal, the read-only
+// previews of a draft in the manager) shows the columns
+const editing = preview && !inject('page-elements-read-only', false)
 const { t } = useI18n()
 
 const colsConfig = computed(() => {
