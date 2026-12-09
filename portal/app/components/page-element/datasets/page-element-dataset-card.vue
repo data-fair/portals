@@ -3,6 +3,10 @@
     v-if="unavailable"
     :class="element.mb !== 0 && `mb-${element.mb ?? 4}`"
   />
+  <content-restricted
+    v-else-if="restricted"
+    :class="element.mb !== 0 && `mb-${element.mb ?? 4}`"
+  />
   <dataset-card
     v-else-if="datasetFetch.data?.value"
     :class="element.mb !== 0 && `mb-${element.mb ?? 4}`"
@@ -23,6 +27,7 @@ const fetch = preview ? useFetch<Dataset> : useLocalFetch<Dataset>
 const datasetFetch = fetch(() => element.dataset?.id ? '/data-fair/api/v1/datasets/' + element.dataset?.id : '', { immediate: false })
 
 const unavailable = computed(() => isContentUnavailable(datasetFetch.error?.value))
+const restricted = computed(() => isContentRestricted(datasetFetch.error?.value))
 
 watch(() => element.dataset?.id, (id) => {
   if (id) datasetFetch.refresh()
