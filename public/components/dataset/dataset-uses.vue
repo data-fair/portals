@@ -81,7 +81,7 @@ import VClamp from 'vue-clamp'
 export default {
   components: {
     VClamp,
-    DFrameWrapper: () => process.client ? import('~/components-no-autoload/d-frame-wrapper.vue') : null
+    DFrameWrapper: process.client ? () => import('~/components-no-autoload/d-frame-wrapper.vue') : { render: () => null }
   },
   props: {
     dataset: { type: Object, required: true },

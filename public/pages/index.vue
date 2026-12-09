@@ -233,7 +233,7 @@ export default {
   components: {
     LastDatasets,
     LastApps,
-    DFrameWrapper: () => process.client ? import('~/components-no-autoload/d-frame-wrapper.vue') : null,
+    DFrameWrapper: process.client ? () => import('~/components-no-autoload/d-frame-wrapper.vue') : { render: () => null },
     Timeline
   },
   middleware: 'portal-required',

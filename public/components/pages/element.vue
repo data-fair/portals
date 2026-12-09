@@ -293,7 +293,7 @@ export default {
   name: 'KElement',
   components: {
     DatasetCard,
-    DFrameWrapper: () => process.client ? import('~/components-no-autoload/d-frame-wrapper.vue') : null
+    DFrameWrapper: process.client ? () => import('~/components-no-autoload/d-frame-wrapper.vue') : { render: () => null }
   },
   props: ['value', 'images'],
   data () {

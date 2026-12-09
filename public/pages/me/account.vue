@@ -9,7 +9,7 @@
 
 export default {
   components: {
-    DFrameWrapper: () => process.client ? import('~/components-no-autoload/d-frame-wrapper.vue') : null
+    DFrameWrapper: process.client ? () => import('~/components-no-autoload/d-frame-wrapper.vue') : { render: () => null }
   },
   layout: 'personal',
   middleware: ['portal-required', 'auth-required']

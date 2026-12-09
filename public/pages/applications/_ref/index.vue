@@ -137,7 +137,7 @@ export default {
     ApplicationEmbed,
     Social,
     Error,
-    DFrameWrapper: () => process.client ? import('~/components-no-autoload/d-frame-wrapper.vue') : null
+    DFrameWrapper: process.client ? () => import('~/components-no-autoload/d-frame-wrapper.vue') : { render: () => null }
   },
   middleware: 'portal-required',
   data: () => ({
