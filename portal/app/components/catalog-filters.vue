@@ -195,7 +195,7 @@
     md="6"
   >
     <v-select
-      v-model="filters.availability.value"
+      :model-value="filters.availability.value || null"
       :items="availabilityItems"
       :label="t('filters.availability')"
       :density="config.filters?.density ?? portalConfig.defaults?.density ?? 'comfortable'"
@@ -203,6 +203,7 @@
       variant="outlined"
       clearable
       hide-details
+      @update:model-value="filters.availability.value = $event ?? ''"
     />
   </v-col>
 
