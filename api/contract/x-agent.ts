@@ -65,6 +65,13 @@ const reuseLabel = titleLabel('id', 'reuseTitle', 'getReuse')
 const portalsLabel = titleLabel('portals', 'portalTitles', 'getPortal')
 const requestedPortalsLabel = titleLabel('requestedPortals', 'requestedPortalTitles', 'getPortal')
 
+// Change previews (openapi-mcp before, live, editor.label and editor.live): an approval reviewer and the person's
+// card are told what a write would change against the state it is compared with. The settings PATCHes set the
+// body's top-level keys on the resource (patchPage, patchPortal, patchReuse), so their before is the resource read.
+const pageRead = { operation: 'getPage' }
+const portalRead = { operation: 'getPortal' }
+const reuseRead = { operation: 'getReuse' }
+
 const listResponse = (concise: string[]) => ({ rows: '/results', concise, detailed: true as const })
 
 // url, not ingress: the address to give, without every redirect of the ingress
@@ -106,7 +113,8 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     params: idParam('portal'),
     bodyFields: ['staging', 'contributorDepartments', 'owner'],
     security: agentSecurity('portals', 'admin'),
-    labels: portalLabel
+    labels: portalLabel,
+    before: portalRead
   },
   deletePortal: {
     name: 'delete_portal',
@@ -135,7 +143,12 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     name: 'portal_config',
     // the approval card shows this title to the person: no tool name, but the draft is still said to be unpublished
     title: { en: 'Portal draft configuration (not live until published)', fr: 'Brouillon de configuration du portail (non visible avant publication)' },
-    editor: { schemaOperation: 'getPortalConfigSchema', readOperation: 'getPortalDraftConfig' }
+    editor: {
+      schemaOperation: 'getPortalConfigSchema',
+      readOperation: 'getPortalDraftConfig',
+      label: { operation: 'getPortal', field: '/title' },
+      live: { operation: 'getPortal', field: '/config' }
+    }
   },
   // the font suggestions of the portal form do not work in editor sessions: the list stays a tool. Deleting a font
   // file is left to the back-office (rare, and a portal using it falls back silently)
@@ -197,7 +210,8 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     params: idParam('page'),
     bodyFields: ['portals', 'requestedPortals', 'owner'],
     security: agentSecurity('pages', 'admin'),
-    labels: { ...pageLabel, ...portalsLabel, ...requestedPortalsLabel }
+    labels: { ...pageLabel, ...portalsLabel, ...requestedPortalsLabel },
+    before: pageRead
   },
   deletePage: {
     name: 'delete_page',
@@ -237,7 +251,12 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     name: 'page_config',
     // the approval card shows this title to the person: no tool name, but the draft is still said to be unpublished
     title: { en: 'Page draft content (not live until published)', fr: 'Brouillon de page (non visible avant publication)' },
-    editor: { schemaOperation: 'getPageConfigSchema', readOperation: 'getPageDraftConfig' }
+    editor: {
+      schemaOperation: 'getPageConfigSchema',
+      readOperation: 'getPageDraftConfig',
+      label: { operation: 'getPage', field: '/title' },
+      live: { operation: 'getPage', field: '/config' }
+    }
   },
   // reading one group (the list returns the same) and deleting one (rare, the pages stay) are left to the back-office
   listGroups: {
@@ -286,7 +305,10 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     title: { en: 'Edit the draft of a reuse', fr: 'Modifier le brouillon d\'une réutilisation' },
     description: 'Replace the draft configuration of a reuse: draftConfig replaces the current value entirely, read it first with portals_get_reuse. Then portals_publish_reuse puts it live.',
     params: idParam('reuse'),
-    bodyFields: ['draftConfig']
+    bodyFields: ['draftConfig'],
+    // no labels (a required title input for every draft edit): its preview names the draft, not the reuse
+    before: reuseRead,
+    live: { ...reuseRead, field: '/config', body: '/draftConfig' }
   }, {
     // as update_page_settings: one admin view, the approval card tells the fields apart
     name: 'update_reuse_settings',
@@ -295,7 +317,8 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     params: idParam('reuse'),
     bodyFields: ['portals', 'requestedPortals', 'owner'],
     security: agentSecurity('reuses', 'admin'),
-    labels: { ...reuseLabel, ...portalsLabel, ...requestedPortalsLabel }
+    labels: { ...reuseLabel, ...portalsLabel, ...requestedPortalsLabel },
+    before: reuseRead
   }],
   deleteReuse: {
     name: 'delete_reuse',

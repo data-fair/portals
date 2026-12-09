@@ -63,6 +63,20 @@ Their inputs carry `x-checked`, which the agents' approval card and reviewer sho
 cancel-draft and delete tools of portals, pages and reuses, the three `update_*_settings` and
 `submit_reuse`. A portal title is read with `getPortal`, which the pages and reuses admin tiers may call ([scopes.md](scopes.md)).
 
+The writes also declare what a call is compared with, so that openapi-mcp's `preview_change`
+states what it would change, against the current value, to the agents' approval reviewer and card
+(openapi-mcp `docs/x-agent.md`, "Change previews"); those tools carry the `data-fair/preview` marker:
+
+- the two editor forms (below): `editor.label` (`getPage` / `getPortal`, `/title`) names the target,
+  `editor.live` (`/config`) says whether the draft equals the live configuration;
+- `update_reuse`: `before: getReuse` (the body's `draftConfig` replaces the reuse's) and
+  `live: { getReuse, field: /config, body: /draftConfig }`;
+- the three `update_*_settings`: `before` the resource read (`getPage`, `getPortal`, `getReuse`): their
+  PATCH sets the body's top-level keys on the resource (`patchPage`, `patchPortal`, `patchReuse`).
+
+The fields the API computes (`_html`, `_toc`, `_descriptionHtml`, `*_html`) are `readOnly` in the
+schemas: a preview leaves them out.
+
 List tools fix `select` and declare a concise view (`response.concise`); tags `Portals`, `Pages`
 and `Reuses` carry a guide (`tagGuides`) on the draft / live model.
 
@@ -124,9 +138,12 @@ registry's skills, not here.
 Paths become `/portals-manager/api/...`, operationIds and tool names `portals_<name>`, the root
 skills `portals-pages` and `portals-config` (`href`s resolved against the public document path);
 The label reads (`labels.*.operation`) name operationIds, so they must follow the same prefix
-(`portals_getPage`), like the editor's `schemaOperation` / `readOperation`; data-fair keeps the
-`labels` key only from a version that knows it (an older merge drops it with a warning, and the tools
-work unlabelled).
+(`portals_getPage`), like the editor's `schemaOperation` / `readOperation` and the change preview reads
+(`before.operation`, `live.operation`, `editor.label.operation`, `editor.live.operation`). data-fair's
+merge prefixes them all by convention (a key `operation`, or ending in `Operation`) and passes the
+`x-agent` keys through; the mcp server ignores a key its openapi-mcp does not know yet, so a new key
+needs no data-fair release. This document is checked against the openapi-mcp it is written for
+(`tests/features/scopes/scopes-openapi.unit.spec.ts`).
 
 ## Testing
 
