@@ -6,8 +6,10 @@
   <content-restricted
     v-else-if="restricted"
     :class="element.mb !== 0 && `mb-${element.mb ?? 4}`"
+    :style="pillarboxStyle"
     :height="displayMode === 'fixed-height' ? fixedHeight + 'px' : undefined"
     :aspect-ratio="displayMode === 'fixed-height' ? undefined : frameAspectRatio"
+    class="mx-auto"
   />
   <div
     v-else-if="element.application?.slug"

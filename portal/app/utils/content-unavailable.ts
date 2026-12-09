@@ -10,6 +10,7 @@ export function isContentUnavailable (error: unknown) {
 
 // The visitor may not read the resource of the block (data-fair answers 403 to anonymous visitors too)
 export function isContentRestricted (error: unknown) {
-  const statusCode = (error as { statusCode?: number } | undefined)?.statusCode
+  if (!error) return false
+  const statusCode = (error as { statusCode?: number }).statusCode
   return statusCode === 401 || statusCode === 403
 }

@@ -28,11 +28,11 @@
 
 <i18n lang="yaml">
   en:
-    loginRequired: This content is reserved for logged-in users.
+    loginRequired: Log in to access this content.
     unavailable: This content is not available.
     login: Log in
   fr:
-    loginRequired: Ce contenu est réservé aux utilisateurs connectés.
+    loginRequired: Connectez-vous pour accéder à ce contenu.
     unavailable: Ce contenu n'est pas disponible.
     login: Se connecter
 </i18n>
