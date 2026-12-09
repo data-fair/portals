@@ -235,9 +235,9 @@
       topics: Topics
       keywords: Keywords
       owners: Owners
-      availability: Dataset type
-      data: Data available
-      metaOnly: Metadata only
+      availability: Content type
+      data: Dataset
+      metaOnly: Metadata record
       includePastEvents: Include past events
       noConcepts: No concepts available
       noBaseApplication: No base applications available
@@ -269,9 +269,9 @@
       topics: Thématiques
       keywords: Mots-clés
       owners: Propriétaires
-      availability: Type de jeu de données
-      data: Données disponibles
-      metaOnly: Métadonnées seules
+      availability: Type de contenu
+      data: Jeu de données
+      metaOnly: Fiche de métadonnées
       includePastEvents: Inclure les événements passés
       noConcepts: Aucun concept disponible
       noBaseApplication: Aucune application de base disponible

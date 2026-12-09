@@ -227,7 +227,7 @@ export default {
                   { const: 'topics', title: 'Filters by topic', 'x-i18n-title': { fr: 'Filtres par thématiques' } },
                   { const: 'keywords', title: 'Filters by keyword', 'x-i18n-title': { fr: 'Filtres par mots-clés' } },
                   { const: 'owners', title: 'Filters by owner', 'x-i18n-title': { fr: 'Filtres par propriétaires' } },
-                  { const: 'queryable', title: 'Filter by dataset type (data available, metadata only)', 'x-i18n-title': { fr: 'Filtre par type de jeu de données (données disponibles, métadonnées seules)' } },
+                  { const: 'queryable', title: 'Filter by content type (dataset, metadata record)', 'x-i18n-title': { fr: 'Filtre par type de contenu (jeu de données, fiche de métadonnées)' } },
                   { const: 'sort', title: 'Sort', 'x-i18n-title': { fr: 'Tri' } }
                 ]
               }

@@ -34,7 +34,7 @@ test.describe('datasets catalog type filters', () => {
     })
 
     await goToPortal(portal._id, '/datasets')
-    const select = page.getByRole('combobox', { name: 'Type de jeu de données' })
+    const select = page.getByRole('combobox', { name: 'Type de contenu' })
     await expect(select).toBeVisible({ timeout: 10_000 })
 
     // a click before hydration opens nothing, retry until the menu shows
@@ -46,11 +46,11 @@ test.describe('datasets catalog type filters', () => {
       await page.getByRole('option', { name: option }).click()
     }
 
-    await pick('Données disponibles')
+    await pick('Jeu de données')
     await expect.poll(() => queries.some(q => q.get('queryable') === 'true')).toBe(true)
     expect(queries.find(q => q.get('queryable') === 'true')!.get('type')).toBe('file,rest,metaOnly')
 
-    await pick('Métadonnées seules')
+    await pick('Fiche de métadonnées')
     await expect.poll(() => queries.some(q => q.get('type') === 'metaOnly' && !q.has('queryable'))).toBe(true)
   })
 })
