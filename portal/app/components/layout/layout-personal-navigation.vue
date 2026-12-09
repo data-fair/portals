@@ -347,7 +347,7 @@ onMounted(async () => {
 
   try {
     datasetsCount.value.file = (await $fetch<{ count: number }>('/data-fair/api/v1/catalog/datasets', { params: { ...baseParams, file: true, can: 'writeData' } })).count
-    datasetsCount.value.rest = (await $fetch<{ count: number }>('/data-fair/api/v1/catalog/datasets', { params: { ...baseParams, rest: true, can: 'createLine,updateLine' } })).count
+    datasetsCount.value.rest = (await $fetch<{ count: number }>('/data-fair/api/v1/catalog/datasets', { params: { ...baseParams, rest: true, can: 'createLine,updateLine,createOwnLine,updateOwnLine' } })).count
     processingsCount.value = (await $fetch<{ count: number }>('/processings/api/v1/processings', { params: baseParams })).count
   } catch (e) {
     console.error('Failed to fetch datasets or processings counts:', e)
