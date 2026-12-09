@@ -187,19 +187,23 @@
     />
   </v-col>
 
-  <!-- Queryable datasets filter (datasets only) -->
+  <!-- Data availability filter (datasets only) -->
   <v-col
     v-if="showFilter('queryable')"
     :lg="colSize"
     cols="12"
     md="6"
   >
-    <v-checkbox
-      v-model="filters.queryable.value"
-      :label="t('filters.queryable')"
+    <v-select
+      :model-value="filters.availability.value || null"
+      :items="availabilityItems"
+      :label="t('filters.availability')"
       :density="config.filters?.density ?? portalConfig.defaults?.density ?? 'comfortable'"
-      color="primary"
+      :rounded="config.filters?.rounded ?? portalConfig.defaults?.rounded"
+      variant="outlined"
+      clearable
       hide-details
+      @update:model-value="filters.availability.value = $event ?? ''"
     />
   </v-col>
 
@@ -231,7 +235,9 @@
       topics: Topics
       keywords: Keywords
       owners: Owners
-      queryable: Data available
+      availability: Content type
+      data: Dataset
+      metaOnly: Metadata record
       includePastEvents: Include past events
       noConcepts: No concepts available
       noBaseApplication: No base applications available
@@ -263,7 +269,9 @@
       topics: Thématiques
       keywords: Mots-clés
       owners: Propriétaires
-      queryable: Données disponibles
+      availability: Type de contenu
+      data: Jeu de données
+      metaOnly: Fiche de métadonnées
       includePastEvents: Inclure les événements passés
       noConcepts: Aucun concept disponible
       noBaseApplication: Aucune application de base disponible
@@ -339,12 +347,21 @@ const filters = {
   topics: useStringsArraySearchParam('topics'),
   keywords: useStringsArraySearchParam('keywords'),
   owners: useStringsArraySearchParam('owner'),
-  queryable: useBooleanSearchParam('queryable'),
+  availability: useStringSearchParam('availability'),
   sort: useStringSearchParam('sort', { default: defaultSort })
 }
 
 const staticFilters = ('staticFilters' in config ? config.staticFilters : undefined) as
   NonNullable<DatasetsCatalogElement['staticFilters']> & NonNullable<ApplicationsCatalogElement['staticFilters']> | undefined
+
+// an option the static types already rule out would always list no dataset
+const availabilityItems = computed(() => {
+  const types = staticFilters?.types ?? []
+  const items = []
+  if (!(types.length === 1 && types[0] === 'metaOnly')) items.push({ title: t('filters.data'), value: 'data' })
+  if (!types.length || types.includes('metaOnly')) items.push({ title: t('filters.metaOnly'), value: 'metaOnly' })
+  return items
+})
 
 const search = ref<string>(filters.search.value || '')
 const sort = ref<string>()

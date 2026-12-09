@@ -79,7 +79,7 @@ type DatasetFilters = {
   topics: ReturnType<typeof useStringsArraySearchParam>
   keywords: ReturnType<typeof useStringsArraySearchParam>
   owners: ReturnType<typeof useStringsArraySearchParam>
-  queryable: ReturnType<typeof useBooleanSearchParam>
+  availability: ReturnType<typeof useStringSearchParam>
   ids: ReturnType<typeof useStringsArraySearchParam>
 }
 
@@ -104,7 +104,7 @@ const {
     topics: useStringsArraySearchParam('topics'),
     keywords: useStringsArraySearchParam('keywords'),
     owners: useStringsArraySearchParam('owner'),
-    queryable: useBooleanSearchParam('queryable'),
+    availability: useStringSearchParam('availability'),
     ids: useStringsArraySearchParam('ids')
   }),
   buildQuery: (filters, sortValue, page, pageSize) => {
@@ -125,8 +125,9 @@ const {
     if (topics) query.topics = topics
     if (keywords) query.keywords = keywords
     if (owner) query.owner = owner
-    if (filters.queryable.value) query.queryable = 'true'
-    if (staticFilters?.types?.length) query.type = staticFilters.types.join(',')
+    if (filters.availability.value === 'data') query.queryable = 'true'
+    if (filters.availability.value === 'metaOnly') query.type = 'metaOnly'
+    else if (staticFilters?.types?.length) query.type = staticFilters.types.join(',')
     if (filters.ids.value?.length) query.ids = filters.ids.value.join(',')
     // No sort during a text search: let data-fair rank results by relevance
     if (sortValue && !filters.search.value) query.sort = sortValue
