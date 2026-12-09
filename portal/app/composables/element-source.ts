@@ -18,6 +18,8 @@ export const useElementSource = (getElement: () => SourcedElement) => {
   const fetcher = preview ? useFetch<Dataset | Application> : useLocalFetch<Dataset | Application>
   const resourceFetch = fetcher(() => target.value ? `/data-fair/api/v1/${target.value.type}/${target.value.id}` : '', {
     query: { html: 'vuetify' },
+    // data-fair ignores select on a single resource: keep the payload sent to the browser small
+    pick: ['slug', 'title', 'summary', 'description'],
     enabled: () => !!target.value
   })
   const resource = computed(() => target.value ? resourceFetch.data.value : undefined)
