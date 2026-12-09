@@ -4,7 +4,7 @@ import { test, expect } from '../../fixtures/portal.ts'
 import { axiosAuth, clean } from '../../support/axios.ts'
 import { deleteDatasets, seedDataset, seedFileDataset } from '../../support/data-fair.ts'
 
-const user1 = await axiosAuth('test_admin@test.com')
+const user1 = await axiosAuth('test_portals_admin@test.com')
 
 const baseHost = `${process.env.DEV_HOST}:${process.env.NGINX_PORT}`
 const portalUrl = (portalId: string, draft = false) => `http://${portalId}${draft ? '.draft' : ''}.portals.${baseHost}`
@@ -238,7 +238,7 @@ test.describe('SEO / indexation', () => {
     expect(root.anchor).toContain('/data-fair/api/v1')
     expect(root['service-desc'][0].href).toContain('/api-docs.json')
     expect(root['service-doc'][0].href).toContain('/catalog-api-doc')
-    expect(root.status[0].href).toContain('/ping')
+    expect(root.status[0].href).toContain('/data-fair/api/v1/platform/ping')
     expect(root.collection[0].href).toContain('/datasets')
 
     const ko = await request.get(portalUrl(hidden._id) + '/.well-known/api-catalog')

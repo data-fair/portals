@@ -2,9 +2,9 @@
   <ClientOnly>
     <v-alert
       v-if="owner && !canSee"
+      :class="element.mb !== 0 && `mb-${element.mb ?? 4}`"
       type="info"
       variant="tonal"
-      :class="element.mb !== 0 && `mb-${element.mb ?? 4}`"
     >
       {{ t('notAvailable') }}
     </v-alert>
@@ -22,6 +22,13 @@
     </div>
   </ClientOnly>
 </template>
+
+<i18n lang="yaml">
+  en:
+    notAvailable: This AI assistant is not available for your profile.
+  fr:
+    notAvailable: Cet assistant IA n'est pas disponible pour votre profil.
+</i18n>
 
 <script setup lang="ts">
 import { defineAsyncComponent, computed } from 'vue'
@@ -53,10 +60,3 @@ const canSee = computed(() => {
 // applied (a persona is a configured agent, chosen by agentId: docs/architecture/agent.md). The
 // portal's built-in guidance reaches the chat as host state (composables/agent/use-portal-agent-host.ts).
 </script>
-
-<i18n lang="yaml">
-  en:
-    notAvailable: This AI assistant is not available for your profile.
-  fr:
-    notAvailable: Cet assistant IA n'est pas disponible pour votre profil.
-</i18n>

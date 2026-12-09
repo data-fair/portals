@@ -20,7 +20,8 @@ export default defineEventHandler(async (event) => {
 
   const baseUrl = getRequestURL(event, { xForwardedHost: true, xForwardedProto: true }).origin
   const dataFairBase = `${baseUrl}/data-fair/api/v1`
-  const pingHref = `${dataFairBase}/ping`
+  // the diffusion status of the platform (data-fair's reads, accounts, portals)
+  const pingHref = `${dataFairBase}/platform/ping`
 
   const linkset: LinksetEntry[] = [
     {

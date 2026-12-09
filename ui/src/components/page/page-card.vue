@@ -16,7 +16,7 @@
 
         <!-- Owner -->
         <template #append>
-          <owner-avatar
+          <df-owner-avatar
             v-if="showAll || !!(page.owner.department && !session.state.account.department)"
             :owner="page.owner"
           />
@@ -66,27 +66,6 @@
   </custom-router-link>
 </template>
 
-<script setup lang="ts">
-import type { Page } from '#api/types/page'
-import ownerAvatar from '@data-fair/lib-vuetify/owner-avatar.vue'
-import { mdiFolderInformationOutline, mdiInformationOutline } from '@mdi/js'
-
-const { t } = useI18n()
-const session = useSessionAuthenticated()
-const showAll = useBooleanSearchParam('showAll')
-
-const { page, portalId } = defineProps<{
-  page: Page
-  portalId?: string
-}>()
-
-const pageLink = computed(() => {
-  const base = `/pages/${page._id}`
-  if (portalId) return `${base}?portal=${portalId}`
-  return base
-})
-</script>
-
 <i18n lang="yaml">
   en:
     pageType:
@@ -127,3 +106,23 @@ const pageLink = computed(() => {
       news: Actualité
       generic: Contenu libre
 </i18n>
+
+<script setup lang="ts">
+import type { Page } from '#api/types/page'
+import { mdiFolderInformationOutline, mdiInformationOutline } from '@mdi/js'
+
+const { t } = useI18n()
+const session = useSessionAuthenticated()
+const showAll = useBooleanSearchParam('showAll')
+
+const { page, portalId } = defineProps<{
+  page: Page
+  portalId?: string
+}>()
+
+const pageLink = computed(() => {
+  const base = `/pages/${page._id}`
+  if (portalId) return `${base}?portal=${portalId}`
+  return base
+})
+</script>

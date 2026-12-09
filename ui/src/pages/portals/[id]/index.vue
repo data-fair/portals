@@ -4,9 +4,6 @@
 
     <v-defaults-provider
       :defaults="{
-        global: {
-          hideDetails: 'auto'
-        },
         VjsfVerticalTabs: {
           VTabs: { color: 'primary' }
         }
@@ -18,10 +15,10 @@
       >
         <div class="d-flex justify-end mb-1">
           <df-agent-chat-action
-            action-id="configure-portal"
             :title="t('askAssistant')"
             :visible-prompt="t('configurePrompt')"
             :hidden-context="configureContext"
+            action-id="configure-portal"
           />
         </div>
         <vjsf-portal-config
@@ -171,7 +168,7 @@
       </v-form>
     </v-defaults-provider>
 
-    <navigation-right v-if="portalFetch.data.value">
+    <df-navigation-right v-if="portalFetch.data.value">
       <unsaved-edit-alert v-if="unsavedEdit" />
       <portal-actions
         :has-draft-diff="hasDraftDiff"
@@ -179,9 +176,32 @@
         :portal="portalFetch.data.value"
         @refresh-portal="onDraftValidated"
       />
-    </navigation-right>
+    </df-navigation-right>
   </v-container>
 </template>
+
+<i18n lang="yaml">
+  en:
+    askAssistant: Ask the assistant
+    appBarPreview: Header & Navigation Bar
+    breadcrumbs: Breadcrumbs
+    home: Home
+    noGroup: No group
+    portals: Portals
+    portalConfig: Portal configuration
+    configurePrompt: Help me configure this portal
+    themeBetaWarning: Offering several themes to users is still a beta feature. If you notice display issues on a theme other than the default one, please report it to us through support.
+  fr:
+    askAssistant: Demander à l'assistant
+    appBarPreview: Entête & Barre de navigation
+    breadcrumbs: Fil d'Ariane
+    home: Accueil
+    noGroup: Sans groupe
+    portals: Portails
+    portalConfig: Configuration du portail
+    configurePrompt: Aide-moi à configurer ce portail
+    themeBetaWarning: Proposer plusieurs thèmes aux utilisateurs est une fonctionnalité encore en version bêta. Si vous constatez des problèmes d'affichage sur un thème autre que le thème par défaut, merci de nous le signaler via l'assistance.
+</i18n>
 
 <script lang="ts" setup>
 import type { Portal, PortalConfig } from '#api/types/portal'
@@ -189,7 +209,6 @@ import type { Page, Group } from '#api/types/page'
 import type { Options as VjsfOptions } from '@koumoul/vjsf'
 
 import { forEachFooterBlock } from '#api/types/portal-config-footer/walk.ts'
-import NavigationRight from '@data-fair/lib-vuetify/navigation-right.vue'
 import { DfAgentChatAction } from '@data-fair/lib-vuetify-agents'
 import { renderMarkdown } from '@data-fair/portals-shared-markdown'
 import { defaultTheme, fillTheme } from '@data-fair/lib-common-types/theme/index.js'
@@ -407,26 +426,3 @@ const vjsfOptions = computed<VjsfOptions | null>(() => ({
 }))
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    askAssistant: Ask the assistant
-    appBarPreview: Header & Navigation Bar
-    breadcrumbs: Breadcrumbs
-    home: Home
-    noGroup: No group
-    portals: Portals
-    portalConfig: Portal configuration
-    configurePrompt: Help me configure this portal
-    themeBetaWarning: Offering several themes to users is still a beta feature. If you notice display issues on a theme other than the default one, please report it to us through support.
-  fr:
-    askAssistant: Demander à l'assistant
-    appBarPreview: Entête & Barre de navigation
-    breadcrumbs: Fil d'Ariane
-    home: Accueil
-    noGroup: Sans groupe
-    portals: Portails
-    portalConfig: Configuration du portail
-    configurePrompt: Aide-moi à configurer ce portail
-    themeBetaWarning: Proposer plusieurs thèmes aux utilisateurs est une fonctionnalité encore en version bêta. Si vous constatez des problèmes d'affichage sur un thème autre que le thème par défaut, merci de nous le signaler via l'assistance.
-</i18n>

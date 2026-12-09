@@ -9,6 +9,15 @@
   />
 </template>
 
+<i18n lang="yaml">
+  en:
+    text: Capture
+    tooltip: Download a capture of the application
+  fr:
+    text: Capturer
+    tooltip: Télécharger une capture de la visualisation
+</i18n>
+
 <script setup lang="ts">
 import type { DatasetCard } from '#api/types/portal/index.js'
 import { mdiCamera } from '@mdi/js'
@@ -56,12 +65,3 @@ const handleCapture = () => {
   window.open(captureUrl, '_blank')
 }
 </script>
-
-<i18n lang="yaml">
-  en:
-    text: Capture
-    tooltip: Download a capture of the application
-  fr:
-    text: Capturer
-    tooltip: Télécharger une capture de la visualisation
-</i18n>

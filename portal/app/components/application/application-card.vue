@@ -9,8 +9,8 @@
       :elevation="hoverFx.elevation(isHovering, cardConfig.elevation ?? portalConfig.defaults?.elevation)"
       :color="hoverFx.background(isHovering)"
       :rounded="cardConfig.rounded ?? portalConfig.defaults?.rounded"
-      class="h-100 d-flex flex-column"
       :style="hoverFx.rootStyle(isHovering)"
+      class="h-100 d-flex flex-column"
       link
     >
       <!-- no link in preview -->
@@ -30,26 +30,21 @@
       >
         <!-- Thumbnail (Left Location) -->
         <!-- On mobile, always use top location -->
-        <template v-if="cardConfig.thumbnail?.show && cardConfig.thumbnail?.location === 'left' && !$vuetify.display.smAndDown">
+        <template v-if="thumbnail.show && thumbnail.location === 'left' && !$vuetify.display.smAndDown">
           <v-col
             cols="4"
             class="overflow-hidden"
           >
-            <template v-if="currentThumbnailUrl">
-              <div
-                aria-hidden="true"
-                :style="[leftThumbnailStyle, hoverFx.imageStyle(isHovering)]"
-              />
-              <!-- background-image emits no error event, this hidden probe drives the fallback -->
-              <img
-                ref="thumbnailProbe"
-                :src="currentThumbnailUrl"
-                class="d-none"
-                alt=""
-                aria-hidden="true"
-                @error="onThumbnailError"
-              >
-            </template>
+            <img
+              v-if="currentThumbnailUrl"
+              ref="leftThumbnail"
+              :src="currentThumbnailUrl"
+              :style="[leftThumbnailStyle, hoverFx.imageStyle(isHovering)]"
+              class="d-block"
+              alt=""
+              aria-hidden="true"
+              @error="onThumbnailError"
+            >
           </v-col>
           <v-divider vertical />
         </template>
@@ -65,45 +60,45 @@
         >
           <!-- Thumbnail (Top Location) -->
           <div
-            v-if="cardConfig.thumbnail?.show && (cardConfig.thumbnail?.location === 'top' || (cardConfig.thumbnail?.location === 'left' && $vuetify.display.smAndDown)) && currentThumbnailUrl"
+            v-if="thumbnail.show && (thumbnail.location === 'top' || (thumbnail.location === 'left' && $vuetify.display.smAndDown)) && currentThumbnailUrl"
             aria-hidden="true"
             class="flex-grow-0 overflow-hidden"
           >
             <v-img
               :src="currentThumbnailUrl"
-              :cover="cardConfig.thumbnail.crop"
+              :cover="thumbnail.crop"
+              :style="hoverFx.imageStyle(isHovering)"
               height="170"
               alt=""
-              :style="hoverFx.imageStyle(isHovering)"
               @error="onThumbnailError"
             />
           </div>
 
           <card-hover-title
             :title="application.title"
-            :lines-count="cardConfig.titleLinesCount"
+            :lines-count="cardConfig.titleLinesCount ?? 2"
             :hover-fx="hoverFx"
             :is-hovering="isHovering"
           />
 
           <!-- Thumbnail (Center Location) -->
           <div
-            v-if="cardConfig.thumbnail?.show && cardConfig.thumbnail?.location === 'center' && currentThumbnailUrl"
+            v-if="thumbnail.show && thumbnail.location === 'center' && currentThumbnailUrl"
             aria-hidden="true"
             class="flex-grow-0 overflow-hidden"
           >
             <v-img
               :src="currentThumbnailUrl"
-              :cover="cardConfig.thumbnail.crop"
+              :cover="thumbnail.crop"
+              :style="hoverFx.imageStyle(isHovering)"
               height="170"
               alt=""
-              :style="hoverFx.imageStyle(isHovering)"
               @error="onThumbnailError"
             />
           </div>
 
           <v-card-text
-            v-if="(cardConfig.showSummary || (cardConfig.thumbnail?.show && cardConfig.thumbnail?.useSummary && cardConfig.thumbnail?.location === 'center' && !currentThumbnailUrl)) && application.summary?.length"
+            v-if="((cardConfig.showSummary ?? true) || (thumbnail.show && thumbnail.useSummary && thumbnail.location === 'center' && !currentThumbnailUrl)) && application.summary?.length"
             class="pb-0"
           >
             {{ application.summary }}
@@ -130,7 +125,7 @@
                 <card-owner
                   v-if="showOwner"
                   :owner="application.owner"
-                  :display="cardConfig.ownerDisplay"
+                  :display="ownerDisplay"
                   class="ms-5"
                 />
                 <span
@@ -141,7 +136,7 @@
                     class="text-center flex-shrink-0"
                     style="width: 20px"
                     aria-hidden="true"
-                  >{{ cardConfig.ownerDisplay === 'avatarName' ? '·' : '' }}</span>
+                  >{{ ownerDisplay === 'avatarName' ? '·' : '' }}</span>
                   {{ t('updatedAt') }} {{ dayjs(application.updatedAt).format('L') }}
                 </span>
               </div>
@@ -153,7 +148,7 @@
           />
 
           <!-- Actions (Bottom Location) -->
-          <template v-if="!cardConfig.openInFullPage && (cardConfig.actionsLocation === 'bottom' || (cardConfig.actionsLocation === 'right' && $vuetify.display.smAndDown))">
+          <template v-if="!cardConfig.openInFullPage && (actionsLocation === 'bottom' || (actionsLocation === 'right' && $vuetify.display.smAndDown))">
             <v-divider />
             <!--
               position-relative + z-index => sit above the card link overlay, so this
@@ -179,7 +174,7 @@
         </v-col>
 
         <!-- Actions (Right Location) -->
-        <template v-if="!cardConfig.openInFullPage && cardConfig.actionsLocation === 'right' && !$vuetify.display.smAndDown">
+        <template v-if="!cardConfig.openInFullPage && actionsLocation === 'right' && !$vuetify.display.smAndDown">
           <v-divider vertical />
           <!--
             cols=auto => fit column width to largest button
@@ -211,6 +206,18 @@
   </v-hover>
 </template>
 
+<i18n lang="yaml">
+  en:
+    updatedAt: Updated at
+    text: Fullscreen
+    tooltip: Open the application in full page
+  fr:
+    updatedAt: Mise à jour le
+    text: Plein écran
+    tooltip: Ouvrir la visualisation en pleine page
+
+</i18n>
+
 <script setup lang="ts">
 import type { Application } from '#api/types/index.ts'
 import type { ApplicationCard } from '#api/types/portal-config'
@@ -226,6 +233,9 @@ const { portalConfig, preview } = usePortalStore()
 const getPortalImageSrc = usePortalImageSrc()
 const { t } = useI18n()
 const hoverFx = useHoverConfig(() => cardConfig.hover)
+const thumbnail = computed(() => ({ show: true, location: 'center', crop: true, ...cardConfig.thumbnail }))
+const actionsLocation = computed(() => cardConfig.actionsLocation ?? 'bottom')
+const ownerDisplay = computed(() => cardConfig.ownerDisplay ?? 'avatar')
 
 const candidates = computed(() => applicationThumbnailCandidates(
   application,
@@ -234,34 +244,18 @@ const candidates = computed(() => applicationThumbnailCandidates(
   getPortalImageSrc
 ))
 
-const showOwner = computed(() => !!cardConfig.ownerDisplay && cardConfig.ownerDisplay !== 'none')
+const showOwner = computed(() => ownerDisplay.value !== 'none')
 
-const thumbnailProbe = useTemplateRef('thumbnailProbe')
-const { currentThumbnailUrl, onThumbnailError } = useThumbnailFallback(candidates, thumbnailProbe)
+const leftThumbnail = useTemplateRef('leftThumbnail')
+const { currentThumbnailUrl, onThumbnailError } = useThumbnailFallback(candidates, leftThumbnail)
 
-// Set thumbnail in background for left location to cover full height of the card
-const leftThumbnailStyle = computed(() => {
-  if (!currentThumbnailUrl.value) return undefined
-  return {
-    backgroundImage: `url("${currentThumbnailUrl.value}")`,
-    backgroundSize: cardConfig.thumbnail?.crop ? 'cover' : 'contain',
-    backgroundPosition: 'center',
-    backgroundRepeat: 'no-repeat',
-    minHeight: '200px',
-    height: '100%'
-  }
-})
+// fills the column whatever the card height, the image is cropped or letterboxed inside it
+const leftThumbnailStyle = computed(() => ({
+  width: '100%',
+  height: '100%',
+  minHeight: '200px',
+  objectFit: thumbnail.value.crop ? 'cover' : 'contain',
+  objectPosition: 'center'
+}) as const)
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    updatedAt: Updated at
-    text: Fullscreen
-    tooltip: Open the application in full page
-  fr:
-    updatedAt: Mise à jour le
-    text: Plein écran
-    tooltip: Ouvrir la visualisation en pleine page
-
-</i18n>

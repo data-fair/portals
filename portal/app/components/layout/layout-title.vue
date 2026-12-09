@@ -14,8 +14,8 @@
     <!-- decorative <span>s instead of <v-divider>/<div> so the heading only contains phrasing content (HTML spec) -->
     <span
       v-if="element.line?.position === 'left'"
-      class="d-block align-self-stretch mr-4"
       :style="{ borderLeft: `4px solid rgb(var(--v-theme-${element.line?.color}))` }"
+      class="d-block align-self-stretch mr-4"
       aria-hidden="true"
     />
     <span :class="['d-block', element.color ? `text-${element.color}` : undefined, element.centered ? 'text-center' : undefined]"><!--
@@ -71,6 +71,15 @@
   />
 </template>
 
+<i18n lang="yaml">
+  en:
+    copyLink: Copy link to this section
+    linkCopied: Link copied
+  fr:
+    copyLink: Copier le lien vers cette section
+    linkCopied: Lien copié
+</i18n>
+
 <script setup lang="ts">
 import { mdiLinkVariant, mdiCheck } from '@mdi/js'
 import type { TitleElement } from '#api/types/page-elements/index.ts'
@@ -109,7 +118,7 @@ const titleTag = computed(() => element.titleTag ?? element.titleSize ?? 'h3')
 const showBottomLine = computed(() =>
   element.line?.position === 'bottom-small' ||
   element.line?.position === 'bottom-medium' ||
-  (lineGrow && element.line?.position === 'none')
+  (lineGrow && (element.line?.position ?? 'none') === 'none')
 )
 
 // underline decorates the text itself, so a wrapping title gets a line under each of its lines
@@ -217,12 +226,3 @@ onUnmounted(() => clearTimeout(copiedTimeout))
   opacity: 1;
 }
 </style>
-
-<i18n lang="yaml">
-  en:
-    copyLink: Copy link to this section
-    linkCopied: Link copied
-  fr:
-    copyLink: Copier le lien vers cette section
-    linkCopied: Lien copié
-</i18n>

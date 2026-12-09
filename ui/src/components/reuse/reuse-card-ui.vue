@@ -16,7 +16,7 @@
 
         <!-- Owner or Submitter -->
         <template #append>
-          <owner-avatar
+          <df-owner-avatar
             v-if="showAll || !!(reuse.owner.department && !session.state.account.department)"
             :owner="reuse.owner"
           />
@@ -46,9 +46,17 @@
   </custom-router-link>
 </template>
 
+<i18n lang="yaml">
+  en:
+    pendingPublicationRequest: Pending publication request
+
+  fr:
+    pendingPublicationRequest: Demande de publication en attente
+
+</i18n>
+
 <script setup lang="ts">
 import type { Reuse } from '#api/types/reuse/index'
-import ownerAvatar from '@data-fair/lib-vuetify/owner-avatar.vue'
 import { mdiAlertCircle } from '@mdi/js'
 
 const { t } = useI18n()
@@ -62,12 +70,3 @@ const hasPendingPublicationRequest = computed(() => {
   return Array.isArray(requestedPortals) && requestedPortals.length > 0
 })
 </script>
-
-<i18n lang="yaml">
-  en:
-    pendingPublicationRequest: Pending publication request
-
-  fr:
-    pendingPublicationRequest: Demande de publication en attente
-
-</i18n>

@@ -2,7 +2,10 @@ import { test, expect } from '../../fixtures/portal.ts'
 import { axiosAuth, clean } from '../../support/axios.ts'
 import type { Locator, Page } from '@playwright/test'
 
-const user1 = await axiosAuth('test_admin@test.com')
+const user1 = await axiosAuth('test_portals_admin@test.com')
+
+// the tabs only exist once hydrated, and the dev portal takes ~10 s to hydrate on Firefox in CI
+const hydrationTimeout = 20_000
 
 /**
  * Header submenu accessibility (RGAA 7.1 and 9.3).
@@ -62,7 +65,7 @@ test.describe('header submenu accessibility', () => {
     await goToPortal(portal._id)
 
     const trigger = page.locator('.nav-tabs .v-tab', { hasText: 'Territoire' })
-    await expect(trigger).toBeVisible({ timeout: 10_000 })
+    await expect(trigger).toBeVisible({ timeout: hydrationTimeout })
     await expect(trigger).toHaveAttribute('aria-expanded', 'false')
     await expect(trigger).toHaveAttribute('aria-controls', /nav-submenu-/)
     // disclosure pattern: no menu/owns semantics
@@ -76,7 +79,7 @@ test.describe('header submenu accessibility', () => {
 
     const tabs = page.locator('.nav-tabs .v-tab')
     // the server renders the drawer activator, the tabs only exist once hydrated
-    await expect(tabs).toHaveCount(2, { timeout: 10_000 })
+    await expect(tabs).toHaveCount(2, { timeout: hydrationTimeout })
     // VBtn wraps the slot in a <span>, so the patched slider must be phrasing content
     expect(await page.locator('.nav-tabs .v-tab__slider').first().evaluate((el) => el.tagName)).toBe('SPAN')
     // `value` mirrors the tabs' v-model but is not a valid attribute on <a>
@@ -88,7 +91,7 @@ test.describe('header submenu accessibility', () => {
     await goToPortal(portal._id)
 
     const trigger = page.locator('.nav-tabs .v-tab', { hasText: 'Territoire' })
-    await expect(trigger).toBeVisible({ timeout: 10_000 })
+    await expect(trigger).toBeVisible({ timeout: hydrationTimeout })
     // `eager` mounts the popup client-side, so poll until hydration has run
     await expect.poll(() => trigger.evaluate((el) => {
       const id = el.getAttribute('aria-controls') ?? ''
@@ -101,7 +104,7 @@ test.describe('header submenu accessibility', () => {
     await goToPortal(portal._id)
 
     const trigger = page.locator('.nav-tabs .v-tab', { hasText: 'Territoire' })
-    await expect(trigger).toBeVisible({ timeout: 10_000 })
+    await expect(trigger).toBeVisible({ timeout: hydrationTimeout })
     await openSubmenu(trigger)
 
     const list = page.locator(`#${await trigger.getAttribute('aria-controls')}`)
@@ -121,7 +124,7 @@ test.describe('header submenu accessibility', () => {
     await goToPortal(portal._id)
 
     const trigger = page.locator('.nav-tabs .v-tab', { hasText: 'Territoire' })
-    await expect(trigger).toBeVisible({ timeout: 10_000 })
+    await expect(trigger).toBeVisible({ timeout: hydrationTimeout })
     await openSubmenu(trigger)
 
     const listId = await trigger.getAttribute('aria-controls')
@@ -141,7 +144,7 @@ test.describe('header submenu accessibility', () => {
     await goToPortal(portal._id)
 
     const trigger = page.locator('.nav-tabs .v-tab', { hasText: 'Territoire' })
-    await expect(trigger).toBeVisible({ timeout: 10_000 })
+    await expect(trigger).toBeVisible({ timeout: hydrationTimeout })
     await openSubmenu(trigger)
 
     const items = page.locator(`#${await trigger.getAttribute('aria-controls')} .v-list-item`)
@@ -311,7 +314,7 @@ test.describe('menu page element accessibility', () => {
     await goToPortal(portal._id)
 
     const trigger = page.getByRole('button', { name: 'Territoires' })
-    await expect(trigger).toBeVisible({ timeout: 10_000 })
+    await expect(trigger).toBeVisible({ timeout: hydrationTimeout })
     await expect(trigger).not.toHaveAttribute('aria-haspopup', /.*/)
     await openSubmenu(trigger)
 

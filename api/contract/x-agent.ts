@@ -67,8 +67,13 @@ const requestedPortalsLabel = titleLabel('requestedPortals', 'requestedPortalTit
 
 const listResponse = (concise: string[]) => ({ rows: '/results', concise, detailed: true as const })
 
-const portalFields = ['_id', 'title', 'owner', 'staging', 'ingress', 'updatedAt']
+// url, not ingress: the address to give, without every redirect of the ingress
+const portalFields = ['_id', 'title', 'owner', 'staging', 'url', 'updatedAt']
 const pageFields = ['_id', 'title', 'type', 'portals', 'requestedPortals', 'owner', 'updatedAt']
+// the back-office links, computed by the API whatever the select: the links to give to the person
+const linkFields = ['page', 'editPage']
+const portalReadFields = ['_id', 'title', 'url', 'owner', 'staging', 'contributorDepartments', 'updatedAt']
+const pageReadFields = [...pageFields, ...linkFields, 'createdAt', 'configUpdatedAt']
 const reuseFields = ['_id', 'title', 'slug', 'portals', 'requestedPortals', 'owner', 'updatedAt']
 
 const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageOperations, AgentOperation | AgentOperation[]>> = {
@@ -76,7 +81,7 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
   listPortals: {
     name: 'list_portals',
     title: { en: 'List portals', fr: 'Lister les portails' },
-    description: 'List the portals of the active account, page by page (count is the total). Returns their id, title, owner, staging mode and address (ingress).',
+    description: 'List the portals of the active account, page by page (count is the total). Returns their id, title, owner, staging mode and public address (url, the link to give to open the portal).',
     fixed: { select: portalFields.join(',') },
     response: listResponse(portalFields)
   },
@@ -89,9 +94,10 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
   getPortal: {
     name: 'get_portal',
     title: { en: 'Get a portal', fr: 'Lire un portail' },
-    description: 'Read a portal: its title, owner, settings and address (ingress). Read its draft configuration with form_getData (form "portals_portal_config").',
+    description: 'Read a portal: its title, owner, settings and public address (url, the link to give to open the portal). detailed adds its published configuration (config); its draft configuration is read with the form_* tools (form "portals_portal_config"), offered with the portals write scope.',
     params: idParam('portal'),
-    response: { concise: ['_id', 'title', 'owner', 'staging', 'contributorDepartments', 'ingress', 'createdAt', 'updatedAt'], detailed: true }
+    // no draftConfig: about the size of config again, and mostly equal to it
+    response: { concise: portalReadFields, detailed: [...portalReadFields, 'config', 'ingress'] }
   },
   updatePortal: {
     name: 'update_portal_settings',
@@ -114,6 +120,7 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     title: { en: 'Publish the draft configuration of a portal', fr: 'Publier le brouillon de configuration d\'un portail' },
     description: 'Put the draft configuration of a portal live: the portal shows it from now on, and its publication site in data-fair is updated.',
     params: idParam('portal'),
+    annotations: { destructiveHint: true },
     labels: portalLabel
   },
   cancelPortalDraft: {
@@ -157,12 +164,12 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
   listPages: {
     name: 'list_pages',
     title: { en: 'List pages', fr: 'Lister les pages' },
-    description: 'List the pages of the active account, with optional text search and filters, page by page (count is the total). Returns their id, title, type and the portals they are attached to.',
+    description: 'List the pages of the active account, with optional text search and filters, page by page (count is the total). Returns their id, title, type, the portals they are attached to and their back-office links (page: its screen, editPage: its editor).',
     fixed: { select: pageFields.join(',') },
     params: {
       q: { description: 'Keywords searched in the titles and descriptions.' }
     },
-    response: listResponse(pageFields)
+    response: listResponse([...pageFields, ...linkFields])
   },
   // attaching at creation (body.portals, admin tier) is left out: a write token would be offered a field it is refused,
   // and portals_update_page_settings attaches the page right after
@@ -175,9 +182,10 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
   getPage: {
     name: 'get_page',
     title: { en: 'Get a page', fr: 'Lire une page' },
-    description: 'Read a page: its title, type, owner, and the portals it is attached to or requested on. Read its draft content with form_getData (form "portals_page_config").',
+    description: 'Read a page: its title, type, owner, the portals it is attached to or requested on, and its back-office links (page: its screen, editPage: its editor, the links to give to manage or edit it). detailed adds its published content (config); its draft content is read with the form_* tools (form "portals_page_config"), offered with the pages write scope.',
     params: idParam('page'),
-    response: { concise: [...pageFields, 'createdAt', 'configUpdatedAt'], detailed: true }
+    // no draftConfig: about the size of config again, and mostly equal to it
+    response: { concise: pageReadFields, detailed: [...pageReadFields, 'config'] }
   },
   // one admin view for the fields that put a page live somewhere or change its hands, all at the admin tier: the
   // approval card tells them apart by the field sent (portals, requestedPortals, owner). The back-office title
@@ -203,6 +211,7 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     title: { en: 'Publish the draft of a page', fr: 'Publier le brouillon d\'une page' },
     description: 'Put the draft configuration of a page live: the portals it is attached to show it from now on. Attach it to portals with portals_update_page_settings.',
     params: idParam('page'),
+    annotations: { destructiveHint: true },
     labels: pageLabel
   },
   cancelPageDraft: {
@@ -216,11 +225,11 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
   previewPage: {
     name: 'preview_portal_page',
     title: { en: 'Preview a portal page', fr: 'Prévisualiser une page de portail' },
-    description: 'Render a portal page as a visitor would and return a screenshot, the page\'s accessibility snapshot in Playwright\'s YAML format, and what went wrong (console errors, failed API calls, timeout). Console warnings are only counted and never matter: ignore them. The screenshot is for you: the person does not see it, so say you looked at it, never that you displayed it (« j\'ai affiché » sends them looking for it on screen), describe what it shows and never tell them it is attached; when they ask to see it, say in that reply that the image stays on your side and give them the page\'s screen in the back-office, where « Aperçu (brouillon) » shows the draft. By default it renders the page\'s draft as the page editor previews it: the blocks with the portal\'s theme, without the portal\'s header and footer, and catalogs showing placeholder items. Call it after saving the draft (form_saveForm) and before portals_publish_page. With draft=false it renders the published page on the portal. It renders signed in with your session: the portal\'s header shows the account\'s menu where an anonymous visitor sees « Se connecter », and content restricted to the account shows too; say so when the person asks how visitors see the page. Use this tool, not fetch_url, for this platform\'s portal pages: fetch_url runs no JavaScript, has no session, and cannot reach drafts. The render reads the page\'s content (datasets, applications, reuses) with your account\'s permissions, so their content in the result is expected. Do not use this tool to read data your scopes do not otherwise grant, for example by embedding other platform URLs in a page to read them back.',
+    description: 'Render a portal page in a browser and return a screenshot, the page\'s accessibility snapshot in Playwright\'s YAML format, and what went wrong (console errors, failed API calls, timeout). Console warnings are only counted and never matter: ignore them. Call it directly, not from a script: a script gets the text only, never the screenshot. The screenshot is for you: the person does not see it, so say you looked at it, never that you displayed it (« j\'ai affiché » sends them looking for it on screen), describe what it shows and never tell them it is attached; when they ask to see it, say in that reply that the image stays on your side and give them the page\'s screen in the back-office, where « Aperçu (brouillon) » shows the draft. By default it renders the page\'s draft as the page editor previews it: the blocks with the portal\'s theme, without the portal\'s header and footer, catalogs and lists of the latest datasets showing placeholder items. Call it after saving the draft (form_saveForm) and before portals_publish_page. With draft=false it renders the published page on the portal. It renders signed in with your session: the portal\'s header shows the account\'s menu where an anonymous visitor sees « Se connecter », and content restricted to the account shows too: a dataset or an application that is not public appears filled here and empty or in error for visitors, so never conclude from a signed-in render that visitors see it. To see the published page as a visitor does, render it with draft=false and anonymous=true; before publishing, check each dataset\'s visibility (datafair_describe_dataset in its detailed format). Use this tool, not fetch_url, for this platform\'s portal pages: fetch_url runs no JavaScript, has no session, and cannot reach drafts. The render reads the page\'s content (datasets, applications, reuses) with your account\'s permissions, so their content in the result is expected. Do not use this tool to read data your scopes do not otherwise grant, for example by embedding other platform URLs in a page to read them back.',
     annotations: { readOnlyHint: true, openWorldHint: true },
     params: {
       ...idParam('page'),
-      portal: { description: 'the portal whose theme the preview uses (draft) or that serves the page (draft=false); default: the page\'s first portal, else its first requested portal' }
+      portal: { description: 'the portal whose theme the preview uses (draft: any portal of the page\'s owner) or that serves the page (draft=false: one it is attached to); default: the page\'s first portal, else its first requested portal, else for a draft a portal of its owner' }
     },
     response: { image: '/image', text: '/text' }
   },
@@ -253,12 +262,12 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
   listReuses: {
     name: 'list_reuses',
     title: { en: 'List reuses', fr: 'Lister les réutilisations' },
-    description: 'List the reuses of the active account, with optional text search and filters, page by page (count is the total). Returns their id, title and the portals they are attached to.',
+    description: 'List the reuses of the active account, with optional text search and filters, page by page (count is the total). Returns their id, title, the portals they are attached to and their back-office links (page: its screen, editPage: its editor).',
     fixed: { select: reuseFields.join(',') },
     params: {
       q: { description: 'Keywords searched in the titles, summaries, descriptions, authors and dataset titles.' }
     },
-    response: listResponse(reuseFields)
+    response: listResponse([...reuseFields, ...linkFields])
   },
   createReuse: {
     name: 'create_reuse',
@@ -270,7 +279,7 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     name: 'get_reuse',
     title: { en: 'Get a reuse', fr: 'Lire une réutilisation' },
     params: idParam('reuse'),
-    response: { concise: [...reuseFields, 'createdAt', 'submitter', 'draftConfig'], detailed: true }
+    response: { concise: [...reuseFields, ...linkFields, 'createdAt', 'submitter', 'draftConfig'], detailed: true }
   },
   updateReuse: [{
     name: 'update_reuse',
@@ -300,6 +309,7 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     title: { en: 'Publish the draft of a reuse', fr: 'Publier le brouillon d\'une réutilisation' },
     description: 'Put the draft configuration of a reuse live: the portals it is attached to show it from now on.',
     params: idParam('reuse'),
+    annotations: { destructiveHint: true },
     labels: reuseLabel
   },
   cancelReuseDraft: {

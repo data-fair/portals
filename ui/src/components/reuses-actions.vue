@@ -5,8 +5,8 @@
       <v-list-item link>
         <template #prepend>
           <v-icon
-            color="primary"
             :icon="mdiPlusCircle"
+            color="primary"
           />
         </template>
         {{ t('createNewReuse') }}
@@ -27,8 +27,8 @@
         >
           <template #prepend>
             <v-icon
-              color="primary"
               :icon="mdiBell"
+              color="primary"
             />
           </template>
           {{ t('notifications') }}
@@ -57,9 +57,9 @@
     <v-autocomplete
       v-model="portalsSelected"
       :items="portalsItems"
+      :label="t('portal')"
       item-title="display"
       item-value="portalId"
-      :label="t('portal')"
       class="mt-4 mx-4"
       chips
       closable-chips
@@ -71,9 +71,9 @@
       v-if="requestedPortalsItems.length"
       v-model="requestedPortalsSelected"
       :items="requestedPortalsItems"
+      :label="t('requestedPortals')"
       item-title="display"
       item-value="portalId"
-      :label="t('requestedPortals')"
       class="mt-4 mx-4"
       chips
       closable-chips
@@ -84,18 +84,35 @@
     <v-switch
       v-if="session.user.value.adminMode"
       v-model="showAll"
+      :label="t('showAllReuses')"
       color="admin"
       class="mx-4 text-admin"
-      :label="t('showAllReuses')"
     />
   </df-navigation-right>
 </template>
 
+<i18n lang="yaml">
+  en:
+    createNewReuse: Create a new reuse
+    showAllReuses: Show all reuses
+    portal: Portal
+    requestedPortals: Requested publications
+    notifications: Notifications
+    reuseSubmittedForValidation: A reuse has been submitted for validation
+
+  fr:
+    createNewReuse: Créer une nouvelle réutilisation
+    showAllReuses: Voir toutes les réutilisations
+    portal: Portail
+    requestedPortals: Publications demandées
+    notifications: Notifications
+    reuseSubmittedForValidation: Une réutilisation a été soumise pour validation
+
+</i18n>
+
 <script setup lang="ts">
 import type { ReusesFacets } from '#api/doc/reuses/get-res'
 import { mdiPlusCircle, mdiBell } from '@mdi/js'
-import dfSearchField from '@data-fair/lib-vuetify/search-field.vue'
-import dfNavigationRight from '@data-fair/lib-vuetify/navigation-right.vue'
 
 const { t } = useI18n()
 const session = useSessionAuthenticated()
@@ -141,22 +158,3 @@ const eventsSubscribeUrl = computed(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    createNewReuse: Create a new reuse
-    showAllReuses: Show all reuses
-    portal: Portal
-    requestedPortals: Requested publications
-    notifications: Notifications
-    reuseSubmittedForValidation: A reuse has been submitted for validation
-
-  fr:
-    createNewReuse: Créer une nouvelle réutilisation
-    showAllReuses: Voir toutes les réutilisations
-    portal: Portail
-    requestedPortals: Publications demandées
-    notifications: Notifications
-    reuseSubmittedForValidation: Une réutilisation a été soumise pour validation
-
-</i18n>

@@ -1,74 +1,71 @@
 <template>
   <v-menu
     v-model="menu"
-    location="start"
     :close-on-content-click="false"
+    location="start"
   >
     <template #activator="{ props }">
       <v-list-item v-bind="props">
         <template #prepend>
           <v-icon
-            color="primary"
             :icon="isEdit ? mdiPencil : mdiFolderPlusOutline"
+            color="primary"
           />
         </template>
         {{ isEdit ? t('editGroup') : t('createNewGroup') }}
       </v-list-item>
     </template>
     <v-card
-      data-iframe-height
+      :loading="save.loading.value ? 'primary' : undefined"
       min-width="300"
       rounded="lg"
-      :loading="save.loading.value ? 'primary' : undefined"
+      data-iframe-height
     >
       <v-card-text>
         <v-select
           v-if="isEdit"
           v-model="selectedId"
           :items="groups"
+          :label="t('selectGroup')"
           item-title="title"
           item-value="_id"
-          :label="t('selectGroup')"
           density="comfortable"
           variant="outlined"
-          hide-details
         />
         <v-text-field
           v-model="title"
           :label="t('titleLabel')"
-          density="comfortable"
-          variant="outlined"
           :autofocus="!isEdit"
-          hide-details="auto"
           :disabled="isEdit && !selectedId"
           :class="{ 'mt-4': isEdit }"
+          density="comfortable"
+          variant="outlined"
         />
         <v-textarea
           v-model="description"
           :label="t('descriptionLabel')"
           :rules="[rules.maxLength(100)]"
+          :disabled="isEdit && !selectedId"
           class="mt-4"
           density="comfortable"
-          hide-details="auto"
           variant="outlined"
-          no-resize
           rows="3"
+          no-resize
           auto-grow
-          :disabled="isEdit && !selectedId"
         />
         <v-autocomplete
           v-model="rootPage"
           :items="rootPageItems"
-          item-title="display"
-          item-value="slug"
           :label="t('rootPage')"
           :hint="t('rootPageHint')"
-          persistent-hint
-          clearable
+          :disabled="isEdit && !selectedId"
+          item-title="display"
+          item-value="slug"
           class="mt-4"
           density="comfortable"
           variant="outlined"
-          :disabled="isEdit && !selectedId"
+          persistent-hint
+          clearable
         />
       </v-card-text>
       <v-card-actions>
@@ -80,10 +77,10 @@
           {{ t('cancel') }}
         </v-btn>
         <v-btn
-          color="primary"
-          variant="flat"
           :disabled="!canSave"
           :loading="save.loading.value ? 'primary' : false"
+          color="primary"
+          variant="flat"
           @click="save.execute()"
         >
           {{ isEdit ? t('save') : t('create') }}
@@ -92,6 +89,40 @@
     </v-card>
   </v-menu>
 </template>
+
+<i18n lang="yaml">
+  en:
+    cancel: Cancel
+    create: Create
+    save: Save
+    createNewGroup: Create a new group
+    editGroup: Edit a group
+    selectGroup: Select a group
+    titleLabel: Group title
+    descriptionLabel: Description
+    rootPage: Root page
+    rootPageHint: Custom page used as the group's root in the breadcrumb.
+    createGroupSuccess: Group created.
+    createGroupError: Error while creating the group.
+    editGroupSuccess: Group updated.
+    editGroupError: Error while updating the group.
+
+  fr:
+    cancel: Annuler
+    create: Créer
+    save: Enregistrer
+    createNewGroup: Créer un nouveau groupe
+    editGroup: Modifier un groupe
+    selectGroup: Choisir un groupe
+    titleLabel: Titre du groupe
+    descriptionLabel: Description
+    rootPage: Page racine
+    rootPageHint: Page de contenu libre utilisée comme racine du groupe dans le fil d'Ariane.
+    createGroupSuccess: Groupe créé.
+    createGroupError: Erreur lors de la création du groupe.
+    editGroupSuccess: Groupe modifié.
+    editGroupError: Erreur lors de la modification du groupe.
+</i18n>
 
 <script setup lang="ts">
 import type { Group } from '#api/types/group'
@@ -174,37 +205,3 @@ const save = useAsyncAction(
   }
 )
 </script>
-
-<i18n lang="yaml">
-  en:
-    cancel: Cancel
-    create: Create
-    save: Save
-    createNewGroup: Create a new group
-    editGroup: Edit a group
-    selectGroup: Select a group
-    titleLabel: Group title
-    descriptionLabel: Description
-    rootPage: Root page
-    rootPageHint: Custom page used as the group's root in the breadcrumb.
-    createGroupSuccess: Group created.
-    createGroupError: Error while creating the group.
-    editGroupSuccess: Group updated.
-    editGroupError: Error while updating the group.
-
-  fr:
-    cancel: Annuler
-    create: Créer
-    save: Enregistrer
-    createNewGroup: Créer un nouveau groupe
-    editGroup: Modifier un groupe
-    selectGroup: Choisir un groupe
-    titleLabel: Titre du groupe
-    descriptionLabel: Description
-    rootPage: Page racine
-    rootPageHint: Page de contenu libre utilisée comme racine du groupe dans le fil d'Ariane.
-    createGroupSuccess: Groupe créé.
-    createGroupError: Erreur lors de la création du groupe.
-    editGroupSuccess: Groupe modifié.
-    editGroupError: Erreur lors de la modification du groupe.
-</i18n>

@@ -10,7 +10,7 @@
     <v-col
       v-for="dataset in displayedDatasets"
       :key="dataset.id"
-      :md="12 / (element.columns || 2)"
+      :md="12 / (element.columns || 3)"
       cols="12"
     >
       <dataset-card
@@ -37,11 +37,12 @@ let unavailable: ComputedRef<boolean>
 if (!preview) {
   const ids = element.datasets?.map(d => d.id) || []
   const datasetsQuery = computed(() => ({
-    select: 'id,slug,title,summary,dataUpdatedAt,updatedAt,modified,extras,bbox,topics,keywords,image,isMetaOnly,owner,-userPermissions',
+    select: 'id,slug,title,summary,dataUpdatedAt,updatedAt,modified,extras,bbox,topics,keywords,image,isMetaOnly,owner,completeness,-userPermissions',
     ids: element.mode === 'custom' ? ids.join(',') : undefined,
     publicationSites: 'data-fair-portals:' + portal.value._id,
     truncate: 250,
     size: element.mode !== 'custom' ? element.limit : undefined,
+    // compatibility: a list without mode keeps the API's default order, which no mode reproduces
     sort: element.mode === 'lastUpdated' ? 'modified:-1' : element.mode === 'lastCreated' ? 'createdAt:-1' : undefined
   }))
 
@@ -67,6 +68,8 @@ if (!preview) {
       updatedAt: new Date().toISOString(),
       owner: session.account.value,
       topics: [{ id: 'topic-1', title: 'Lorem', color: '#45d31d' }],
+      completeness: { score: 80, criteria: [] },
+      extras: { applications: [{ id: 'application-1', updatedAt: new Date().toISOString() }] },
       isMetaOnly: false
     }))
   })

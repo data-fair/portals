@@ -57,9 +57,9 @@
                   :items="datasetsFetch?.data.value?.results ?? []"
                   :loading="datasetsFetch?.status.value === 'pending'"
                   :rules="field.required ? [rules.required()] : []"
+                  :clearable="!field.required"
                   item-title="title"
                   item-value="id"
-                  :clearable="!field.required"
                 />
 
                 <!-- Application select -->
@@ -70,9 +70,9 @@
                   :items="applicationsFetch?.data.value?.results ?? []"
                   :loading="applicationsFetch?.status.value === 'pending'"
                   :rules="field.required ? [rules.required()] : []"
+                  :clearable="!field.required"
                   item-title="title"
                   item-value="id"
-                  :clearable="!field.required"
                 />
               </template>
             </template>
@@ -99,18 +99,18 @@
                 <v-btn
                   v-bind="hoverProps"
                   :color="btnHover.color(isHovering, buttonConfig?.color)"
-                  :density="buttonConfig?.density ?? portalConfig.defaults?.density"
+                  :density="buttonConfig?.density ?? portalConfig.defaults?.density ?? 'comfortable'"
                   :elevation="btnHover.elevation(isHovering, buttonConfig?.elevation ?? portalConfig.defaults?.elevation)"
                   :rounded="buttonConfig?.rounded ?? portalConfig.defaults?.rounded"
                   :variant="valid ? (buttonConfig?.variant !== 'default' ? buttonConfig?.variant : undefined) : 'tonal'"
-                  :class="{ 'text-uppercase': buttonConfig?.uppercase }"
+                  :class="{ 'text-uppercase': buttonConfig?.uppercase ?? true }"
                   :style="btnHover.style(isHovering)"
                   :text="t('send')"
                   :loading="sendMessage.loading.value"
                   type="submit"
                 >
                   <template
-                    v-if="buttonConfig?.showIcon"
+                    v-if="buttonConfig?.showIcon ?? true"
                     #prepend
                   >
                     <v-icon :icon="mdiSend" />
@@ -177,6 +177,35 @@
   </div>
 </template>
 
+<i18n lang="yaml">
+  en:
+    applications: 'Application'
+    dataset: 'Dataset'
+    email: 'Email'
+    message: 'Message'
+    messageSent: 'Message sent!'
+    messageBody: 'Message body:'
+    newWindow: 'New window'
+    phoneAriaLabel: 'Phone: {value}'
+    send: 'Send'
+    socialMedia: 'Find us on social media'
+    subject: 'Subject'
+
+  fr:
+    applications: 'Visualisation'
+    dataset: 'Jeu de données'
+    email: 'Email'
+    message: 'Message'
+    messageSent: 'Message envoyé !'
+    messageBody: 'Corps du message :'
+    newWindow: 'Nouvelle fenêtre'
+    phoneAriaLabel: 'Téléphone : {value}'
+    send: 'Envoyer'
+    socialMedia: 'Retrouvez-nous sur les réseaux sociaux'
+    subject: 'Sujet'
+
+</i18n>
+
 <script setup lang="ts">
 import type { ContactElement } from '#api/types/page-elements/index.ts'
 import { useRules } from 'vuetify'
@@ -205,7 +234,7 @@ const newMessage = { from: '', subject: '', text: '' }
 const valid = ref(false)
 const message = ref({ ...newMessage })
 
-const buttonConfig = computed(() => (!element.sendButton?.usePortalConfig && element.sendButton?.config) ? element.sendButton?.config : portalConfig.value.navLinksConfig)
+const buttonConfig = computed(() => (!(element.sendButton?.usePortalConfig ?? true) && element.sendButton?.config) ? element.sendButton?.config : portalConfig.value.navLinksConfig)
 
 const btnHover = useButtonHover(() => buttonConfig.value)
 
@@ -215,7 +244,7 @@ const msgMinLength = computed(() => {
   return v === -1 ? 0 : v
 })
 const msgMaxLength = computed(() => {
-  const v = element.defaultFields?.messageMaxLength ?? 3000
+  const v = element.defaultFields?.messageMaxLength ?? 2000
   return v === -1 ? 0 : v
 })
 const subjectRules = computed(() => {
@@ -376,32 +405,3 @@ const submitContact = async () => {
 }
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    applications: 'Application'
-    dataset: 'Dataset'
-    email: 'Email'
-    message: 'Message'
-    messageSent: 'Message sent!'
-    messageBody: 'Message body:'
-    newWindow: 'New window'
-    phoneAriaLabel: 'Phone: {value}'
-    send: 'Send'
-    socialMedia: 'Find us on social media'
-    subject: 'Subject'
-
-  fr:
-    applications: 'Visualisation'
-    dataset: 'Jeu de données'
-    email: 'Email'
-    message: 'Message'
-    messageSent: 'Message envoyé !'
-    messageBody: 'Corps du message :'
-    newWindow: 'Nouvelle fenêtre'
-    phoneAriaLabel: 'Téléphone : {value}'
-    send: 'Envoyer'
-    socialMedia: 'Retrouvez-nous sur les réseaux sociaux'
-    subject: 'Sujet'
-
-</i18n>

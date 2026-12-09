@@ -33,6 +33,7 @@ export default {
   properties: {
     showData: {
       type: 'boolean',
+      default: false,
       title: 'Show the "Data" section',
       'x-i18n-title': { fr: 'Afficher la section "Données"' },
       description: 'Shows a section with the "Table", "Map", "Schema",... tabs depending on the available views.',
@@ -154,6 +155,17 @@ export default {
           'x-i18n-title': { fr: 'Afficher les pièces jointes' },
           description: 'Shows the attachments directly in the metadata.',
           'x-i18n-description': { fr: 'Affiche les pièces jointes directement dans les métadonnées.' },
+          layout: {
+            comp: 'switch',
+            cols: { md: 6 }
+          }
+        },
+        showMetadataQuality: {
+          type: 'boolean',
+          title: 'Show the metadata completeness score',
+          'x-i18n-title': { fr: 'Afficher le score de complétion des métadonnées' },
+          description: 'Score and detail of its criteria, shown when the owner activated the metadata completeness score in their settings.',
+          'x-i18n-description': { fr: 'Score et détail des critères, affichés quand le propriétaire a activé le score de complétion des métadonnées dans ses paramètres.' },
           layout: {
             comp: 'switch',
             cols: { md: 6 }

@@ -123,10 +123,32 @@ const listOf = (item: JsonSchema, extra: JsonSchema = {}) => ({
   }
 })
 
+const withBackOfficeLinks = (schema: any, what: string, preview = '') => ({
+  ...schema,
+  required: [...(schema.required ?? []), 'page', 'editPage'],
+  properties: {
+    ...schema.properties,
+    page: { type: 'string', description: `The back-office screen of the ${what}: the link to give to manage it.` },
+    editPage: { type: 'string', description: `The back-office editor of the ${what}${preview ? ', previewed ' + preview : ''}: the link to give to edit its content.` }
+  }
+})
+
 const schemas = {
   portal: docSchema(portalSchema),
+  // GET /portals/{id} adds the public address of the portal
+  portalRead: (() => {
+    const schema = docSchema(portalSchema)
+    return {
+      ...schema,
+      required: [...schema.required, 'url'],
+      properties: { ...schema.properties, url: { type: 'string', description: 'The public address of the portal: its own domain once configured, its default address otherwise.' } }
+    }
+  })(),
   page: docSchema(pageSchema),
   reuse: docSchema(reuseSchema),
+  // GET /pages, /pages/{id}, /reuses and /reuses/{id} add the back-office links of the page or reuse
+  pageRead: withBackOfficeLinks(docSchema(pageSchema), 'page', 'with the theme of the first portal it is attached to'),
+  reuseRead: withBackOfficeLinks(docSchema(reuseSchema), 'reuse'),
   group: docSchema(groupSchema),
   fontAsset: (() => {
     const schema = docSchema(fontAssetSchema)
@@ -193,7 +215,7 @@ const paths = {
   '/portals': {
     get: operation('listPortals', 'Portals', 'List portals', {
       parameters: [...paginationParams, selectParam],
-      responses: ok('The portals of the active account.', listOf(ref('portal')))
+      responses: ok('The portals of the active account, with their public address (url).', listOf(ref('portalRead')))
     }),
     post: operation('createPortal', 'Portals', 'Create a portal', {
       requestBody: jsonBody(ref('portalPostBody')),
@@ -203,7 +225,7 @@ const paths = {
   '/portals/{id}': {
     get: operation('getPortal', 'Portals', 'Get a portal', {
       parameters: [idParam('Id of the portal.')],
-      responses: ok('The portal.', ref('portal'))
+      responses: ok('The portal, with its public address.', ref('portalRead'))
     }),
     patch: operation('updatePortal', 'Portals', 'Update a portal', {
       description: 'owner, staging and contributorDepartments need the admin tier.',
@@ -361,7 +383,7 @@ const paths = {
         ...paginationParams,
         selectParam
       ],
-      responses: ok('The pages of the active account.', listOf(ref('page'), { facets: { type: 'object', description: 'Counts per type, portal, group and owner.' } }))
+      responses: ok('The pages of the active account.', listOf(ref('pageRead'), { facets: { type: 'object', description: 'Counts per type, portal, group and owner. Each facet counts the pages of the other filters (and q), not of its own.' } }))
     }),
     post: operation('createPage', 'Pages', 'Create a page', {
       description: 'portals needs the admin tier.',
@@ -372,7 +394,7 @@ const paths = {
   '/pages/{id}': {
     get: operation('getPage', 'Pages', 'Get a page', {
       parameters: [idParam('Id of the page.')],
-      responses: ok('The page.', ref('page'))
+      responses: ok('The page, with its back-office links.', ref('pageRead'))
     }),
     patch: operation('updatePage', 'Pages', 'Update a page', {
       description: 'portals, requestedPortals and owner need the admin tier.',
@@ -400,8 +422,9 @@ const paths = {
       description: 'Renders the page as the calling user (a short-lived read-only session of the same account) and returns a screenshot with a report of the render. The draft is rendered as the page editor previews it, the published page on its portal. The number of renders per user is limited (429, see Retry-After).',
       parameters: [
         idParam('Id of the page.'),
-        { in: 'query', name: 'portal', required: false, description: 'The portal whose theme the preview uses (draft) or that serves the page (draft=false), one of those the page is attached to or requested on (default: the first of its portals, else the first portal it is requested on).', schema: { type: 'string' } },
+        { in: 'query', name: 'portal', required: false, description: 'The portal whose theme the preview uses (draft: any portal of the owner of the page, as in the page editor) or that serves the page (draft=false: one the page is attached to). Default: the first of its portals, else the first portal it is requested on, else for a draft a portal of its owner, so that a page attached nowhere can be previewed.', schema: { type: 'string' } },
         { in: 'query', name: 'draft', required: false, description: 'Render the draft of the page as the page editor previews it (blocks with the theme of the portal, without header and footer, placeholder items in catalogs) instead of the published page on the portal. The published page needs the page to be attached to the portal.', schema: { type: 'boolean', default: true } },
+        { in: 'query', name: 'anonymous', required: false, description: 'With draft=false, render the published page without any session, as an anonymous visitor sees it: a private dataset or application shows empty or refused, and a portal that requires login shows its login page. Use it to check what visitors get; leave it off to see the page as the person does.', schema: { type: 'boolean', default: false } },
         { in: 'query', name: 'viewport', required: false, description: 'Size of the simulated screen.', schema: { type: 'string', enum: ['desktop', 'mobile'], default: 'desktop' } },
         { in: 'query', name: 'fullPage', required: false, description: 'Capture the whole height of the page instead of the visible screen only. Off by default: a tall capture is shrunk before you see it, so its text becomes hard to read; the accessibility snapshot covers the whole page either way (shortened when very long).', schema: { type: 'boolean', default: false } }
       ],
@@ -472,7 +495,7 @@ const paths = {
         ...paginationParams,
         selectParam
       ],
-      responses: ok('The reuses of the active account.', listOf(ref('reuse'), { facets: { type: 'object', description: 'Counts per portal.' } }))
+      responses: ok('The reuses of the active account.', listOf(ref('reuseRead'), { facets: { type: 'object', description: 'Counts per portal.' } }))
     }),
     post: operation('createReuse', 'Reuses', 'Create a reuse', {
       description: 'portals needs the admin tier.',
@@ -483,7 +506,7 @@ const paths = {
   '/reuses/{id}': {
     get: operation('getReuse', 'Reuses', 'Get a reuse', {
       parameters: [idParam('Id of the reuse.')],
-      responses: ok('The reuse.', ref('reuse'))
+      responses: ok('The reuse, with its back-office links.', ref('reuseRead'))
     }),
     patch: operation('updateReuse', 'Reuses', 'Update a reuse', {
       description: 'config (the live configuration), portals, requestedPortals and owner need the admin tier.',

@@ -71,26 +71,6 @@
   </layout-preview>
 </template>
 
-<script setup lang="ts">
-import type { Dataset } from '#api/types/index.ts'
-import { mdiDownload, mdiTableLarge } from '@mdi/js'
-import formatBytes from '@data-fair/lib-vue/format/bytes.js'
-
-const { dataset } = defineProps<{ dataset: Dataset }>()
-
-const { t, locale } = useI18n()
-const { portalConfig, preview } = usePortalStore()
-
-const { files, simpleExports, count } = await useDatasetFiles(dataset)
-
-const origin = !preview ? useRequestURL().origin : null
-const clickDownload = (url: string, format: string) => {
-  const fullUrl = url.startsWith('/') ? `${origin}${url}` : url
-  useAnalytics()?.track('download', { category: 'datasets', label: `${dataset.slug} - ${format}`, url: fullUrl })
-}
-
-</script>
-
 <i18n lang="yaml">
   en:
     dataTooLargeAlertTitle: This dataset contains more than 10,000 rows.
@@ -126,3 +106,23 @@ const clickDownload = (url: string, format: string) => {
     tooltip: Ouvrir le téléchargement des données dans une boîte de dialogue
     table: Ouvrir la vue tableau
 </i18n>
+
+<script setup lang="ts">
+import type { Dataset } from '#api/types/index.ts'
+import { mdiDownload, mdiTableLarge } from '@mdi/js'
+import formatBytes from '@data-fair/lib-vue/format/bytes.js'
+
+const { dataset } = defineProps<{ dataset: Dataset }>()
+
+const { t, locale } = useI18n()
+const { portalConfig, preview } = usePortalStore()
+
+const { files, simpleExports, count } = await useDatasetFiles(dataset)
+
+const origin = !preview ? useRequestURL().origin : null
+const clickDownload = (url: string, format: string) => {
+  const fullUrl = url.startsWith('/') ? `${origin}${url}` : url
+  useAnalytics()?.track('download', { category: 'datasets', label: `${dataset.slug} - ${format}`, url: fullUrl })
+}
+
+</script>

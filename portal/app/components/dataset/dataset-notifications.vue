@@ -17,6 +17,23 @@
   </layout-preview>
 </template>
 
+<i18n lang="yaml">
+  en:
+    title: Notifications
+    text: Notifications
+    tooltip: Open the notification settings in a dialog
+    dataUpdated: Data update
+    breakingChange: Breaking change in the data
+    delete: Deletion of the dataset
+  fr:
+    title: Notifications
+    text: Notifications
+    tooltip: Ouvrir les notifications dans une boîte de dialogue
+    dataUpdated: Mise à jour des données
+    breakingChange: Rupture de compatibilité des données
+    delete: Suppression du jeu de données
+</i18n>
+
 <script setup lang="ts">
 import { mdiBell } from '@mdi/js'
 
@@ -44,20 +61,3 @@ const src = computed(() => {
   return `/events/embed/subscribe?key=${encodeURIComponent(keys.join(','))}&title=${encodeURIComponent(titles.join(','))}&url-template=${encodeURIComponent(urlTemplate)}&register=false&sender=${encodeURIComponent(sender)}&outputs=auto`
 })
 </script>
-
-<i18n lang="yaml">
-  en:
-    title: Notifications
-    text: Notifications
-    tooltip: Open the notification settings in a dialog
-    dataUpdated: Data update
-    breakingChange: Breaking change in the data
-    delete: Deletion of the dataset
-  fr:
-    title: Notifications
-    text: Notifications
-    tooltip: Ouvrir les notifications dans une boîte de dialogue
-    dataUpdated: Mise à jour des données
-    breakingChange: Rupture de compatibilité des données
-    delete: Suppression du jeu de données
-</i18n>

@@ -4,7 +4,6 @@ import { type PushEvent } from '@data-fair/lib-node/events-queue.js'
 import { randomUUID } from 'node:crypto'
 import { Router } from 'express'
 import mongo from '#mongo'
-import config from '#config'
 import findUtils from '../utils/find.ts'
 import * as postReqBody from '#doc/portals/post-req-body/index.ts'
 import * as patchReqBody from '#doc/portals/patch-req-body/index.ts'
@@ -12,7 +11,7 @@ import * as postIngressReqBody from '#types/portal-ingress/index.ts'
 import { httpError, reqSessionAuthenticated, assertAccountRole, assertAdminMode, reqOrigin, allowAnyScope } from '@data-fair/lib-express'
 import { defaultTheme, fillTheme } from '@data-fair/lib-common-types/theme/index.js'
 import { hasKoumoulMention } from '#types/portal-config-footer/walk.ts'
-import { createPortal, validatePortalDraft, cancelPortalDraft, getPortal, getPortalAsAdmin, patchPortal, deletePortal, sendPortalEvent, changesBody, duplicatePortalConfig } from './service.ts'
+import { createPortal, validatePortalDraft, cancelPortalDraft, getPortal, getPortalAsAdmin, portalUrl, patchPortal, deletePortal, sendPortalEvent, changesBody, duplicatePortalConfig } from './service.ts'
 import { requireOperationScope } from '../scopes.ts'
 import { assertNbPortalsLimit } from '../limits/service.ts'
 import { syncHeaders } from './operations.ts'
@@ -23,12 +22,19 @@ export default router
 
 router.get('', requireOperationScope('listPortals'), async (req, res, next) => {
   const session = reqSessionAuthenticated(req)
-  assertAccountRole(session, session.account, 'admin')
-
   const params = req.query as Record<string, string>
+  // the portals of the account: the role that reads one of them by its id (getPortal). The reference
+  // portals of every account (templates to duplicate, a creation step) stay for the admins.
+  assertAccountRole(session, session.account, params.isReference === 'true' ? 'admin' : ['admin', 'contrib'])
+
   const sort = findUtils.sort(req.query.sort || 'createdAt:-1')
   const { skip, size } = findUtils.pagination(req.query)
-  const project = findUtils.project(req.query.select)
+  // url (the address to give, as getPortal computes it) is not stored: it is read from the ingress, which a select of
+  // url alone leaves out of the response (an agent read every ingress redirect)
+  const select = params.select?.split(',')
+  const withUrl = !select || select.includes('url')
+  const ingressForUrl = !!select && withUrl && !select.includes('ingress')
+  const project = findUtils.project(ingressForUrl ? params.select + ',ingress.url' : params.select)
   const filters = findUtils.query(params)
 
   // If isReference=true, we get all references portals, without owner filter
@@ -42,7 +48,16 @@ router.get('', requireOperationScope('listPortals'), async (req, res, next) => {
     size ? mongo.portals.find(queryWithFilters).project(project).skip(skip).limit(size).sort(sort).toArray() : []
   ])
 
-  res.json({ results, count })
+  res.json({
+    count,
+    results: !withUrl
+      ? results
+      : results.map(portal => {
+        const withAddress: Record<string, any> = { ...portal, url: portalUrl(portal as Portal) }
+        if (ingressForUrl) delete withAddress.ingress
+        return withAddress
+      })
+  })
 })
 
 router.post('', requireOperationScope('createPortal'), async (req, res, next) => {
@@ -91,7 +106,8 @@ router.post('', requireOperationScope('createPortal'), async (req, res, next) =>
       navigationColor: 'primary',
       hidePages: ['contribute', 'processings'],
       accountPages: []
-    }
+    },
+    defaults: { density: 'comfortable', rounded: 'default' }
   }
 
   // Prepare config by applying overrides in the expected order:
@@ -134,7 +150,8 @@ router.post('', requireOperationScope('createPortal'), async (req, res, next) =>
 })
 
 router.get('/:id', requireOperationScope('getPortal'), async (req, res, next) => {
-  res.send(await getPortal(reqSessionAuthenticated(req), req.params.id))
+  const portal = await getPortal(reqSessionAuthenticated(req), req.params.id)
+  res.send({ ...portal, url: portalUrl(portal) })
 })
 
 /**
@@ -144,15 +161,11 @@ router.get('/:id/public', allowAnyScope, async (req, res, next) => {
   const portal = await mongo.portals.findOne({ _id: req.params.id })
   if (!portal) throw httpError(404, 'portal not found')
 
-  let url = ''
-  if (portal.ingress?.url) url = portal.ingress.url
-  else url = config.portalUrlPattern.replace('{subdomain}', portal._id)
-
   res.json({
     _id: portal._id,
     title: portal.config.title,
     owner: portal.owner,
-    url
+    url: portalUrl(portal)
   })
 })
 

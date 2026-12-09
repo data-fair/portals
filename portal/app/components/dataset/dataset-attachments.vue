@@ -26,6 +26,19 @@
   </v-list-item>
 </template>
 
+<i18n lang="yaml">
+  en:
+    downloadAttachment: Download {title}
+    newWindow: New window
+    openAttachment: Open {title}
+    updatedAt: Updated at
+  fr:
+    downloadAttachment: Télécharger {title}
+    newWindow: Nouvelle fenêtre
+    openAttachment: Ouvrir {title}
+    updatedAt: Mis à jour le
+</i18n>
+
 <script setup lang="ts">
 import type { Dataset } from '#api/types/index.ts'
 import { mdiDownload, mdiOpenInNew } from '@mdi/js'
@@ -42,16 +55,3 @@ const attachmentMode = (attachment: { type: string; mimetype?: string }) => {
 }
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    downloadAttachment: Download {title}
-    newWindow: New window
-    openAttachment: Open {title}
-    updatedAt: Updated at
-  fr:
-    downloadAttachment: Télécharger {title}
-    newWindow: Nouvelle fenêtre
-    openAttachment: Ouvrir {title}
-    updatedAt: Mis à jour le
-</i18n>

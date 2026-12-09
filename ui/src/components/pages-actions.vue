@@ -5,8 +5,8 @@
       <v-list-item link>
         <template #prepend>
           <v-icon
-            color="primary"
             :icon="mdiPlusCircle"
+            color="primary"
           />
         </template>
         {{ t('createNewPage') }}
@@ -21,8 +21,8 @@
 
     <!-- Edit a group -->
     <group-form
-      mode="edit"
       :groups="editableGroups"
+      mode="edit"
       @saved="groupsFetch.refresh()"
     />
 
@@ -36,36 +36,35 @@
         <v-list-item v-bind="props">
           <template #prepend>
             <v-icon
-              color="warning"
               :icon="mdiDelete"
+              color="warning"
             />
           </template>
           {{ t('deleteGroup') }}
         </v-list-item>
       </template>
       <v-card
-        rounded="lg"
-        variant="elevated"
         :title="t('deletingGroup')"
         :loading="deleteGroup.loading.value ? 'warning' : undefined"
+        rounded="lg"
+        variant="elevated"
       >
         <v-card-text class="pb-0">
           <v-alert
+            :text="t('deleteGroupWarning')"
             class="mt-4"
             type="warning"
             variant="outlined"
-            :text="t('deleteGroupWarning')"
           />
           <v-select
             v-if="deletableGroups.length"
             v-model="deleteGroupId"
             :items="deletableGroups"
+            :label="t('selectGroupToDelete')"
             item-title="title"
             item-value="_id"
-            :label="t('selectGroupToDelete')"
             class="mt-4"
             density="comfortable"
-            hide-details
             variant="outlined"
           />
         </v-card-text>
@@ -78,10 +77,10 @@
             {{ t('cancel') }}
           </v-btn>
           <v-btn
-            color="warning"
-            variant="flat"
             :loading="deleteGroup.loading.value"
             :disabled="!deleteGroupId"
+            color="warning"
+            variant="flat"
             @click="deleteGroup.execute()"
           >
             {{ t('delete') }}
@@ -106,9 +105,9 @@
     <v-autocomplete
       v-model="portalsSelected"
       :items="portalsItems"
+      :label="t('portal')"
       item-title="display"
       item-value="portalId"
-      :label="t('portal')"
       class="mt-4 mx-4"
       chips
       closable-chips
@@ -120,9 +119,9 @@
       v-if="requestedPortalsItems.length"
       v-model="requestedPortalsSelected"
       :items="requestedPortalsItems"
+      :label="t('requestedPortals')"
       item-title="display"
       item-value="portalId"
-      :label="t('requestedPortals')"
       class="mt-4 mx-4"
       chips
       closable-chips
@@ -133,9 +132,9 @@
     <v-autocomplete
       v-model="typesSelected"
       :items="typesItems"
+      :label="t('pageType.title')"
       item-title="display"
       item-value="type"
-      :label="t('pageType.title')"
       class="mt-4 mx-4"
       chips
       closable-chips
@@ -147,9 +146,9 @@
       v-if="groupsItems.length > 0"
       v-model="groupsSelected"
       :items="groupsItems"
+      :label="t('pageGroup')"
       item-title="display"
       item-value="id"
-      :label="t('pageGroup')"
       class="mt-4 mx-4"
       chips
       closable-chips
@@ -160,9 +159,9 @@
     <v-switch
       v-if="session.user.value.adminMode"
       v-model="showAll"
+      :label="t('showAllPages')"
       color="admin"
       class="mx-4 text-admin"
-      :label="t('showAllPages')"
     />
 
     <!-- Owner filters (only if showAll and admin) -->
@@ -170,9 +169,9 @@
       v-if="showAll"
       v-model="ownersSelected"
       :items="ownersItems"
+      :label="t('owner')"
       item-title="display"
       item-value="ownerKey"
-      :label="t('owner')"
       class="mt-2 mx-4 text-admin"
       chips
       closable-chips
@@ -181,12 +180,90 @@
   </df-navigation-right>
 </template>
 
+<i18n lang="yaml">
+  en:
+    cancel: Cancel
+    createNewPage: Create a new page
+    newPageTitle: New Page Title
+    showAllPages: Show all pages
+    deleteGroup: Delete a group
+    deletingGroup: Deleting a group
+    deleteGroupSuccess: Group deleted.
+    deleteGroupError: Error while deleting the group.
+    delete: Delete
+    deleteGroupWarning: Only groups without any page can be deleted.
+    owner: Owner
+    portal: Portal
+    requestedPortals: Requested publications
+    pageGroup: Group
+    pageType:
+      title: Page Type
+      home: Home
+      contact: Contact
+      accessibility: Accessibility
+      terms-of-service: Terms of Service
+      legal-notice: Legal Notice
+      privacy-policy: Privacy policy
+      cookie-policy: Cookie Policy
+      datasets: Datasets Catalog
+      applications: Applications Catalog
+      reuses: Reuses Catalog
+      event-catalog: Events Catalog
+      news-catalog: News Catalog
+      event: Event
+      news: News
+      generic: Custom content
+    selectGroupToDelete: Group to delete
+    groupTitle:
+      standard: Standard pages
+      event: Events
+      news: News
+      default: Other pages
+
+  fr:
+    cancel: Annuler
+    createNewPage: Créer une nouvelle page
+    newPageTitle: Titre de la nouvelle page
+    showAllPages: Voir toutes les pages
+    deleteGroup: Supprimer un groupe
+    deletingGroup: "Suppression d'un groupe"
+    deleteGroupSuccess: Groupe supprimé.
+    deleteGroupError: Erreur lors de la suppression du groupe.
+    deleteGroupWarning: Seuls les groupes sans aucune page peuvent être supprimés.
+    delete: Supprimer
+    owner: Propriétaire
+    portal: Portail
+    requestedPortals: Publications demandées
+    pageGroup: Groupe
+    selectGroupToDelete: Groupe à supprimer
+    groupTitle:
+      standard: Pages standard
+      event: Événements
+      news: Actualités
+      default: Autres pages
+    pageType:
+      title: Type de page
+      home: Accueil
+      contact: Contact
+      accessibility: Accessibilité
+      terms-of-service: Conditions générales d'utilisation
+      legal-notice: Mentions légales
+      privacy-policy: Politique de confidentialité
+      cookie-policy: Politique de cookies
+      datasets: Catalogue de données
+      applications: Catalogue de visualisations
+      reuses: Catalogue de réutilisations
+      event-catalog: Catalogue d'événements
+      news-catalog: Catalogue d'actualités
+      event: Événement
+      news: Actualité
+      generic: Contenu libre
+</i18n>
+
 <script setup lang="ts">
 import type { PagesFacets } from '#api/doc/pages/get-res/index.ts'
 import type { Group } from '#api/types/group'
 import { mdiPlusCircle, mdiDelete } from '@mdi/js'
-import dfNavigationRight from '@data-fair/lib-vuetify/navigation-right.vue'
-import dfSearchField from '@data-fair/lib-vuetify/search-field.vue'
 
 const { t } = useI18n()
 const { departmentLabel } = useDisplayOwner()
@@ -315,83 +392,3 @@ const deleteGroup = useAsyncAction(
 )
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    cancel: Cancel
-    createNewPage: Create a new page
-    newPageTitle: New Page Title
-    showAllPages: Show all pages
-    deleteGroup: Delete a group
-    deletingGroup: Deleting a group
-    deleteGroupSuccess: Group deleted.
-    deleteGroupError: Error while deleting the group.
-    delete: Delete
-    deleteGroupWarning: Only groups without any page can be deleted.
-    owner: Owner
-    portal: Portal
-    requestedPortals: Requested publications
-    pageGroup: Group
-    pageType:
-      title: Page Type
-      home: Home
-      contact: Contact
-      accessibility: Accessibility
-      terms-of-service: Terms of Service
-      legal-notice: Legal Notice
-      privacy-policy: Privacy policy
-      cookie-policy: Cookie Policy
-      datasets: Datasets Catalog
-      applications: Applications Catalog
-      reuses: Reuses Catalog
-      event-catalog: Events Catalog
-      news-catalog: News Catalog
-      event: Event
-      news: News
-      generic: Custom content
-    selectGroupToDelete: Group to delete
-    groupTitle:
-      standard: Standard pages
-      event: Events
-      news: News
-      default: Other pages
-
-  fr:
-    cancel: Annuler
-    createNewPage: Créer une nouvelle page
-    newPageTitle: Titre de la nouvelle page
-    showAllPages: Voir toutes les pages
-    deleteGroup: Supprimer un groupe
-    deletingGroup: "Suppression d'un groupe"
-    deleteGroupSuccess: Groupe supprimé.
-    deleteGroupError: Erreur lors de la suppression du groupe.
-    deleteGroupWarning: Seuls les groupes sans aucune page peuvent être supprimés.
-    delete: Supprimer
-    owner: Propriétaire
-    portal: Portail
-    requestedPortals: Publications demandées
-    pageGroup: Groupe
-    selectGroupToDelete: Groupe à supprimer
-    groupTitle:
-      standard: Pages standard
-      event: Événements
-      news: Actualités
-      default: Autres pages
-    pageType:
-      title: Type de page
-      home: Accueil
-      contact: Contact
-      accessibility: Accessibilité
-      terms-of-service: Conditions générales d'utilisation
-      legal-notice: Mentions légales
-      privacy-policy: Politique de confidentialité
-      cookie-policy: Politique de cookies
-      datasets: Catalogue de données
-      applications: Catalogue de visualisations
-      reuses: Catalogue de réutilisations
-      event-catalog: Catalogue d'événements
-      news-catalog: Catalogue d'actualités
-      event: Événement
-      news: Actualité
-      generic: Contenu libre
-</i18n>

@@ -7,14 +7,10 @@
   <d-frame-wrapper
     :iframe-title="t('myAccount')"
     src="/simple-directory/me"
+    class="fill-height"
+    resize="no"
   />
 </template>
-
-<script setup lang="ts">
-const { t } = useI18n()
-useNavigationStore().clearBreadcrumbs()
-useHead({ title: t('myAccount') })
-</script>
 
 <i18n lang="yaml">
   en:
@@ -22,3 +18,9 @@ useHead({ title: t('myAccount') })
   fr:
     myAccount: Mon compte
 </i18n>
+
+<script setup lang="ts">
+const { t } = useI18n()
+useNavigationStore().setBreadcrumbs([{ title: t('myAccount') }])
+useHead({ title: t('myAccount') })
+</script>

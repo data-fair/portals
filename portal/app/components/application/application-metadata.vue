@@ -108,9 +108,9 @@
           :application="application"
         />
         <edit-resource-btn
-          kind="application"
           :resource="application"
           :action-style="metadataConfig.actionsStyle"
+          kind="application"
         />
         <!-- TODO: Show applications attachments ? (not implemented in V1) -->
       </v-col>
@@ -124,38 +124,6 @@
     </v-row>
   </v-card>
 </template>
-
-<script setup lang="ts">
-import type { Application } from '#api/types/index.ts'
-import OwnerAvatar from '@data-fair/lib-vuetify/owner-avatar.vue'
-import { mdiFullscreen } from '@mdi/js'
-
-const { application } = defineProps<{ application: Application, dataUpdatedAt?: string }>()
-const { portalConfig } = usePortalStore()
-const { t } = useI18n()
-const { dayjs } = useLocaleDayjs()
-const { departmentLabel } = useDisplayOwner()
-
-const metadataConfig = computed(() => portalConfig.value.applications.page.metadata || {})
-const showBaseApplication = computed(() => metadataConfig.value.showBaseApplication !== false)
-
-const baseApplicationFetch = useLocalFetch<{
-  title: string
-}>(`/data-fair/api/v1/applications/${application.id}/base-application`, {
-  query: { html: 'vuetify' },
-  immediate: showBaseApplication.value
-})
-
-const topicsConfig = computed(() => portalConfig.value.applications.page.topics)
-const metadataColProps = computed(() => ({
-  class: 'py-0',
-  cols: 12,
-  md: metadataConfig.value?.location !== 'right' ? 4 : 12
-}))
-
-const customOwnerLabel = portalConfig.value.labelsOverrides?.owner
-
-</script>
 
 <i18n lang="yaml">
   en:
@@ -179,3 +147,35 @@ const customOwnerLabel = portalConfig.value.labelsOverrides?.owner
     topics: 'Thématiques :'
     updatedAt: Visualisation mise à jour le
 </i18n>
+
+<script setup lang="ts">
+import type { Application } from '#api/types/index.ts'
+import OwnerAvatar from '@data-fair/lib-vuetify/owner-avatar.vue'
+import { mdiFullscreen } from '@mdi/js'
+
+const { application } = defineProps<{ application: Application, dataUpdatedAt?: string }>()
+const { portalConfig } = usePortalStore()
+const { t } = useI18n()
+const { dayjs } = useLocaleDayjs()
+const { departmentLabel } = useDisplayOwner()
+
+const metadataConfig = computed(() => ({ location: 'right', showDepartment: true, ...portalConfig.value.applications.page.metadata }))
+const showBaseApplication = computed(() => metadataConfig.value.showBaseApplication !== false)
+
+const baseApplicationFetch = useLocalFetch<{
+  title: string
+}>(`/data-fair/api/v1/applications/${application.id}/base-application`, {
+  query: { html: 'vuetify' },
+  immediate: showBaseApplication.value
+})
+
+const topicsConfig = computed(() => ({ show: true, ...portalConfig.value.applications.page.topics }))
+const metadataColProps = computed(() => ({
+  class: 'py-0',
+  cols: 12,
+  md: metadataConfig.value?.location !== 'right' ? 4 : 12
+}))
+
+const customOwnerLabel = portalConfig.value.labelsOverrides?.owner
+
+</script>

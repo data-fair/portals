@@ -2,7 +2,6 @@
   <content-unavailable v-if="unavailable" />
   <catalog-layout
     v-else
-    catalog-type="datasets"
     :element="element"
     :context="context"
     :count-label="t('datasetsCount', { count: itemsCount })"
@@ -14,6 +13,7 @@
     :sort="sort"
     :order="order"
     :sort-items="sortItems"
+    catalog-type="datasets"
     @go-to-page="goToPage"
     @load-more="loadMore(element.pagination?.position)"
     @update:sort="(v) => sort = v"
@@ -21,7 +21,7 @@
   >
     <template #count-extra>
       <v-btn
-        v-if="element.showApiButton && !$vuetify.display.smAndDown"
+        v-if="(element.showApiButton ?? true) && !$vuetify.display.smAndDown"
         :icon="mdiCog"
         :title="t('catalogApiDoc')"
         to="/catalog-api-doc"
@@ -46,6 +46,26 @@
   </catalog-layout>
 </template>
 
+<i18n lang="yaml">
+  en:
+    catalogApiDoc: Catalog API Documentation
+    datasetsCount: 'No dataset | {count} dataset | {count} datasets'
+    sort:
+      createdAt: Creation date
+      modified: Update date
+      title: Alphabetical order
+      owner: Owner
+
+  fr:
+    catalogApiDoc: Documentation de l'API du catalogue
+    datasetsCount: 'Aucun jeu de données | {count} jeu de données | {count} jeux de données'
+    sort:
+      createdAt: Date de création
+      modified: Date de mise à jour
+      title: Ordre alphabétique
+      owner: Propriétaire
+</i18n>
+
 <script setup lang="ts">
 import type { Dataset } from '#api/types/index.ts'
 import type { DatasetsCatalogElement } from '#api/types/page'
@@ -59,7 +79,7 @@ type DatasetFilters = {
   topics: ReturnType<typeof useStringsArraySearchParam>
   keywords: ReturnType<typeof useStringsArraySearchParam>
   owners: ReturnType<typeof useStringsArraySearchParam>
-  queryable: ReturnType<typeof useBooleanSearchParam>
+  availability: ReturnType<typeof useStringSearchParam>
   ids: ReturnType<typeof useStringsArraySearchParam>
 }
 
@@ -84,12 +104,12 @@ const {
     topics: useStringsArraySearchParam('topics'),
     keywords: useStringsArraySearchParam('keywords'),
     owners: useStringsArraySearchParam('owner'),
-    queryable: useBooleanSearchParam('queryable'),
+    availability: useStringSearchParam('availability'),
     ids: useStringsArraySearchParam('ids')
   }),
   buildQuery: (filters, sortValue, page, pageSize) => {
     const query: Record<string, string | number> = {
-      select: 'id,slug,title,summary,dataUpdatedAt,updatedAt,modified,extras,bbox,topics,keywords,image,isMetaOnly,owner,-userPermissions',
+      select: 'id,slug,title,summary,dataUpdatedAt,updatedAt,modified,extras,bbox,topics,keywords,image,isMetaOnly,owner,completeness,-userPermissions',
       publicationSites: 'data-fair-portals:' + portal.value._id,
       truncate: 250,
       size: pageSize,
@@ -105,8 +125,9 @@ const {
     if (topics) query.topics = topics
     if (keywords) query.keywords = keywords
     if (owner) query.owner = owner
-    if (filters.queryable.value) query.queryable = 'true'
-    if (staticFilters?.types?.length) query.type = staticFilters.types.join(',')
+    if (filters.availability.value === 'data') query.queryable = 'true'
+    if (filters.availability.value === 'metaOnly') query.type = 'metaOnly'
+    else if (staticFilters?.types?.length) query.type = staticFilters.types.join(',')
     if (filters.ids.value?.length) query.ids = filters.ids.value.join(',')
     // No sort during a text search: let data-fair rank results by relevance
     if (sortValue && !filters.search.value) query.sort = sortValue
@@ -136,23 +157,3 @@ const sortItems = [
   { title: portalConfig.value?.labelsOverrides?.owner || t('sort.owner'), value: 'owner.departmentName' }
 ]
 </script>
-
-<i18n lang="yaml">
-  en:
-    catalogApiDoc: Catalog API Documentation
-    datasetsCount: 'No dataset | {count} dataset | {count} datasets'
-    sort:
-      createdAt: Creation date
-      modified: Update date
-      title: Alphabetical order
-      owner: Owner
-
-  fr:
-    catalogApiDoc: Documentation de l'API du catalogue
-    datasetsCount: 'Aucun jeu de données | {count} jeu de données | {count} jeux de données'
-    sort:
-      createdAt: Date de création
-      modified: Date de mise à jour
-      title: Ordre alphabétique
-      owner: Propriétaire
-</i18n>

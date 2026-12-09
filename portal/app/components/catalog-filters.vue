@@ -11,7 +11,7 @@
       :append-inner-icon="mdiMagnify"
       :label="t('search')"
       :aria-label="t(`searchByType.${catalogType}`)"
-      :density="config.filters?.density ?? portalConfig.defaults?.density"
+      :density="config.filters?.density ?? portalConfig.defaults?.density ?? 'comfortable'"
       :rounded="config.filters?.rounded ?? portalConfig.defaults?.rounded"
       variant="outlined"
       autofocus
@@ -35,7 +35,7 @@
       :items="conceptsItems"
       :label="t('filters.concepts')"
       :no-data-text="t('filters.noConcepts')"
-      :density="config.filters?.density ?? portalConfig.defaults?.density"
+      :density="config.filters?.density ?? portalConfig.defaults?.density ?? 'comfortable'"
       :rounded="config.filters?.rounded ?? portalConfig.defaults?.rounded"
       variant="outlined"
       chips
@@ -58,7 +58,7 @@
       :items="baseApplicationItems"
       :label="t('filters.baseApplication')"
       :no-data-text="t('filters.noBaseApplication')"
-      :density="config.filters?.density ?? portalConfig.defaults?.density"
+      :density="config.filters?.density ?? portalConfig.defaults?.density ?? 'comfortable'"
       :rounded="config.filters?.rounded ?? portalConfig.defaults?.rounded"
       variant="outlined"
       chips
@@ -83,7 +83,7 @@
       :items="topicsItems"
       :item-title="(item) => `${item.value.title} (${item.count})`"
       :item-value="(item) => item.value.id"
-      :density="config.filters?.density ?? portalConfig.defaults?.density"
+      :density="config.filters?.density ?? portalConfig.defaults?.density ?? 'comfortable'"
       :rounded="config.filters?.rounded ?? portalConfig.defaults?.rounded"
       variant="outlined"
       chips
@@ -121,9 +121,9 @@
       :no-data-text="t('filters.noKeywords')"
       :items="keywordsItems"
       :item-title="(item) => `${item.value} (${item.count})`"
-      item-value="value"
-      :density="config.filters?.density ?? portalConfig.defaults?.density"
+      :density="config.filters?.density ?? portalConfig.defaults?.density ?? 'comfortable'"
       :rounded="config.filters?.rounded ?? portalConfig.defaults?.rounded"
+      item-value="value"
       variant="outlined"
       chips
       clearable
@@ -145,7 +145,7 @@
       :label="portalConfig.labelsOverrides?.owner || t('filters.owners')"
       :no-data-text="t(`filters.${portalConfig.labelsOverrides?.owner ? 'noChoices' : 'noOwners'}`)"
       :items="ownersItems"
-      :density="config.filters?.density ?? portalConfig.defaults?.density"
+      :density="config.filters?.density ?? portalConfig.defaults?.density ?? 'comfortable'"
       :rounded="config.filters?.rounded ?? portalConfig.defaults?.rounded"
       variant="outlined"
       chips
@@ -180,26 +180,30 @@
     <v-checkbox
       v-model="filters.includePast.value"
       :label="t('filters.includePastEvents')"
-      :density="config.filters?.density ?? portalConfig.defaults?.density"
+      :density="config.filters?.density ?? portalConfig.defaults?.density ?? 'comfortable'"
       :rounded="config.filters?.rounded ?? portalConfig.defaults?.rounded"
       color="primary"
       hide-details
     />
   </v-col>
 
-  <!-- Queryable datasets filter (datasets only) -->
+  <!-- Data availability filter (datasets only) -->
   <v-col
     v-if="showFilter('queryable')"
     :lg="colSize"
     cols="12"
     md="6"
   >
-    <v-checkbox
-      v-model="filters.queryable.value"
-      :label="t('filters.queryable')"
-      :density="config.filters?.density ?? portalConfig.defaults?.density"
-      color="primary"
+    <v-select
+      :model-value="filters.availability.value || null"
+      :items="availabilityItems"
+      :label="t('filters.availability')"
+      :density="config.filters?.density ?? portalConfig.defaults?.density ?? 'comfortable'"
+      :rounded="config.filters?.rounded ?? portalConfig.defaults?.rounded"
+      variant="outlined"
+      clearable
       hide-details
+      @update:model-value="filters.availability.value = $event ?? ''"
     />
   </v-col>
 
@@ -214,13 +218,83 @@
       v-model:sort="sort"
       v-model:order="order"
       :items="sortItems"
-      :density="config.filters?.density ?? portalConfig.defaults?.density"
+      :density="config.filters?.density ?? portalConfig.defaults?.density ?? 'comfortable'"
       :rounded="config.filters?.rounded ?? portalConfig.defaults?.rounded"
       :drawer="drawer"
       :disabled="!!filters.search.value"
     />
   </v-col>
 </template>
+
+<i18n lang="yaml">
+  en:
+    export: Export filtered data as CSV
+    filters:
+      concepts: Concepts
+      baseApplication: Base Applications
+      topics: Topics
+      keywords: Keywords
+      owners: Owners
+      availability: Content type
+      data: Dataset
+      metaOnly: Metadata record
+      includePastEvents: Include past events
+      noConcepts: No concepts available
+      noBaseApplication: No base applications available
+      noTopics: No topics available
+      noKeywords: No keywords available
+      noOwners: No owners available
+      noChoices: No choices available # When a label is overridden
+    search: Search
+    searchByType:
+      datasets: Search for a dataset
+      applications: Search for a visualization
+      reuses: Search for a reuse
+      events: Search for an event
+      news: Search for a news item
+    sort:
+      createdAt: Creation date
+      modified: Update date
+      updatedAt: Update date
+      title: Alphabetical order
+      owner: Owner
+      startDate: Start date
+      date: Publication date
+
+  fr:
+    export: Exporter les données filtrées au format CSV
+    filters:
+      concepts: Concepts
+      baseApplication: Applications de base
+      topics: Thématiques
+      keywords: Mots-clés
+      owners: Propriétaires
+      availability: Type de contenu
+      data: Jeu de données
+      metaOnly: Fiche de métadonnées
+      includePastEvents: Inclure les événements passés
+      noConcepts: Aucun concept disponible
+      noBaseApplication: Aucune application de base disponible
+      noTopics: Aucune thématique disponible
+      noKeywords: Aucun mot-clé disponible
+      noOwners: Aucun propriétaire disponible
+      noChoices: Aucun choix disponible # When owner label is overridden
+    search: Rechercher
+    searchByType:
+      datasets: Rechercher un jeu de données
+      applications: Rechercher une visualisation
+      reuses: Rechercher une réutilisation
+      events: Rechercher un événement
+      news: Rechercher une actualité
+    sort:
+      createdAt: Date de création
+      modified: Date de mise à jour
+      updatedAt: Date de mise à jour
+      title: Ordre alphabétique
+      owner: Propriétaire
+      startDate: Date de début
+      date: Date de publication
+</i18n>
 
 <script setup lang="ts">
 import type { DatasetsCatalogElement, ApplicationsCatalogElement, ReusesCatalogElement, EventCatalogElement, NewsCatalogElement } from '#api/types/page'
@@ -255,6 +329,16 @@ const { config, catalogType, drawer } = defineProps<{
   drawer?: boolean
 }>()
 
+// the defaultSort schema default of each catalog type, as in the useCatalog call of its page element
+const defaultSortFallbacks: Record<CatalogType, string> = {
+  datasets: 'createdAt:-1',
+  applications: 'createdAt:-1',
+  reuses: 'updatedAt:-1',
+  events: 'startDate:1',
+  news: 'date:-1'
+}
+const defaultSort = config.defaultSort ?? defaultSortFallbacks[catalogType]
+
 const filters = {
   search: useStringSearchParam('q'),
   includePast: useBooleanSearchParam('include-past'),
@@ -263,12 +347,21 @@ const filters = {
   topics: useStringsArraySearchParam('topics'),
   keywords: useStringsArraySearchParam('keywords'),
   owners: useStringsArraySearchParam('owner'),
-  queryable: useBooleanSearchParam('queryable'),
-  sort: useStringSearchParam('sort', { default: config.defaultSort })
+  availability: useStringSearchParam('availability'),
+  sort: useStringSearchParam('sort', { default: defaultSort })
 }
 
 const staticFilters = ('staticFilters' in config ? config.staticFilters : undefined) as
   NonNullable<DatasetsCatalogElement['staticFilters']> & NonNullable<ApplicationsCatalogElement['staticFilters']> | undefined
+
+// an option the static types already rule out would always list no dataset
+const availabilityItems = computed(() => {
+  const types = staticFilters?.types ?? []
+  const items = []
+  if (!(types.length === 1 && types[0] === 'metaOnly')) items.push({ title: t('filters.data'), value: 'data' })
+  if (!types.length || types.includes('metaOnly')) items.push({ title: t('filters.metaOnly'), value: 'metaOnly' })
+  return items
+})
 
 const search = ref<string>(filters.search.value || '')
 const sort = ref<string>()
@@ -399,7 +492,7 @@ const ownersItems = computed(() => {
 
 // Update filters.sort param when sort or order change
 watch([sort, order], () => {
-  const [defaultField, defaultOrder] = config.defaultSort?.split(':') || ['createdAt', '-1']
+  const [defaultField, defaultOrder] = defaultSort.split(':')
   const field = sort.value || defaultField
   const ord = order.value || defaultOrder as '-1' | '1'
   filters.sort.value = `${field}:${ord}`
@@ -441,69 +534,3 @@ const sortItems = computed(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    export: Export filtered data as CSV
-    filters:
-      concepts: Concepts
-      baseApplication: Base Applications
-      topics: Topics
-      keywords: Keywords
-      owners: Owners
-      queryable: Data available
-      includePastEvents: Include past events
-      noConcepts: No concepts available
-      noBaseApplication: No base applications available
-      noTopics: No topics available
-      noKeywords: No keywords available
-      noOwners: No owners available
-      noChoices: No choices available # When a label is overridden
-    search: Search
-    searchByType:
-      datasets: Search for a dataset
-      applications: Search for a visualization
-      reuses: Search for a reuse
-      events: Search for an event
-      news: Search for a news item
-    sort:
-      createdAt: Creation date
-      modified: Update date
-      updatedAt: Update date
-      title: Alphabetical order
-      owner: Owner
-      startDate: Start date
-      date: Publication date
-
-  fr:
-    export: Exporter les données filtrées au format CSV
-    filters:
-      concepts: Concepts
-      baseApplication: Applications de base
-      topics: Thématiques
-      keywords: Mots-clés
-      owners: Propriétaires
-      queryable: Données disponibles
-      includePastEvents: Inclure les événements passés
-      noConcepts: Aucun concept disponible
-      noBaseApplication: Aucune application de base disponible
-      noTopics: Aucune thématique disponible
-      noKeywords: Aucun mot-clé disponible
-      noOwners: Aucun propriétaire disponible
-      noChoices: Aucun choix disponible # When owner label is overridden
-    search: Rechercher
-    searchByType:
-      datasets: Rechercher un jeu de données
-      applications: Rechercher une visualisation
-      reuses: Rechercher une réutilisation
-      events: Rechercher un événement
-      news: Rechercher une actualité
-    sort:
-      createdAt: Date de création
-      modified: Date de mise à jour
-      updatedAt: Date de mise à jour
-      title: Ordre alphabétique
-      owner: Propriétaire
-      startDate: Date de début
-      date: Date de publication
-</i18n>

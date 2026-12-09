@@ -16,7 +16,7 @@
 
         <!-- Owner -->
         <template #append>
-          <owner-avatar
+          <df-owner-avatar
             v-if="showOwner"
             :owner="portal.owner"
           />
@@ -62,9 +62,17 @@
   </custom-router-link>
 </template>
 
+<i18n lang="yaml">
+  en:
+    private: Private
+    public: Public
+  fr:
+    private: Privé
+    public: Public
+</i18n>
+
 <script setup lang="ts">
 import type { Portal } from '#api/types/portal'
-import ownerAvatar from '@data-fair/lib-vuetify/owner-avatar.vue'
 import { mdiWeb, mdiLockOpen, mdiLock } from '@mdi/js'
 
 defineProps({
@@ -78,12 +86,3 @@ defineProps({
 const { t } = useI18n()
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    private: Private
-    public: Public
-  fr:
-    private: Privé
-    public: Public
-</i18n>

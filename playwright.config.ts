@@ -9,7 +9,9 @@ if (!browser) throw new Error(`unknown TEST_BROWSER ${process.env.TEST_BROWSER},
 
 export default defineConfig({
   testDir: './tests',
-  // api and e2e tests share the dev env state (one clean wipes every test owner): one worker
+  // seeds the test accounts in simple-directory before the spec files are loaded (they log in at import time)
+  globalSetup: './tests/global-setup.ts',
+  // api and e2e tests share the dev env state (one clean wipes every test_portals_ owner): one worker
   workers: 1,
   fullyParallel: false,
   forbidOnly: ci,
@@ -62,7 +64,7 @@ export default defineConfig({
       use: { ...browser },
     },
     // the page editor profiling seed (AGENTS.md "Performance profiling"): no assertion, so it
-    // is only a project when PERF_SEED is set (.mcp.json sets it for the Playwright MCP server)
+    // is only a project when PERF_SEED is set (PERF_SEED=1 npx playwright test --project=perf-seed)
     ...(process.env.PERF_SEED
       ? [{ name: 'perf-seed', testMatch: /perf-seed\.ts/, use: { ...devices['Desktop Chrome'] } }]
       : []),

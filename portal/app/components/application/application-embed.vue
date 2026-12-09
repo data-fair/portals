@@ -27,6 +27,19 @@
   </layout-preview>
 </template>
 
+<i18n lang="yaml">
+  en:
+    title: Embed in a website
+    text: Embed
+    tooltip: Open the embed code in a dialog
+    description: To embed a preview of this application in a website you can copy the following code or similar code in the HTML source.
+  fr:
+    title: Intégrer dans un site
+    text: Intégrer
+    tooltip: Ouvrir le code d'intégration dans une boîte de dialogue
+    description: Pour intégrer une prévisualisation de ce jeu de données dans un site vous pouvez copier le code suivant ou un code similaire dans le code source HTML.
+</i18n>
+
 <script setup lang="ts">
 import type { DatasetCard } from '#api/types/portal/index.js'
 import { mdiCodeTags } from '@mdi/js'
@@ -50,16 +63,3 @@ const storeState = (state: { detail: [string, string] }) => {
 }
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    title: Embed in a website
-    text: Embed
-    tooltip: Open the embed code in a dialog
-    description: To embed a preview of this application in a website you can copy the following code or similar code in the HTML source.
-  fr:
-    title: Intégrer dans un site
-    text: Intégrer
-    tooltip: Ouvrir le code d'intégration dans une boîte de dialogue
-    description: Pour intégrer une prévisualisation de ce jeu de données dans un site vous pouvez copier le code suivant ou un code similaire dans le code source HTML.
-</i18n>

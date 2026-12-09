@@ -13,6 +13,13 @@
   </layout-page>
 </template>
 
+<i18n lang="yaml">
+  en:
+    termsOfService: Terms of Service
+  fr:
+    termsOfService: Conditions générales d'utilisation
+</i18n>
+
 <script setup lang="ts">
 import type { PageConfig } from '#api/types/page'
 
@@ -35,10 +42,3 @@ usePageSeo({
   ogImage: () => pageConfigFetch.data.value?.thumbnail ? getPageImageSrc(pageConfigFetch.data.value.thumbnail) : undefined
 })
 </script>
-
-<i18n lang="yaml">
-  en:
-    termsOfService: Terms of Service
-  fr:
-    termsOfService: Conditions générales d'utilisation
-</i18n>

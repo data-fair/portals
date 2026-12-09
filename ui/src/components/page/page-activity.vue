@@ -20,7 +20,6 @@
       :model-value="page.isReference"
       :label="t('referenceCheckbox')"
       color="admin"
-      hide-details
       @click="patchPage.execute({ isReference: !page.isReference })"
     />
   </v-alert>
@@ -31,15 +30,6 @@
     :subtitle="t('pageType.' + (page?.type || 'generic')) + (page?.config.genericMetadata?.group?.title ? ' ' + t('pageGroup', { groupTitle: page.config.genericMetadata.group.title }) : '')"
   />
 </template>
-
-<script setup lang="ts">
-import { mdiInformationOutline } from '@mdi/js'
-
-const session = useSessionAuthenticated()
-const { t } = useI18n()
-const { patchPage, page } = usePageStore()
-
-</script>
 
 <i18n lang="yaml">
   en:
@@ -91,3 +81,12 @@ const { patchPage, page } = usePageStore()
       generic: Contenu libre
     referenceCheckbox: Définir cette page comme modèle de référence
 </i18n>
+
+<script setup lang="ts">
+import { mdiInformationOutline } from '@mdi/js'
+
+const session = useSessionAuthenticated()
+const { t } = useI18n()
+const { patchPage, page } = usePageStore()
+
+</script>

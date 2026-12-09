@@ -54,7 +54,7 @@
 
   <!-- Image -->
   <div
-    v-if="portalConfig.reuses.page.showImage && reuseConfig.image"
+    v-if="(portalConfig.reuses.page.showImage ?? true) && reuseConfig.image"
     aria-hidden="true"
     class="mb-4"
   >
@@ -66,7 +66,7 @@
   </div>
 
   <!-- Datasets -->
-  <template v-if="portalConfig.reuses.page.datasets?.display === 'card' && datasets.length">
+  <template v-if="(portalConfig.reuses.page.datasets?.display ?? 'card') === 'card' && datasets.length">
     <page-element-title
       :element="{
         type: 'title',
@@ -109,6 +109,21 @@
   </v-row>
 </template>
 
+<i18n lang="yaml">
+  en:
+    backToReuses: Go to reuses catalog
+    visitLink: View reuse
+    edit: Edit
+    publishedBy: Published by {author}
+    datasetsUsed: Dataset used | Datasets used
+  fr:
+    backToReuses: Aller au catalogue de réutilisations
+    visitLink: Voir la réutilisation
+    edit: Éditer
+    publishedBy: Publié par {author}
+    datasetsUsed: Jeu de données utilisé | Jeux de données utilisés
+</i18n>
+
 <script setup lang="ts">
 import type { Dataset } from '#api/types/index.ts'
 import type { HeadingTag } from '#api/types/page-elements/index.ts'
@@ -127,7 +142,7 @@ const { reuseConfig, slug, reusesCatalogExists, editHref } = defineProps<{
 const { t } = useI18n()
 const { portal, portalConfig, preview } = usePortalStore()
 const { annotateLinks } = useNavigationStore()
-const headerHasTitle = computed(() => !!(portalConfig.value.header?.show && portalConfig.value.header?.showTitle))
+const headerHasTitle = computed(() => !!((portalConfig.value.header?.show ?? true) && (portalConfig.value.header?.showTitle ?? true)))
 const mainTitleTag = computed<HeadingTag>(() => headerHasTitle.value ? 'h2' : 'h1')
 const sectionTitleTag = computed<HeadingTag>(() => headerHasTitle.value ? 'h3' : 'h2')
 
@@ -149,7 +164,7 @@ const datasetCardConfig = computed(() => {
 const datasetsUrl = computed(() => {
   if (!reuseConfig?.datasets?.length) return ''
   return withQuery('/data-fair/api/v1/datasets', {
-    select: 'id,slug,title,summary,description,updatedAt,dataUpdatedAt,modified,extras,bbox,topics,keywords,image,isMetaOnly,owner,-userPermissions',
+    select: 'id,slug,title,summary,description,updatedAt,dataUpdatedAt,modified,extras,bbox,topics,keywords,image,isMetaOnly,owner,completeness,-userPermissions',
     size: 100,
     html: 'vuetify',
     ids: reuseConfig?.datasets?.map(d => d.id).join(','),
@@ -162,18 +177,3 @@ const datasetsFetch = fetch(datasetsUrl)
 const datasets = computed(() => datasetsFetch.data.value?.results || [])
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    backToReuses: Go to reuses catalog
-    visitLink: View reuse
-    edit: Edit
-    publishedBy: Published by {author}
-    datasetsUsed: Dataset used | Datasets used
-  fr:
-    backToReuses: Aller au catalogue de réutilisations
-    visitLink: Voir la réutilisation
-    edit: Éditer
-    publishedBy: Publié par {author}
-    datasetsUsed: Jeu de données utilisé | Jeux de données utilisés
-</i18n>

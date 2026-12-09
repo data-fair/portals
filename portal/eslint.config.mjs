@@ -2,9 +2,10 @@ import pluginTs from '@typescript-eslint/eslint-plugin'
 import pluginVue from 'eslint-plugin-vue'
 import pluginVuetify from 'eslint-plugin-vuetify'
 import neostandard from 'neostandard'
+import { uiConventions } from '@data-fair/lib-vuetify/eslint.js'
 import withNuxt from './.nuxt/eslint.config.mjs'
 
-// Same layout as ui/eslint.config.mjs: vue first so .vue files get vue-eslint-parser,
+// Same layout as the lib-vuetify preset ui/ uses: vue first so .vue files get vue-eslint-parser,
 // then vuetify, then neostandard. @nuxt/eslint runs with standalone false (see
 // nuxt.config), so it only contributes its Nuxt rules and no second
 // @typescript-eslint instance.
@@ -35,5 +36,6 @@ export default withNuxt([
       // codebase already carries disable comments for it
       '@typescript-eslint/no-explicit-any': 'error'
     }
-  }
+  },
+  uiConventions
 ])

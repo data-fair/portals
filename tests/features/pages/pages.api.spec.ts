@@ -4,13 +4,14 @@ import assert from 'node:assert/strict'
 import { createReadStream } from 'node:fs'
 import FormData from 'form-data'
 import 'dotenv/config'
-import { clean, axiosAuth } from '../../support/axios.ts'
+import { clean, axiosAuth, baseURL } from '../../support/axios.ts'
 
-const user1 = await axiosAuth('test_admin@test.com')
-const orgAdmin = await axiosAuth({ email: 'test_admin@test.com', org: 'test_org1' })
-const orgContrib = await axiosAuth({ email: 'test_contrib@test.com', org: 'test_org1' })
-const deptAdmin = await axiosAuth({ email: 'test_admin_dep@test.com', org: 'test_org1' })
-const superadmin = await axiosAuth({ email: 'test_superadmin@test.com', adminMode: true })
+const user1 = await axiosAuth('test_portals_admin@test.com')
+const orgAdmin = await axiosAuth({ email: 'test_portals_admin@test.com', org: 'test_portals_org1' })
+const orgContrib = await axiosAuth({ email: 'test_portals_contrib@test.com', org: 'test_portals_org1' })
+const deptAdmin = await axiosAuth({ email: 'test_portals_admin_dep@test.com', org: 'test_portals_org1' })
+const orgUser = await axiosAuth({ email: 'test_portals_user@test.com', org: 'test_portals_org1' })
+const superadmin = await axiosAuth({ email: 'test_portals_superadmin@test.com', adminMode: true })
 
 test.describe('pages management', () => {
   test.beforeEach(clean)
@@ -18,10 +19,71 @@ test.describe('pages management', () => {
   test('should create a page', { tag: '@smoke' }, async () => {
     const pageConfig = { title: 'My page', elements: [] }
     const page = (await user1.post('/api/pages', { type: 'home', config: pageConfig })).data
-    assert.equal(page.owner.id, 'test_admin')
+    assert.equal(page.owner.id, 'test_portals_admin')
     // the API attaches a computed table of contents (empty here, no anchored titles)
     assert.deepEqual(page.config, { ...pageConfig, _toc: [] })
     assert.deepEqual(page.draftConfig, { ...pageConfig, _toc: [] })
+  })
+
+  // the list asks the same role as reading a page by its id (getPageAsContrib): admin or contrib of the account
+  test('a contributor lists the pages of the account, cannot list the reference pages', async () => {
+    const page = (await orgAdmin.post('/api/pages', { type: 'generic', config: { title: 'Org page', elements: [], genericMetadata: {} } })).data
+    const list = (await orgContrib.get('/api/pages')).data
+    assert.deepEqual(list.results.map((p: any) => p._id), [page._id])
+    await assert.rejects(orgContrib.get('/api/pages', { params: { isReference: 'true' } }), (err: any) => err.status === 403)
+    await assert.rejects(orgUser.get('/api/pages'), (err: any) => err.status === 403)
+  })
+
+  // an agent listing the pages of one portal read facets of the whole account (types summing over the count)
+  test('each facet counts the pages of the other filters, not of its own', async () => {
+    const portal = (await orgAdmin.post('/api/portals', { config: { title: 'P', menu: { children: [] } } })).data
+    const other = (await orgAdmin.post('/api/portals', { config: { title: 'Other', menu: { children: [] } } })).data
+    const create = async (type: string, portals: string[]) => {
+      const page = (await orgAdmin.post('/api/pages', { type, config: { title: type, elements: [] } })).data
+      if (portals.length) await orgAdmin.patch(`/api/pages/${page._id}`, { portals })
+    }
+    await create('generic', [portal._id])
+    await create('event', [portal._id])
+    await create('generic', [other._id])
+    await create('generic', [])
+
+    const onPortal = (await orgAdmin.get('/api/pages', { params: { portal: portal._id } })).data
+    assert.equal(onPortal.count, 2)
+    assert.deepEqual(onPortal.facets.types, { generic: 1, event: 1 })
+    // its own filter left out: the other portals stay offered with their counts
+    assert.deepEqual(onPortal.facets.portals, { [portal._id]: 2, [other._id]: 1 })
+
+    const generic = (await orgAdmin.get('/api/pages', { params: { type: 'generic', portal: portal._id } })).data
+    assert.equal(generic.count, 1)
+    assert.deepEqual(generic.facets.types, { generic: 1, event: 1 })
+    assert.deepEqual(generic.facets.portals, { [portal._id]: 1, [other._id]: 1 })
+
+    // the text search narrows every facet
+    const searched = (await orgAdmin.get('/api/pages', { params: { q: 'event' } })).data
+    assert.equal(searched.count, 1)
+    assert.deepEqual(searched.facets.types, { event: 1 })
+    assert.deepEqual(searched.facets.portals, { [portal._id]: 1 })
+  })
+
+  // an agent asked for the link to a page or to its editor guessed the back-office address: the API gives both
+  test('a page gives its back-office and editing links', async () => {
+    const siteUrl = new URL(baseURL).origin
+    const portal = (await orgAdmin.post('/api/portals', { config: { title: 'Org portal', menu: { children: [] } } })).data
+    const attached = (await orgAdmin.post('/api/pages', { type: 'generic', config: { title: 'Attached', elements: [], genericMetadata: {} } })).data
+    await orgAdmin.patch(`/api/pages/${attached._id}`, { portals: [portal._id] })
+    const detached = (await orgAdmin.post('/api/pages', { type: 'generic', config: { title: 'Detached', elements: [], genericMetadata: {} } })).data
+
+    const read = (await orgAdmin.get(`/api/pages/${attached._id}`)).data
+    assert.equal(read.page, `${siteUrl}/data-fair/pages/${attached._id}`)
+    assert.equal(read.editPage, `${siteUrl}/data-fair/pages/${attached._id}/edit-config?portal=${portal._id}`)
+    const readDetached = (await orgAdmin.get(`/api/pages/${detached._id}`)).data
+    assert.equal(readDetached.editPage, `${siteUrl}/data-fair/pages/${detached._id}/edit-config`)
+
+    // as list_pages selects its fields
+    const list = (await orgAdmin.get('/api/pages', { params: { select: '_id,title,portals' } })).data
+    const listed = list.results.find((p: any) => p._id === attached._id)
+    assert.equal(listed.page, read.page)
+    assert.equal(listed.editPage, read.editPage)
   })
 
   // the page previews draw a text block from its rendered _html: a judged simulation found the
@@ -103,7 +165,7 @@ test.describe('pages management', () => {
       config: { title: 'Duplicated page', elements: [] }
     })).data
 
-    assert.equal(duplicatedPage.owner.id, 'test_admin')
+    assert.equal(duplicatedPage.owner.id, 'test_portals_admin')
     assert.equal(duplicatedPage.config.title, 'Duplicated page')
     assert.equal(duplicatedPage.config.elements.length, 1, 'Duplicated page should have one element')
     assert.equal(duplicatedPage.config.elements[0].type, 'image')
@@ -210,11 +272,11 @@ test.describe('page transfer', () => {
     const page = (await orgAdmin.post('/api/pages', { type: 'generic', config: { title: 'Org page', elements: [], genericMetadata: { slug: 'org-page' } } })).data
     const image = await uploadPageImage(orgAdmin, page._id)
 
-    const dep1 = { type: 'organization', id: 'test_org1', name: 'Test Org 1', department: 'dep1', departmentName: 'Department 1' }
+    const dep1 = { type: 'organization', id: 'test_portals_org1', name: 'Test Org 1', department: 'dep1', departmentName: 'Department 1' }
     await orgAdmin.patch(`/api/pages/${page._id}`, { owner: dep1 })
     assert.equal((await deptAdmin.get(`/api/images/${image._id}/data`)).status, 200)
 
-    await orgAdmin.patch(`/api/pages/${page._id}`, { owner: { type: 'organization', id: 'test_org1', name: 'Test Org 1' } })
+    await orgAdmin.patch(`/api/pages/${page._id}`, { owner: { type: 'organization', id: 'test_portals_org1', name: 'Test Org 1' } })
     assert.equal((await orgAdmin.get(`/api/images/${image._id}/data`)).status, 200)
     assert.equal((await deptAdmin.get(`/api/images/${image._id}/data`, { validateStatus: () => true })).status, 404)
   })
@@ -227,7 +289,7 @@ test.describe('page transfer', () => {
     // from another account (a superadmin may transfer between accounts): the page to replace is the new owner's
     const personalContact = (await user1.post('/api/pages', { type: 'contact', config: { title: 'New contact', elements: [] } })).data
     const moved = (await superadmin.patch(`/api/pages/${personalContact._id}`, {
-      owner: { type: 'organization', id: 'test_org1', name: 'Test Org 1' },
+      owner: { type: 'organization', id: 'test_portals_org1', name: 'Test Org 1' },
       portals: [portal._id]
     })).data
     assert.deepEqual(moved.portals, [portal._id])

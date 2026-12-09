@@ -6,10 +6,12 @@ import FormData from 'form-data'
 import 'dotenv/config'
 import { clean, axiosAuth, directoryUrl } from '../../support/axios.ts'
 
-const user1 = await axiosAuth('test_admin@test.com')
-const orgAdmin = await axiosAuth({ email: 'test_admin@test.com', org: 'test_org1' })
-const deptAdmin = await axiosAuth({ email: 'test_admin_dep@test.com', org: 'test_org1' })
-const superadmin = await axiosAuth({ email: 'test_superadmin@test.com', adminMode: true })
+const user1 = await axiosAuth('test_portals_admin@test.com')
+const orgAdmin = await axiosAuth({ email: 'test_portals_admin@test.com', org: 'test_portals_org1' })
+const deptAdmin = await axiosAuth({ email: 'test_portals_admin_dep@test.com', org: 'test_portals_org1' })
+const orgContrib = await axiosAuth({ email: 'test_portals_contrib@test.com', org: 'test_portals_org1' })
+const orgUser = await axiosAuth({ email: 'test_portals_user@test.com', org: 'test_portals_org1' })
+const superadmin = await axiosAuth({ email: 'test_portals_superadmin@test.com', adminMode: true })
 
 test.describe('portals management', () => {
   test.beforeEach(clean)
@@ -17,9 +19,10 @@ test.describe('portals management', () => {
   test('should create a portal', { tag: '@smoke' }, async () => {
     const portalConfig = { title: 'Portal 1', menu: { children: [] } }
     const portal = (await user1.post('/api/portals', { config: portalConfig })).data
-    assert.equal(portal.owner.id, 'test_admin')
+    assert.equal(portal.owner.id, 'test_portals_admin')
     assert.equal(portal.config.authentication, 'optional')
     assert.equal(portal.config.theme.colors.primary, '#1976D2')
+    assert.deepEqual(portal.config.defaults, { density: 'comfortable', rounded: 'default' })
     assert.deepEqual(portal.config, portal.draftConfig)
   })
 
@@ -61,6 +64,36 @@ test.describe('portals management', () => {
     )
   })
 
+  // an agent listing the portals read every ingress redirect: the list gives the address alone when url is selected
+  test('the list gives the address of a portal (url) without its ingress', async () => {
+    const portal = (await orgAdmin.post('/api/portals', { config: { title: 'Org portal', menu: { children: [] } } })).data
+    const { url } = (await orgAdmin.get(`/api/portals/${portal._id}`)).data
+    const list = (await orgAdmin.get('/api/portals', { params: { select: '_id,title,url' } })).data
+    assert.equal(list.results[0].url, url)
+    assert.equal(list.results[0].ingress, undefined)
+    const withIngress = (await orgAdmin.get('/api/portals', { params: { select: '_id,url,ingress' } })).data
+    assert.equal(withIngress.results[0].url, url)
+  })
+
+  // the list asks the same role as reading a portal by its id (getPortal): admin or contrib of the account
+  test('a contributor lists and reads the portals of the account, cannot create one nor list the reference portals', async () => {
+    const portal = (await orgAdmin.post('/api/portals', { config: { title: 'Org portal', menu: { children: [] } } })).data
+    const list = (await orgContrib.get('/api/portals')).data
+    assert.deepEqual(list.results.map((p: any) => p._id), [portal._id])
+    assert.equal((await orgContrib.get(`/api/portals/${portal._id}`)).status, 200)
+    await assert.rejects(orgContrib.post('/api/portals', { config: { title: 'By contrib', menu: { children: [] } } }), (err: any) => err.status === 403)
+    await assert.rejects(orgContrib.get('/api/portals', { params: { isReference: 'true' } }), (err: any) => err.status === 403)
+    await assert.rejects(orgUser.get('/api/portals'), (err: any) => err.status === 403)
+  })
+
+  test('a portal read by its id gives its public address', async () => {
+    const portal = (await orgAdmin.post('/api/portals', { config: { title: 'Org portal', menu: { children: [] } } })).data
+    const read = (await orgAdmin.get(`/api/portals/${portal._id}`)).data
+    const publicInfo = (await orgAdmin.get(`/api/portals/${portal._id}/public`)).data
+    assert.ok(read.url.includes(portal._id), read.url)
+    assert.equal(read.url, publicInfo.url)
+  })
+
   test('dept admin lists org-root portal when their department is in contributorDepartments', async () => {
     const sharedPortal = (await orgAdmin.post('/api/portals', { config: { title: 'Shared', menu: { children: [] } } })).data
     await orgAdmin.patch(`/api/portals/${sharedPortal._id}`, { contributorDepartments: ['dep1'] })
@@ -79,7 +112,7 @@ test.describe('portals management', () => {
     await orgAdmin.patch(`/api/portals/${sharedPortal._id}`, { contributorDepartments: ['dep1'] })
     const ownPortal = (await deptAdmin.post('/api/portals', { config: { title: 'Own', menu: { children: [] } } })).data
 
-    const list = (await deptAdmin.get('/api/portals', { params: { owner: 'organization:test_org1:dep1' } })).data
+    const list = (await deptAdmin.get('/api/portals', { params: { owner: 'organization:test_portals_org1:dep1' } })).data
     const ids = list.results.map((p: any) => p._id)
     assert.ok(!ids.includes(sharedPortal._id), 'contribute-only portal should be hidden with owner filter')
     assert.ok(ids.includes(ownPortal._id), 'own dept portal should still be visible')

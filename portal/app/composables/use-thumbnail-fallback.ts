@@ -8,10 +8,9 @@ const failedUrls = new Set<string>()
 
 /**
  * Walks `candidates` in order, moving on as soon as the browser reports the current
- * one failed. `background-image` emits no error event, so the left location has to
- * feed this from a hidden `<img>` probe, passed as `probe` so its state can be checked
- * on mount: it is in the server html with its src, and a fast failure fires its error
- * event before hydration attaches the listener.
+ * one failed. The left location's plain `<img>` is passed as `probe` so its state can be
+ * checked on mount: it is in the server html with its src, and a fast failure fires its
+ * error event before hydration attaches the listener.
  */
 export function useThumbnailFallback (candidates: Ref<string[]>, probe?: Ref<HTMLImageElement | null>) {
   const index = ref(0)

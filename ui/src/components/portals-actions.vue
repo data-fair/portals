@@ -5,8 +5,8 @@
       <v-list-item link>
         <template #prepend>
           <v-icon
-            color="primary"
             :icon="mdiPlusCircle"
+            color="primary"
           />
         </template>
         {{ t('createNewPortal') }}
@@ -18,8 +18,8 @@
       <v-list-item link>
         <template #prepend>
           <v-icon
-            color="primary"
             :icon="mdiFormatFont"
+            color="primary"
           />
         </template>
         {{ t('manageFontAssets') }}
@@ -42,26 +42,12 @@
     <v-switch
       v-if="session.user.value.adminMode"
       v-model="showAll"
+      :label="t('showAllPortals')"
       color="admin"
       class="mx-4 text-admin"
-      :label="t('showAllPortals')"
     />
   </df-navigation-right>
 </template>
-
-<script setup lang="ts">
-import { mdiFormatFont, mdiPlusCircle } from '@mdi/js'
-import dfSearchField from '@data-fair/lib-vuetify/search-field.vue'
-import dfNavigationRight from '@data-fair/lib-vuetify/navigation-right.vue'
-
-const { t } = useI18n()
-const session = useSessionAuthenticated()
-
-const search = defineModel('search', { type: String, default: '' })
-const sort = defineModel('sort', { type: String, default: 'createdAt:-1' })
-const showAll = defineModel('showAll', { type: Boolean, default: false })
-
-</script>
 
 <i18n lang="yaml">
   en:
@@ -75,3 +61,15 @@ const showAll = defineModel('showAll', { type: Boolean, default: false })
     manageFontAssets: Gérer les polices de caractères
 
 </i18n>
+
+<script setup lang="ts">
+import { mdiFormatFont, mdiPlusCircle } from '@mdi/js'
+
+const { t } = useI18n()
+const session = useSessionAuthenticated()
+
+const search = defineModel('search', { type: String, default: '' })
+const sort = defineModel('sort', { type: String, default: 'createdAt:-1' })
+const showAll = defineModel('showAll', { type: Boolean, default: false })
+
+</script>

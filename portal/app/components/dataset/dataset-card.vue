@@ -9,8 +9,8 @@
       :elevation="hoverFx.elevation(isHovering, cardConfig.elevation ?? portalConfig.defaults?.elevation)"
       :color="hoverFx.background(isHovering)"
       :rounded="cardConfig.rounded ?? portalConfig.defaults?.rounded"
-      class="h-100 d-flex flex-column"
       :style="hoverFx.rootStyle(isHovering)"
+      class="h-100 d-flex flex-column"
       link
     >
       <!-- no link in preview -->
@@ -30,26 +30,21 @@
       >
         <!-- Thumbnail (Left Location) -->
         <!-- On mobile, always use top location -->
-        <template v-if="cardConfig.thumbnail?.show && cardConfig.thumbnail?.location === 'left' && !$vuetify.display.smAndDown">
+        <template v-if="thumbnail.show && thumbnail.location === 'left' && !$vuetify.display.smAndDown">
           <v-col
             cols="4"
             class="overflow-hidden"
           >
-            <template v-if="currentThumbnailUrl">
-              <div
-                aria-hidden="true"
-                :style="[leftThumbnailStyle, hoverFx.imageStyle(isHovering)]"
-              />
-              <!-- background-image emits no error event, this hidden probe drives the fallback -->
-              <img
-                ref="thumbnailProbe"
-                :src="currentThumbnailUrl"
-                class="d-none"
-                alt=""
-                aria-hidden="true"
-                @error="onThumbnailError"
-              >
-            </template>
+            <img
+              v-if="currentThumbnailUrl"
+              ref="leftThumbnail"
+              :src="currentThumbnailUrl"
+              :style="[leftThumbnailStyle, hoverFx.imageStyle(isHovering)]"
+              class="d-block"
+              alt=""
+              aria-hidden="true"
+              @error="onThumbnailError"
+            >
           </v-col>
           <v-divider vertical />
         </template>
@@ -65,45 +60,45 @@
         >
           <!-- Thumbnail (Top Location) -->
           <div
-            v-if="cardConfig.thumbnail?.show && (cardConfig.thumbnail?.location === 'top' || (cardConfig.thumbnail?.location === 'left' && $vuetify.display.smAndDown)) && currentThumbnailUrl"
+            v-if="thumbnail.show && (thumbnail.location === 'top' || (thumbnail.location === 'left' && $vuetify.display.smAndDown)) && currentThumbnailUrl"
             aria-hidden="true"
             class="flex-grow-0 overflow-hidden"
           >
             <v-img
               :src="currentThumbnailUrl"
-              :cover="cardConfig.thumbnail.crop"
+              :cover="thumbnail.crop"
+              :style="hoverFx.imageStyle(isHovering)"
               height="170"
               alt=""
-              :style="hoverFx.imageStyle(isHovering)"
               @error="onThumbnailError"
             />
           </div>
 
           <card-hover-title
             :title="dataset.title"
-            :lines-count="cardConfig.titleLinesCount"
+            :lines-count="cardConfig.titleLinesCount ?? 2"
             :hover-fx="hoverFx"
             :is-hovering="isHovering"
           />
 
           <!-- Thumbnail (Center Location) -->
           <div
-            v-if="cardConfig.thumbnail?.show && cardConfig.thumbnail?.location === 'center' && currentThumbnailUrl"
+            v-if="thumbnail.show && thumbnail.location === 'center' && currentThumbnailUrl"
             aria-hidden="true"
             class="flex-grow-0 overflow-hidden"
           >
             <v-img
               :src="currentThumbnailUrl"
-              :cover="cardConfig.thumbnail.crop"
+              :cover="thumbnail.crop"
+              :style="hoverFx.imageStyle(isHovering)"
               height="170"
               alt=""
-              :style="hoverFx.imageStyle(isHovering)"
               @error="onThumbnailError"
             />
           </div>
 
           <v-card-text
-            v-if="(cardConfig.showSummary || (cardConfig.thumbnail?.show && cardConfig.thumbnail?.useSummary && cardConfig.thumbnail?.location === 'center' && !currentThumbnailUrl)) && dataset.summary?.length"
+            v-if="((cardConfig.showSummary ?? true) || (thumbnail.show && thumbnail.useSummary && thumbnail.location === 'center' && !currentThumbnailUrl)) && dataset.summary?.length"
             class="pb-0"
           >
             {{ dataset.summary }}
@@ -145,6 +140,19 @@
             </span>
           </div>
 
+          <!-- Metadata quality -->
+          <div
+            v-if="cardConfig.showMetadataQuality && dataset.completeness"
+            class="d-flex align-center ga-2 px-4 mt-2 text-body-medium"
+          >
+            {{ t('metadataQuality') }}
+            <dataset-quality-bar
+              :score="dataset.completeness.score"
+              class="flex-grow-1"
+              style="max-width: 160px"
+            />
+          </div>
+
           <!-- Owner / Updated At -->
           <!-- the separator leads the date and sits in the clipped negative margin when the date starts a line -->
           <div
@@ -156,7 +164,7 @@
                 <card-owner
                   v-if="showOwner"
                   :owner="dataset.owner"
-                  :display="cardConfig.ownerDisplay"
+                  :display="ownerDisplay"
                   class="ms-5"
                 />
                 <span
@@ -167,7 +175,7 @@
                     class="text-center flex-shrink-0"
                     style="width: 20px"
                     aria-hidden="true"
-                  >{{ cardConfig.ownerDisplay === 'avatarName' ? '·' : '' }}</span>
+                  >{{ ownerDisplay === 'avatarName' ? '·' : '' }}</span>
                   {{ t('updatedAt') }} {{ dayjs(dataset.modified || dataset.dataUpdatedAt || dataset.updatedAt).format('L') }}
                 </span>
               </div>
@@ -179,7 +187,7 @@
           />
 
           <!-- Actions (Bottom Location) -->
-          <template v-if="(cardConfig.actionsLocation === 'bottom' || (cardConfig.actionsLocation === 'right' && $vuetify.display.smAndDown)) && !dataset.isMetaOnly">
+          <template v-if="(actionsLocation === 'bottom' || (actionsLocation === 'right' && $vuetify.display.smAndDown)) && !dataset.isMetaOnly">
             <v-divider />
             <!--
               ga-0 => remove default v-card-actions gap between action buttons
@@ -221,7 +229,7 @@
         </v-col>
 
         <!-- Actions (Right Location) -->
-        <template v-if="cardConfig.actionsLocation === 'right' && !$vuetify.display.smAndDown && !dataset.isMetaOnly">
+        <template v-if="actionsLocation === 'right' && !$vuetify.display.smAndDown && !dataset.isMetaOnly">
           <v-divider vertical />
           <!--
             cols=auto => fit column width to largest button
@@ -268,6 +276,41 @@
   </v-hover>
 </template>
 
+<i18n lang="yaml">
+  en:
+    updatedAt: Updated at
+    metadataQuality: Metadata completeness score
+    contentTypes:
+      metadata: Metadata
+      data: Data
+      applications: Visualizations
+    text:
+      table: Table
+      map: Map
+      api: API
+    tooltip:
+      table: Open the table view in full page
+      map: Open the map view in full page
+      api: Open the API documentation in full page
+
+  fr:
+    updatedAt: Mis à jour le
+    metadataQuality: Score de complétion des métadonnées
+    contentTypes:
+      metadata: Métadonnées
+      data: Données
+      applications: Visualisations
+    text:
+      table: Tableau
+      map: Carte
+      api: API
+    tooltip:
+      table: Ouvrir la vue tableau en pleine page
+      map: Ouvrir la vue carte en pleine page
+      api: Ouvrir la documentation d'API en pleine page
+
+</i18n>
+
 <script setup lang="ts">
 import type { Dataset } from '#api/types/index.ts'
 import type { DatasetCard } from '#api/types/portal/index.js'
@@ -285,6 +328,9 @@ const { dayjs } = useLocaleDayjs()
 const getPageImageSrc = usePageImageSrc()
 const getPortalImageSrc = usePortalImageSrc()
 const hoverFx = useHoverConfig(() => cardConfig.hover)
+const thumbnail = computed(() => ({ show: true, location: 'center', crop: true, ...cardConfig.thumbnail }))
+const actionsLocation = computed(() => cardConfig.actionsLocation ?? 'bottom')
+const ownerDisplay = computed(() => cardConfig.ownerDisplay ?? 'avatar')
 
 const candidates = computed(() => datasetThumbnailCandidates(
   dataset,
@@ -294,7 +340,7 @@ const candidates = computed(() => datasetThumbnailCandidates(
   isPortalConfig ? getPortalImageSrc : getPageImageSrc
 ))
 
-const showOwner = computed(() => !!cardConfig.ownerDisplay && cardConfig.ownerDisplay !== 'none')
+const showOwner = computed(() => ownerDisplay.value !== 'none')
 
 const contentTypes = computed(() => [
   { key: 'metadata', icon: mdiInformationOutline },
@@ -302,53 +348,16 @@ const contentTypes = computed(() => [
   ...(dataset.extras?.applications?.length ? [{ key: 'applications', icon: mdiChartBar }] : [])
 ])
 
-const thumbnailProbe = useTemplateRef('thumbnailProbe')
-const { currentThumbnailUrl, onThumbnailError } = useThumbnailFallback(candidates, thumbnailProbe)
+const leftThumbnail = useTemplateRef('leftThumbnail')
+const { currentThumbnailUrl, onThumbnailError } = useThumbnailFallback(candidates, leftThumbnail)
 
-// Set thumbnail in background for left location to cover full height of the card
-const leftThumbnailStyle = computed(() => {
-  if (!currentThumbnailUrl.value) return undefined
-  return {
-    backgroundImage: `url("${currentThumbnailUrl.value}")`,
-    backgroundSize: cardConfig.thumbnail?.crop ? 'cover' : 'contain',
-    backgroundPosition: 'center',
-    backgroundRepeat: 'no-repeat',
-    minHeight: '200px',
-    height: '100%'
-  }
-})
+// fills the column whatever the card height, the image is cropped or letterboxed inside it
+const leftThumbnailStyle = computed(() => ({
+  width: '100%',
+  height: '100%',
+  minHeight: '200px',
+  objectFit: thumbnail.value.crop ? 'cover' : 'contain',
+  objectPosition: 'center'
+}) as const)
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    updatedAt: Updated at
-    contentTypes:
-      metadata: Metadata
-      data: Data
-      applications: Visualizations
-    text:
-      table: Table
-      map: Map
-      api: API
-    tooltip:
-      table: Open the table view in full page
-      map: Open the map view in full page
-      api: Open the API documentation in full page
-
-  fr:
-    updatedAt: Mis à jour le
-    contentTypes:
-      metadata: Métadonnées
-      data: Données
-      applications: Visualisations
-    text:
-      table: Tableau
-      map: Carte
-      api: API
-    tooltip:
-      table: Ouvrir la vue tableau en pleine page
-      map: Ouvrir la vue carte en pleine page
-      api: Ouvrir la documentation d'API en pleine page
-
-</i18n>

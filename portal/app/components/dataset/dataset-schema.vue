@@ -16,6 +16,17 @@
   </layout-preview>
 </template>
 
+<i18n lang="yaml">
+  en:
+    title: Field description
+    text: Schema
+    tooltip: Open the field description in a dialog
+  fr:
+    title: Description des champs
+    text: Schéma
+    tooltip: Ouvrir la description des champs dans une boîte de dialogue
+</i18n>
+
 <script setup lang="ts">
 import { mdiViewList } from '@mdi/js'
 
@@ -29,14 +40,3 @@ const { dataset } = defineProps<{
 const { t } = useI18n()
 const { portalConfig } = usePortalStore()
 </script>
-
-<i18n lang="yaml">
-  en:
-    title: Field description
-    text: Schema
-    tooltip: Open the field description in a dialog
-  fr:
-    title: Description des champs
-    text: Schéma
-    tooltip: Ouvrir la description des champs dans une boîte de dialogue
-</i18n>

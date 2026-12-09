@@ -1,16 +1,17 @@
 /**
  * Performance profiling seed for the edit-config page.
  *
- * This is NOT a regular test — it's a Playwright seed file used with the
- * Playwright MCP tools to set up a browser session for interactive performance
- * profiling of the page editor (edit-config).
+ * This is NOT a regular test — it's a Playwright seed file that sets up a
+ * browser session for interactive performance profiling of the page editor
+ * (edit-config).
  *
- * Usage with Playwright MCP (.mcp.json sets PERF_SEED=1, which declares the perf-seed project):
- *   generator_setup_page({ seedFile: 'tests/perf-seed.ts', project: 'perf-seed' })
+ * Usage (PERF_SEED=1 declares the perf-seed project):
+ *   PERF_SEED=1 npx playwright test --project=perf-seed --headed --debug
  *
- * Then use browser_evaluate to inject profiling instrumentation (Long Task
- * observer, performance.mark/measure) and interact with the page to measure
- * rendering costs.
+ * Step to the last line in the inspector and stay paused there, then inject
+ * profiling instrumentation from the browser's devtools (Long Task observer,
+ * performance.mark/measure) and interact with the page to measure rendering
+ * costs.
  *
  * Background:
  *   The edit-config page uses VJSF with a complex oneOf schema (38 element
@@ -32,7 +33,7 @@
 import { test, expect } from './fixtures/login.ts'
 import { axiosAuth, clean } from './support/axios.ts'
 
-const user1 = await axiosAuth('test_admin@test.com')
+const user1 = await axiosAuth('test_portals_admin@test.com')
 
 test('perf profiling seed', async ({ page, goToWithAuth }) => {
   await clean()
@@ -50,7 +51,7 @@ test('perf profiling seed', async ({ page, goToWithAuth }) => {
     owner: portal.owner
   })).data
 
-  await goToWithAuth(`/portals-manager/pages/${createdPage._id}/edit-config`, 'test_admin')
+  await goToWithAuth(`/portals-manager/pages/${createdPage._id}/edit-config`, 'test_portals_admin')
 
   // the VJSF form is rendered
   await expect(page.getByLabel('Titre')).toBeVisible({ timeout: 30_000 })

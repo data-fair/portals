@@ -7,16 +7,10 @@
   <d-frame-wrapper
     :iframe-title="t('organization')"
     :src="`/simple-directory/organization/${session.account.value.id}?redirect=${encodeURIComponent(origin + '/me/account')}&main_redirect=${encodeURIComponent(origin + '/data-fair')}`"
+    class="fill-height"
+    resize="no"
   />
 </template>
-
-<script setup lang="ts">
-const session = useSessionAuthenticated()
-const { origin } = useRequestURL()
-const { t } = useI18n()
-useNavigationStore().clearBreadcrumbs()
-useHead({ title: t('organization') })
-</script>
 
 <i18n lang="yaml">
   en:
@@ -24,3 +18,11 @@ useHead({ title: t('organization') })
   fr:
     organization: Mon organisation
 </i18n>
+
+<script setup lang="ts">
+const session = useSessionAuthenticated()
+const { origin } = useRequestURL()
+const { t } = useI18n()
+useNavigationStore().setBreadcrumbs([{ title: t('organization') }])
+useHead({ title: t('organization') })
+</script>

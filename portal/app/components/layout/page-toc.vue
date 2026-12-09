@@ -3,20 +3,20 @@
     <template v-if="lgAndUp && !isFluid">
       <!-- Empty left drawer to keep the content centered -->
       <v-navigation-drawer
+        :style="{ top: `${appBarBottom}px` }"
         aria-hidden="true"
         color="transparent"
         location="left"
         tag="div"
-        :style="{ top: `${appBarBottom}px` }"
         permanent
         floating
       />
 
       <v-navigation-drawer
         :aria-label="t('tableOfContents')"
+        :style="{ top: `${appBarBottom}px` }"
         color="transparent"
         location="right"
-        :style="{ top: `${appBarBottom}px` }"
         permanent
         floating
       >
@@ -36,17 +36,17 @@
     <!-- Smaller screens / full-width pages: the table of contents collapses into a menu -->
     <v-fab
       v-else
+      :style="{ top: `${appBarBottom}px` }"
       size="small"
       color="primary"
       location="top right"
-      :style="{ top: `${appBarBottom}px` }"
       app
       icon
     >
       <v-icon :icon="mdiTableOfContents" />
       <v-menu
-        activator="parent"
         :close-on-content-click="false"
+        activator="parent"
       >
         <v-card
           max-width="340"
@@ -62,6 +62,13 @@
     </v-fab>
   </template>
 </template>
+
+<i18n lang="yaml">
+en:
+  tableOfContents: Table of contents
+fr:
+  tableOfContents: Sommaire
+</i18n>
 
 <script setup lang="ts">
 import { useDisplay } from 'vuetify'
@@ -141,10 +148,3 @@ const goToSection = (id: string) => {
 }
 
 </script>
-
-<i18n lang="yaml">
-fr:
-  tableOfContents: Sommaire
-en:
-  tableOfContents: Table of contents
-</i18n>

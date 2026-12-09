@@ -1,14 +1,15 @@
 import { test } from '../../fixtures/login.ts'
 import assert from 'node:assert/strict'
 import { MongoClient } from 'mongodb'
+import { mongoUrl } from '../../support/mongo.ts'
 import { axios, axiosAuth, clean } from '../../support/axios.ts'
 import { nhiSession } from '../../support/nhi.ts'
 import { dataFairUrl, publicationSite } from '../../support/data-fair.ts'
 
-const orgAdmin = await axiosAuth({ email: 'test_admin@test.com', org: 'test_org1' })
-const orgContrib = await axiosAuth({ email: 'test_contrib@test.com', org: 'test_org1' })
-const depAdmin = await axiosAuth({ email: 'test_admin_dep@test.com', org: 'test_org1', dep: 'dep1' })
-const outsider = await axiosAuth('test_alone@test.com')
+const orgAdmin = await axiosAuth({ email: 'test_portals_admin@test.com', org: 'test_portals_org1' })
+const orgContrib = await axiosAuth({ email: 'test_portals_contrib@test.com', org: 'test_portals_org1' })
+const depAdmin = await axiosAuth({ email: 'test_portals_admin_dep@test.com', org: 'test_portals_org1', dep: 'dep1' })
+const outsider = await axiosAuth('test_portals_alone@test.com')
 
 const baseHost = `${process.env.DEV_HOST}:${process.env.NGINX_PORT}`
 
@@ -45,7 +46,7 @@ const seed = async (ax = orgAdmin, title = 'Preview page') => {
 
 // the ingress of a portal points at a closed port: the render of its public host fails at once
 const setIngressUrl = async (portalId: string, url: string) => {
-  const client = await MongoClient.connect(`mongodb://localhost:${process.env.MONGO_PORT}/data-fair-portals-development`)
+  const client = await MongoClient.connect(mongoUrl)
   try {
     await client.db().collection('portals').updateOne({ _id: portalId as any }, { $set: { ingress: { url } } })
   } finally {
@@ -69,16 +70,39 @@ test.describe('GET /pages/:id/preview', () => {
     assert.equal(await statusOf(outsider.get(`/api/pages/${page._id}/preview`)), 403)
   })
 
-  test('refuses a portal the page is not attached to', async () => {
+  test('refuses a portal of another owner, and the published page on a portal it is not attached to', async () => {
     const { page } = await seed()
+    const foreign = (await outsider.post('/api/portals', { config: { title: 'Foreign', menu: { children: [] } } })).data
+    assert.equal(await statusOf(orgAdmin.get(`/api/pages/${page._id}/preview`, { params: { portal: foreign._id } })), 400)
     const other = (await orgAdmin.post('/api/portals', { config: { title: 'Other', menu: { children: [] } } })).data
-    assert.equal(await statusOf(orgAdmin.get(`/api/pages/${page._id}/preview`, { params: { portal: other._id } })), 400)
+    assert.equal(await statusOf(orgAdmin.get(`/api/pages/${page._id}/preview`, { params: { portal: other._id, draft: false } })), 400)
     assert.equal(await statusOf(orgAdmin.get(`/api/pages/${page._id}/preview`, { params: { draft: 'maybe' } })), 400)
   })
 
-  test('a page attached to no portal cannot be previewed', async () => {
+  test('a page of an owner without any portal cannot be previewed', async () => {
     const page = (await orgAdmin.post('/api/pages', { type: 'generic', config: { title: 'Alone', elements: [], genericMetadata: { slug: 'alone' } } })).data
-    assert.equal(await statusOf(orgAdmin.get(`/api/pages/${page._id}/preview`)), 400)
+    const res = await orgAdmin.get(`/api/pages/${page._id}/preview`).catch(err => err)
+    assert.equal(res.status, 400)
+    assert.match(String(res.data), /no portal/)
+  })
+
+  test('the published page of a page attached to no portal cannot be previewed', async () => {
+    await orgAdmin.post('/api/portals', { config: { title: 'P', menu: { children: [] } } })
+    const page = (await orgAdmin.post('/api/pages', { type: 'generic', config: { title: 'Alone', elements: [], genericMetadata: { slug: 'alone' } } })).data
+    assert.equal(await statusOf(orgAdmin.get(`/api/pages/${page._id}/preview`, { params: { draft: false } })), 400)
+  })
+
+  test('the draft of a page attached to no portal renders with the theme of a portal of its owner', async () => {
+    skipUnlessRenderable()
+    const portal = (await orgAdmin.post('/api/portals', { config: { title: 'P', menu: { children: [] } } })).data
+    // a pages:write session: it can neither attach the page to a portal nor request it on one
+    const writer = await nhiSession('pages:write portals:read')
+    const page = (await writer.bearerAx.post('/api/pages', { type: 'generic', config: { title: 'Alone', elements: [], genericMetadata: { slug: 'alone' } } })).data
+    await writer.bearerAx.patch(`/api/pages/${page._id}`, { draftConfig: { title: 'Alone', elements: [{ type: 'text', content: 'Brouillon sans portail.' }], genericMetadata: { slug: 'alone' } } })
+    const res = await writer.bearerAx.get(`/api/pages/${page._id}/preview`)
+    assert.equal(res.status, 200)
+    assert.equal(res.data.report.url, `http://${baseHost}/portals-manager/pages/${page._id}/preview?portal=${portal._id}`)
+    assert.match(res.data.text, /Brouillon sans portail/)
   })
 
   test('renders the draft of the page as the editor previews it', async () => {
@@ -107,6 +131,24 @@ test.describe('GET /pages/:id/preview', () => {
     assert.ok(res.data.report.url.endsWith('/pages/preview-page'), res.data.report.url)
     assert.match(res.data.text, /Un texte\./)
     assert.doesNotMatch(res.data.text, /Texte du brouillon/)
+  })
+
+  test('anonymous is refused on a draft, and must be a boolean', async () => {
+    const { page } = await seed()
+    assert.equal(await statusOf(orgAdmin.get(`/api/pages/${page._id}/preview`, { params: { anonymous: true } })), 400)
+    assert.equal(await statusOf(orgAdmin.get(`/api/pages/${page._id}/preview`, { params: { draft: false, anonymous: 'yes' } })), 400)
+  })
+
+  test('renders the published page as an anonymous visitor with anonymous=true', async () => {
+    skipUnlessRenderable()
+    const { page } = await seed()
+    const signedIn = await orgAdmin.get(`/api/pages/${page._id}/preview`, { params: { draft: false } })
+    const anonymous = await orgAdmin.get(`/api/pages/${page._id}/preview`, { params: { draft: false, anonymous: true } })
+    assert.equal(anonymous.status, 200)
+    assert.match(anonymous.data.text, /Un texte\./)
+    // the header offers to log in to an anonymous visitor only
+    assert.match(anonymous.data.text, /Se connecter/)
+    assert.doesNotMatch(signedIn.data.text, /Se connecter/)
   })
 
   test('a healthy published page renders without console errors, chat on and no favicon', async () => {
@@ -143,8 +185,11 @@ test.describe('GET /pages/:id/preview', () => {
   test('a pages:read session renders a page embedding a private application', async () => {
     skipUnlessRenderable()
     const { portal } = await seed()
-    // the application is private: only the permissions of the account read it, not the scopes of the session
-    const app = (await orgAdmin.post(`${dataFairUrl}/api/v1/applications`, { url: 'https://cdn.jsdelivr.net/npm/@data-fair/app-charts@1/dist/', title: 'Private app' })).data
+    // the application is private: only the permissions of the account read it, not the scopes of the session.
+    // Its base application is any public one of data-fair (they depend on its configuration): none is registered here
+    const baseApps = (await orgAdmin.get(`${dataFairUrl}/api/v1/base-applications`, { params: { size: 1 } })).data.results
+    assert.ok(baseApps.length, 'data-fair serves no public base application')
+    const app = (await orgAdmin.post(`${dataFairUrl}/api/v1/applications`, { url: baseApps[0].url, title: 'Private app' })).data
     try {
       await orgAdmin.patch(`${dataFairUrl}/api/v1/applications/${app.id}`, { publicationSites: [publicationSite(portal._id)] })
       const page = (await orgAdmin.post('/api/pages', {

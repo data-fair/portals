@@ -27,7 +27,7 @@
       <v-row>
         <!-- Application image and description -->
         <v-col
-          :md="portalConfig.applications.page.metadata?.location === 'right' ? 8 : 12"
+          :md="(portalConfig.applications.page.metadata?.location ?? 'right') === 'right' ? 8 : 12"
           cols="12"
         >
           <v-img
@@ -46,8 +46,8 @@
 
         <!-- Metadata -->
         <v-col
-          :md="portalConfig.applications.page.metadata?.location === 'right' ? 4 : 12"
-          :class="portalConfig.applications.page.metadata?.location === 'top' ? 'order-md-first' : 'order-md-1'"
+          :md="(portalConfig.applications.page.metadata?.location ?? 'right') === 'right' ? 4 : 12"
+          :class="(portalConfig.applications.page.metadata?.location ?? 'right') === 'top' ? 'order-md-first' : 'order-md-1'"
           cols="12"
         >
           <application-metadata
@@ -68,7 +68,7 @@
 
       <!-- Datasets section -->
       <template
-        v-if="portalConfig.applications.page.datasets?.display && portalConfig.applications.page.datasets?.display !== 'none' && datasets.length"
+        v-if="(portalConfig.applications.page.datasets?.display ?? 'card') !== 'none' && datasets.length"
       >
         <page-element-title
           :element="{
@@ -84,7 +84,7 @@
           <v-col
             v-for="(dataset, i) in datasetsFetch.data.value?.results"
             :key="i"
-            :md="12 / (portalConfig.applications.page.datasets.columns || 3)"
+            :md="12 / (portalConfig.applications.page.datasets?.columns || 2)"
             cols="12"
           >
             <dataset-card
@@ -115,6 +115,21 @@
   </layout-page>
 </template>
 
+<i18n lang="yaml">
+  en:
+    application: Application
+    applicationNotFound: The requested application was not found
+    applicationError: An error occurred while loading the application
+    backToApplications: Go to applications catalog
+    datasetsUsed: Dataset used | Dataset used | Datasets used
+  fr:
+    application: Visualisation
+    applicationNotFound: La visualisation demandée n'a pas été trouvée
+    applicationError: Une erreur est survenue lors du chargement de la visualisation
+    backToApplications: Aller au catalogue de visualisations
+    datasetsUsed: Jeu de données utilisé | Jeu de données utilisé | Jeux de données utilisés
+</i18n>
+
 <script setup lang="ts">
 import type { Application, Dataset } from '#api/types/index.ts'
 import type { HeadingTag } from '#api/types/page-elements/index.ts'
@@ -128,7 +143,7 @@ type BreadcrumbItem = NonNullable<VBreadcrumbs['$props']['items']>[number]
 const { t } = useI18n()
 const route = useRoute<'/applications/[ref]'>()
 const { portal, portalConfig } = usePortalStore()
-const headerHasTitle = computed(() => !!(portalConfig.value.header?.show && portalConfig.value.header?.showTitle))
+const headerHasTitle = computed(() => !!((portalConfig.value.header?.show ?? true) && (portalConfig.value.header?.showTitle ?? true)))
 const mainTitleTag = computed<HeadingTag>(() => headerHasTitle.value ? 'h2' : 'h1')
 const sectionTitleTag = computed<HeadingTag>(() => headerHasTitle.value ? 'h3' : 'h2')
 const { setBreadcrumbs, annotateLinks } = useNavigationStore()
@@ -152,7 +167,7 @@ const datasetsUrl = computed(() => {
   const datasetsIds = appConfigFetch.data.value?.datasets?.map(d => d.id || d.href.split('/').pop())
   if (!datasetsIds || datasetsIds.length === 0) return ''
   return withQuery('/data-fair/api/v1/datasets', {
-    select: 'id,slug,title,summary,description,updatedAt,dataUpdatedAt,modified,extras,bbox,topics,keywords,image,isMetaOnly,owner,-userPermissions',
+    select: 'id,slug,title,summary,description,updatedAt,dataUpdatedAt,modified,extras,bbox,topics,keywords,image,isMetaOnly,owner,completeness,-userPermissions',
     size: 100,
     html: 'vuetify',
     ids: datasetsIds.join(','),
@@ -186,9 +201,9 @@ const errorTitle = computed(() => {
 
 const thumbnailUrl = computed(() => {
   const cardConfig = portalConfig.value.applications.card
-  if (!cardConfig.thumbnail?.show || !application.value) return undefined
+  if (!(cardConfig.thumbnail?.show ?? true) || !application.value) return undefined
   if (application.value.image) return application.value.image
-  if (cardConfig.thumbnail.useTopic && application.value.topics?.[0]?.id) {
+  if (cardConfig.thumbnail?.useTopic && application.value.topics?.[0]?.id) {
     const topicConfig = portalConfig.value.topics?.find((t) => t.id === application.value!.topics![0]!.id)
     if (topicConfig?.thumbnail) return getPortalImageSrc(topicConfig.thumbnail, false)
   }
@@ -234,18 +249,3 @@ useJsonLd(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    application: Application
-    applicationNotFound: The requested application was not found
-    applicationError: An error occurred while loading the application
-    backToApplications: Go to applications catalog
-    datasetsUsed: Dataset used | Dataset used | Datasets used
-  fr:
-    application: Visualisation
-    applicationNotFound: La visualisation demandée n'a pas été trouvée
-    applicationError: Une erreur est survenue lors du chargement de la visualisation
-    backToApplications: Aller au catalogue de visualisations
-    datasetsUsed: Jeu de données utilisé | Jeu de données utilisé | Jeux de données utilisés
-</i18n>

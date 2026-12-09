@@ -21,8 +21,8 @@
       class="h-100"
     >
       <v-container
-        fluid
         class="pa-0 h-100"
+        fluid
       >
         <d-frame-wrapper
           :iframe-title="t('apiDoc')"
@@ -34,6 +34,17 @@
     </div>
   </v-main>
 </template>
+
+<i18n lang="yaml">
+  en:
+    dataset: Datasets
+    apiDoc: Catalog API Documentation
+    apiDocDescription: API documentation for developers wishing to explore or harvest the data catalog.
+  fr:
+    dataset: Jeux de données
+    apiDoc: Documentation de l'API du catalogue
+    apiDocDescription: Documentation de l'API à destination de développeurs souhaitant explorer ou moissonner le catalogue de données.
+</i18n>
 
 <script setup lang="ts">
 definePageMeta({ layout: 'full' })
@@ -71,14 +82,3 @@ usePageSeo({
   description: t('apiDocDescription')
 })
 </script>
-
-<i18n lang="yaml">
-  en:
-    dataset: Datasets
-    apiDoc: Catalog API Documentation
-    apiDocDescription: API documentation for developers wishing to explore or harvest the data catalog.
-  fr:
-    dataset: Jeux de données
-    apiDoc: Documentation de l'API du catalogue
-    apiDocDescription: Documentation de l'API à destination de développeurs souhaitant explorer ou moissonner le catalogue de données.
-</i18n>

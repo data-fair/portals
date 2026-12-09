@@ -56,35 +56,11 @@
         </v-tabs-window-item>
       </v-tabs-window>
     </v-card>
-    <navigation-right>
+    <df-navigation-right>
       <page-actions />
-    </navigation-right>
+    </df-navigation-right>
   </v-container>
 </template>
-
-<script lang="ts" setup>
-import NavigationRight from '@data-fair/lib-vuetify/navigation-right.vue'
-import { useAgentState } from '@data-fair/lib-vue-agents'
-import { usePagePublicationAgentState } from '~/composables/use-page-publication-agent-state'
-import { pageViewGuidance } from '~/utils/agent-editor-guidance'
-
-const { t } = useI18n()
-const { pageFetch } = usePageStore()
-usePagePublicationAgentState()
-// what this screen is and where the page is edited (the « Éditer le brouillon » action, edit-config)
-const route = useRoute<'/pages/[pageId]/'>()
-useAgentState('page-view', pageViewGuidance(route.params.pageId))
-const tab = useStringSearchParam('tab', { default: 'preview' })
-
-watch(pageFetch.data, (page) => {
-  if (!page) return
-  setBreadcrumbs([
-    { text: t('pages'), to: '/pages' },
-    { text: page.title }
-  ])
-}, { immediate: true })
-
-</script>
 
 <i18n lang="yaml">
   en:
@@ -118,3 +94,26 @@ watch(pageFetch.data, (page) => {
     yes: Oui
 
 </i18n>
+
+<script lang="ts" setup>
+import { useAgentState } from '@data-fair/lib-vue-agents'
+import { usePagePublicationAgentState } from '~/composables/use-page-publication-agent-state'
+import { pageViewGuidance } from '~/utils/agent-editor-guidance'
+
+const { t } = useI18n()
+const { pageFetch } = usePageStore()
+usePagePublicationAgentState()
+// what this screen is and where the page is edited (the « Éditer le brouillon » action, edit-config)
+const route = useRoute<'/pages/[pageId]/'>()
+useAgentState('page-view', pageViewGuidance(route.params.pageId))
+const tab = useStringSearchParam('tab', { default: 'preview' })
+
+watch(pageFetch.data, (page) => {
+  if (!page) return
+  setBreadcrumbs([
+    { text: t('pages'), to: '/pages' },
+    { text: page.title }
+  ])
+}, { immediate: true })
+
+</script>

@@ -21,6 +21,17 @@
   </v-btn>
 </template>
 
+<i18n lang="yaml">
+  en:
+    account: '{account}'
+    newWindow: New window
+    openAccount: Open @.capitalize:{'account'} profile
+  fr:
+    account: '{account}'
+    newWindow: Nouvelle fenêtre
+    openAccount: Ouvrir le profil @.capitalize:{'account'}
+</i18n>
+
 <script setup lang="ts">
 import type { SocialLinks } from '#api/types/portal'
 import { mdiFacebook, mdiInstagram, mdiLinkedin, mdiVimeo, mdiYoutube } from '@mdi/js'
@@ -73,14 +84,3 @@ const socialPlatforms: Record<
   }
 }
 </script>
-
-<i18n lang="yaml">
-  en:
-    account: '{account}'
-    newWindow: New window
-    openAccount: Open @.capitalize:{'account'} profile
-  fr:
-    account: '{account}'
-    newWindow: Nouvelle fenêtre
-    openAccount: Ouvrir le profil @.capitalize:{'account'}
-</i18n>

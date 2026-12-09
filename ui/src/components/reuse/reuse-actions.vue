@@ -4,8 +4,8 @@
     <v-list-item link>
       <template #prepend>
         <v-icon
-          color="primary"
           :icon="mdiFileEdit"
+          color="primary"
         />
       </template>
       {{ t('editConfig') }}
@@ -20,8 +20,8 @@
   >
     <template #prepend>
       <v-icon
-        color="success"
         :icon="mdiFileReplace"
+        color="success"
       />
     </template>
     {{ t('validateDraft') }}
@@ -42,18 +42,18 @@
       >
         <template #prepend>
           <v-icon
-            color="warning"
             :icon="mdiFileCancel"
+            color="warning"
           />
         </template>
       </v-list-item>
     </template>
     <template #default="{ isActive }">
       <v-card
-        variant="elevated"
         :title="t('cancelingDraft')"
         :text="t('confirmCancelDraft')"
         :loading="cancelDraft.loading.value ? 'warning' : undefined"
+        variant="elevated"
       >
         <v-card-actions>
           <v-spacer />
@@ -64,9 +64,9 @@
             {{ t('no') }}
           </v-btn>
           <v-btn
+            :loading="cancelDraft.loading.value"
             color="warning"
             variant="flat"
-            :loading="cancelDraft.loading.value"
             @click="cancelDraft.execute()"
           >
             {{ t('yes') }}
@@ -81,14 +81,14 @@
 
     <!-- Link to reuse source -->
     <v-list-item
-      rounded
       :href="reuse?.config.link"
       target="_blank"
+      rounded
     >
       <template #prepend>
         <v-icon
-          color="primary"
           :icon="mdiOpenInNew"
+          color="primary"
         />
       </template>
       {{ t('viewReuseLink') }}
@@ -111,8 +111,8 @@
       >
         <template #prepend>
           <v-icon
-            color="warning"
             :icon="mdiAccount"
+            color="warning"
           />
         </template>
         {{ t('changeOwner') }}
@@ -127,19 +127,19 @@
       </v-card-title>
       <v-progress-linear
         v-if="changeOwner.loading.value"
-        indeterminate
         color="warning"
+        indeterminate
       />
       <v-card-text>
-        <owner-pick
+        <df-owner-pick
           v-model="newOwner"
           v-model:ready="ownersReady"
           hide-message
         />
         <v-alert
-          type="warning"
           :title="t('sensitiveOperation')"
           :text="t('changeOwnerWarning')"
+          type="warning"
           variant="outlined"
         />
       </v-card-text>
@@ -152,10 +152,10 @@
           {{ t('cancel') }}
         </v-btn>
         <v-btn
-          color="warning"
-          variant="flat"
           :disabled="!ownersReady"
           :loading="changeOwner.loading.value"
+          color="warning"
+          variant="flat"
           @click="changeOwner.execute()"
         >
           {{ t('confirm') }}
@@ -176,8 +176,8 @@
       >
         <template #prepend>
           <v-icon
-            color="warning"
             :icon="mdiDelete"
+            color="warning"
           />
         </template>
         <!-- Text in slot to prevent wrapping (would be wrapped if in title prop) -->
@@ -186,10 +186,10 @@
     </template>
     <template #default="{ isActive }">
       <v-card
-        variant="elevated"
         :title="t('deletingReuse')"
         :text="t('confirmDeleteReuse', { title: reuse?.config.title })"
         :loading="deleteReuse.loading.value ? 'warning' : undefined"
+        variant="elevated"
       >
         <v-card-actions>
           <v-spacer />
@@ -200,9 +200,9 @@
             {{ t('no') }}
           </v-btn>
           <v-btn
+            :loading="deleteReuse.loading.value"
             color="warning"
             variant="flat"
-            :loading="deleteReuse.loading.value"
             @click="deleteReuse.execute()"
           >
             {{ t('yes') }}
@@ -226,8 +226,8 @@
     >
       <template #prepend>
         <v-icon
-          color="primary"
           :icon="mdiOpenInNew"
+          color="primary"
         />
       </template>
       {{ t('viewOn', { portalTitle: portalsById[portal]?.title }) }}
@@ -244,10 +244,63 @@
   />
 </template>
 
+<i18n lang="yaml">
+  en:
+    cancel: Cancel
+    cancelDraft: Cancel draft
+    cancelingDraft: Canceling draft
+    changeOwner: Change owner
+    changeOwnerWarning: Changing the owner of a reuse may have consequences on permissions.
+    confirm: Confirm
+    confirmCancelDraft: Are you sure you want to cancel the draft? All changes will be lost and cannot be recovered.
+    confirmDeleteReuse: Do you really want to delete the reuse "{title}"? Deletion is permanent and data cannot be recovered.
+    deleteReuse: Delete reuse
+    deletingReuse: Deleting reuse
+    draftCanceled: Draft canceled!
+    draftValidated: Draft validated!
+    editConfig: Edit config
+    errorCancelingDraft: Error while canceling the draft
+    errorChangingOwner: Error while changing the owner
+    errorValidatingDraft: Error while validating the draft
+    no: No
+    ownerChanged: Owner changed!
+    sensitiveOperation: Sensitive operation
+    validateDraft: Validate draft
+    viewReuseLink: View reuse link
+    viewOn: View on {portalTitle}
+    notPublishedOnAnyPortal: This reuse is not published on any portal
+    yes: Yes
+  fr:
+    cancel: Annuler
+    cancelDraft: Annuler le brouillon
+    cancelingDraft: Annulation du brouillon
+    changeOwner: Changer le propriétaire
+    changeOwnerWarning: Changer le propriétaire d'une réutilisation peut avoir des conséquences sur les permissions.
+    confirm: Confirmer
+    confirmCancelDraft: Êtes-vous sûr de vouloir annuler le brouillon ? Tous les changements seront perdus et ne pourront pas être récupérés.
+    confirmDeleteReuse: Voulez-vous vraiment supprimer la réutilisation "{title}" ? La suppression est définitive et les données ne pourront pas être récupérées.
+    deleteReuse: Supprimer la réutilisation
+    deletingReuse: Suppression de la réutilisation
+    draftCanceled: Brouillon annulé !
+    draftValidated: Brouillon validé !
+    editConfig: Éditer la configuration
+    errorCancelingDraft: Erreur lors de l'annulation du brouillon
+    errorChangingOwner: Erreur lors du changement de propriétaire
+    errorValidatingDraft: Erreur lors de la validation du brouillon
+    no: Non
+    ownerChanged: Propriétaire changé !
+    sensitiveOperation: Opération sensible
+    validateDraft: Valider le brouillon
+    viewReuseLink: Visiter le lien de la réutilisation
+    viewOn: Voir sur {portalTitle}
+    notPublishedOnAnyPortal: Cette réutilisation n'est publiée sur aucun portail
+    yes: Oui
+
+</i18n>
+
 <script setup lang="ts">
 import type { Portal } from '#api/types/portal/index.ts'
 import { mdiAccount, mdiFileEdit, mdiDelete, mdiFileReplace, mdiFileCancel, mdiOpenInNew } from '@mdi/js'
-import ownerPick from '@data-fair/lib-vuetify/owner-pick.vue'
 
 const { t } = useI18n()
 const { reuseFetch, reuse, hasDraftDiff } = useReuseStore()
@@ -320,57 +373,3 @@ const portalsById = computed(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    cancel: Cancel
-    cancelDraft: Cancel draft
-    cancelingDraft: Canceling draft
-    changeOwner: Change owner
-    changeOwnerWarning: Changing the owner of a reuse may have consequences on permissions.
-    confirm: Confirm
-    confirmCancelDraft: Are you sure you want to cancel the draft? All changes will be lost and cannot be recovered.
-    confirmDeleteReuse: Do you really want to delete the reuse "{title}"? Deletion is permanent and data cannot be recovered.
-    deleteReuse: Delete reuse
-    deletingReuse: Deleting reuse
-    draftCanceled: Draft canceled!
-    draftValidated: Draft validated!
-    editConfig: Edit config
-    errorCancelingDraft: Error while canceling the draft
-    errorChangingOwner: Error while changing the owner
-    errorValidatingDraft: Error while validating the draft
-    no: No
-    ownerChanged: Owner changed!
-    sensitiveOperation: Sensitive operation
-    validateDraft: Validate draft
-    viewReuseLink: View reuse link
-    viewOn: View on {portalTitle}
-    notPublishedOnAnyPortal: This reuse is not published on any portal
-    yes: Yes
-  fr:
-    cancel: Annuler
-    cancelDraft: Annuler le brouillon
-    cancelingDraft: Annulation du brouillon
-    changeOwner: Changer le propriétaire
-    changeOwnerWarning: Changer le propriétaire d'une réutilisation peut avoir des conséquences sur les permissions.
-    confirm: Confirmer
-    confirmCancelDraft: Êtes-vous sûr de vouloir annuler le brouillon ? Tous les changements seront perdus et ne pourront pas être récupérés.
-    confirmDeleteReuse: Voulez-vous vraiment supprimer la réutilisation "{title}" ? La suppression est définitive et les données ne pourront pas être récupérées.
-    deleteReuse: Supprimer la réutilisation
-    deletingReuse: Suppression de la réutilisation
-    draftCanceled: Brouillon annulé !
-    draftValidated: Brouillon validé !
-    editConfig: Éditer la configuration
-    errorCancelingDraft: Erreur lors de l'annulation du brouillon
-    errorChangingOwner: Erreur lors du changement de propriétaire
-    errorValidatingDraft: Erreur lors de la validation du brouillon
-    no: Non
-    ownerChanged: Propriétaire changé !
-    sensitiveOperation: Opération sensible
-    validateDraft: Valider le brouillon
-    viewReuseLink: Visiter le lien de la réutilisation
-    viewOn: Voir sur {portalTitle}
-    notPublishedOnAnyPortal: Cette réutilisation n'est publiée sur aucun portail
-    yes: Oui
-
-</i18n>

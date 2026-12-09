@@ -1,7 +1,7 @@
 <template>
   <v-container
-    data-iframe-height
     class="pa-0"
+    data-iframe-height
     fluid
   >
     <v-stepper
@@ -11,42 +11,42 @@
     >
       <v-stepper-header>
         <v-stepper-item
-          value="general-information"
           :title="t('step.generalInformations')"
           :icon="mdiTextBox"
           :color="step === 'general-information' ? 'primary' : ''"
+          value="general-information"
           editable
         />
         <v-divider />
         <v-stepper-item
-          value="home"
           :title="t('step.homePage')"
           :icon="mdiHome"
           :color="step === 'home' ? 'primary' : ''"
+          value="home"
           editable
         />
         <v-divider />
         <v-stepper-item
-          value="datasets-catalog"
           :title="t('step.datasetsCatalog')"
           :icon="mdiDatabase"
           :color="step === 'datasets-catalog' ? 'primary' : ''"
+          value="datasets-catalog"
           editable
         />
         <v-divider />
         <v-stepper-item
-          value="applications-catalog"
           :title="t('step.applicationsCatalog')"
           :icon="mdiImageMultiple"
           :color="step === 'applications-catalog' ? 'primary' : ''"
+          value="applications-catalog"
           editable
         />
         <v-divider />
         <v-stepper-item
-          value="summary"
           :title="t('step.summary')"
           :icon="mdiCheckAll"
           :color="step === 'summary' ? 'primary' : ''"
+          value="summary"
           editable
         />
       </v-stepper-header>
@@ -62,7 +62,6 @@
               v-model="generalInformations.title.value"
               :label="t('form.title')"
               :rules="[v => !!v || t('form.titleRequired')]"
-              hide-details="auto"
               autofocus
               required
             />
@@ -73,7 +72,7 @@
             <h2 class="text-title-large mt-4">
               {{ t('form.owner') }}
             </h2>
-            <owner-pick
+            <df-owner-pick
               v-model="generalInformations.owner.value"
               v-model:ready="ownersReady"
               hide-message
@@ -92,8 +91,8 @@
               cols="12"
             >
               <v-card
-                class="h-100"
                 :color="selectedPortal === undefined ? 'primary' : ''"
+                class="h-100"
                 @click="selectPortal()"
               >
                 <template #title>
@@ -120,8 +119,8 @@
                 cols="12"
               >
                 <v-card
-                  class="h-100"
                   :color="selectedPortal === portal._id ? 'primary' : ''"
+                  class="h-100"
                   @click="selectPortal(portal._id)"
                 >
                   <template #title>
@@ -152,8 +151,8 @@
                 cols="12"
               >
                 <v-card
-                  class="h-100"
                   :color="selectedPortal === portal._id ? 'primary' : ''"
+                  class="h-100"
                   @click="selectPortal(portal._id)"
                 >
                   <template #title>
@@ -180,8 +179,8 @@
               cols="12"
             >
               <v-card
-                class="h-100"
                 :color="selectedPages.home.value === 'blank' ? 'primary' : ''"
+                class="h-100"
                 @click="selectPage('home', 'blank')"
               >
                 <template #title>
@@ -211,8 +210,8 @@
                 cols="12"
               >
                 <v-card
-                  class="h-100"
                   :color="selectedPages.home.value === page._id ? 'primary' : ''"
+                  class="h-100"
                   @click="selectPage('home', page._id)"
                 >
                   <template #title>
@@ -246,8 +245,8 @@
                 cols="12"
               >
                 <v-card
-                  class="h-100"
                   :color="selectedPages.home.value === page._id ? 'primary' : ''"
+                  class="h-100"
                   @click="selectPage('home', page._id)"
                 >
                   <template #title>
@@ -277,8 +276,8 @@
               cols="12"
             >
               <v-card
-                class="h-100"
                 :color="selectedPages.datasets.value === 'none' ? 'primary' : ''"
+                class="h-100"
                 @click="selectPage('datasets', 'none')"
               >
                 <template #title>
@@ -297,8 +296,8 @@
               cols="12"
             >
               <v-card
-                class="h-100"
                 :color="selectedPages.datasets.value === 'blank' ? 'primary' : ''"
+                class="h-100"
                 @click="selectPage('datasets', 'blank')"
               >
                 <template #title>
@@ -331,8 +330,8 @@
                 cols="12"
               >
                 <v-card
-                  class="h-100"
                   :color="selectedPages.datasets.value === page._id ? 'primary' : ''"
+                  class="h-100"
                   @click="selectPage('datasets', page._id)"
                 >
                   <template #title>
@@ -366,8 +365,8 @@
                 cols="12"
               >
                 <v-card
-                  class="h-100"
                   :color="selectedPages.datasets.value === page._id ? 'primary' : ''"
+                  class="h-100"
                   @click="selectPage('datasets', page._id)"
                 >
                   <template #title>
@@ -397,8 +396,8 @@
               cols="12"
             >
               <v-card
-                class="h-100"
                 :color="selectedPages.applications.value === 'none' ? 'primary' : ''"
+                class="h-100"
                 @click="selectPage('applications', 'none')"
               >
                 <template #title>
@@ -417,8 +416,8 @@
               cols="12"
             >
               <v-card
-                class="h-100"
                 :color="selectedPages.applications.value === 'blank' ? 'primary' : ''"
+                class="h-100"
                 @click="selectPage('applications', 'blank')"
               >
                 <template #title>
@@ -451,8 +450,8 @@
                 cols="12"
               >
                 <v-card
-                  class="h-100"
                   :color="selectedPages.applications.value === page._id ? 'primary' : ''"
+                  class="h-100"
                   @click="selectPage('applications', page._id)"
                 >
                   <template #title>
@@ -486,8 +485,8 @@
                 cols="12"
               >
                 <v-card
-                  class="h-100"
                   :color="selectedPages.applications.value === page._id ? 'primary' : ''"
+                  class="h-100"
                   @click="selectPage('applications', page._id)"
                 >
                   <template #title>
@@ -544,10 +543,10 @@
       >
         <template #next>
           <v-btn
-            color="primary"
-            variant="flat"
             :disabled="isNextButtonDisabled"
             :loading="createPortal.loading.value"
+            color="primary"
+            variant="flat"
             @click="goToNext()"
           >
             {{ step === 'summary' ? t('create') : t('next') }}
@@ -558,13 +557,130 @@
   </v-container>
 </template>
 
+<i18n lang="yaml">
+  en:
+    step:
+      generalInformations: General Information
+      homePage: Home Page
+      datasetsCatalog: Datasets Catalog
+      applicationsCatalog: Applications Catalog
+      summary: Summary
+    form:
+      title: Portal Title
+      titleRequired: Portal title is required
+      owner: Choose the portal owner
+    initFromOtherPortal:
+      title: Starting configuration
+      description: Start from the default configuration, or copy the one of a portal below (styles, menu and permissions, but not the pages).
+    useReferencePortal:
+      title: Use a reference portal
+      description: Select a pre-designed portal configuration to save time.
+    duplicatePortal:
+      title: Duplicate one of your existing portals
+      description: Create a copy of a portal you already own.
+    useReferenceTemplate:
+      title: Use a reference template
+      description: Select a pre-designed layout to save time.
+    duplicatePage:
+      title: Duplicate one of your existing pages
+      description: Create a copy of a page you already own.
+    blankHome:
+      title: Empty home page
+      description: To fill with blocks.
+    standardCatalog:
+      title: Standard catalog (recommended)
+      datasets: Automatically lists your datasets.
+      applications: Automatically lists your applications.
+    blankPortal: Default configuration
+    noCatalog:
+      title: Do not include a catalog
+      description: You can add it later in the page management.
+    next: Next
+    previous: Previous
+    create: Create Portal
+    portals: Portals
+    createPortal: Create a Portal
+    pages:
+      home: Home Page
+      datasets: Datasets
+      applications: Visualizations
+      datasetsCatalog: Datasets Catalog
+      applicationsCatalog: Applications Catalog
+    summary:
+      title: Portal Title
+      owner: Owner
+      sourcePortal: Source Portal
+      homePage: Home Page
+      datasetsCatalog: Datasets Catalog
+      applicationsCatalog: Applications Catalog
+      none: None
+    errorCreatingPortal: An error occurred while creating the portal.
+
+  fr:
+    step:
+      generalInformations: Informations générales
+      homePage: Page d'accueil
+      datasetsCatalog: Catalogue de données
+      applicationsCatalog: Catalogue de visualisations
+      summary: Récapitulatif
+    form:
+      title: Titre du portail
+      titleRequired: Le titre du portail est obligatoire
+      owner: Choisir le propriétaire du portail
+    initFromOtherPortal:
+      title: Configuration de départ
+      description: Partez de la configuration par défaut, ou copiez celle d'un portail ci-dessous (styles, menu et permissions, mais pas les pages).
+    useReferencePortal:
+      title: Utiliser un portail de référence
+      description: Sélectionnez une configuration de portail pré-conçue pour gagner du temps.
+    duplicatePortal:
+      title: Dupliquer l'un de vos portails existants
+      description: Créez une copie d'un portail que vous possédez déjà.
+    useReferenceTemplate:
+      title: Utiliser un modèle de référence
+      description: Sélectionnez une mise en page pré-conçue pour gagner du temps.
+    duplicatePage:
+      title: Dupliquer l'une de vos pages existantes
+      description: Créez une copie d'une page que vous possédez déjà.
+    blankHome:
+      title: Page d'accueil vide
+      description: À compléter avec des blocs.
+    standardCatalog:
+      title: Catalogue standard (recommandé)
+      datasets: Liste automatiquement vos jeux de données.
+      applications: Liste automatiquement vos visualisations.
+    blankPortal: Configuration par défaut
+    noCatalog:
+      title: Ne pas inclure de catalogue
+      description: Vous pourrez l'ajouter plus tard dans la gestion des pages.
+    next: Suivant
+    previous: Précédent
+    create: Créer le portail
+    portals: Portails
+    createPortal: Créer un portail
+    pages:
+      home: Page d'accueil
+      datasets: Jeux de données
+      applications: Visualisations
+      datasetsCatalog: Catalogue de données
+      applicationsCatalog: Catalogue de visualisations
+    summary:
+      title: Titre du portail
+      owner: Propriétaire
+      sourcePortal: Portail source
+      homePage: Page d'accueil
+      datasetsCatalog: Catalogue de données
+      applicationsCatalog: Catalogue de visualisations
+      none: Aucun
+    errorCreatingPortal: Une erreur est survenue lors de la création du portail.
+</i18n>
+
 <script setup lang="ts">
 import type { Portal } from '#api/types/portal/index.ts'
 import type { Page } from '#api/types/page/index.ts'
 import type { Account } from '@data-fair/lib-common-types/session/index.js'
 
 import { mdiCheckAll, mdiDatabase, mdiHome, mdiImageMultiple, mdiTextBox } from '@mdi/js'
-import OwnerPick from '@data-fair/lib-vuetify/owner-pick.vue'
 
 const hasDepartments = useHasDepartments()
 const session = useSessionAuthenticated()
@@ -785,121 +901,3 @@ setBreadcrumbs([
 ])
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    step:
-      generalInformations: General Information
-      homePage: Home Page
-      datasetsCatalog: Datasets Catalog
-      applicationsCatalog: Applications Catalog
-      summary: Summary
-    form:
-      title: Portal Title
-      titleRequired: Portal title is required
-      owner: Choose the portal owner
-    initFromOtherPortal:
-      title: Starting configuration
-      description: Start from the default configuration, or copy the one of a portal below (styles, menu and permissions, but not the pages).
-    useReferencePortal:
-      title: Use a reference portal
-      description: Select a pre-designed portal configuration to save time.
-    duplicatePortal:
-      title: Duplicate one of your existing portals
-      description: Create a copy of a portal you already own.
-    useReferenceTemplate:
-      title: Use a reference template
-      description: Select a pre-designed layout to save time.
-    duplicatePage:
-      title: Duplicate one of your existing pages
-      description: Create a copy of a page you already own.
-    blankHome:
-      title: Empty home page
-      description: To fill with blocks.
-    standardCatalog:
-      title: Standard catalog (recommended)
-      datasets: Automatically lists your datasets.
-      applications: Automatically lists your applications.
-    blankPortal: Default configuration
-    noCatalog:
-      title: Do not include a catalog
-      description: You can add it later in the page management.
-    next: Next
-    previous: Previous
-    create: Create Portal
-    portals: Portals
-    createPortal: Create a Portal
-    pages:
-      home: Home Page
-      datasets: Datasets
-      applications: Visualizations
-      datasetsCatalog: Datasets Catalog
-      applicationsCatalog: Applications Catalog
-    summary:
-      title: Portal Title
-      owner: Owner
-      sourcePortal: Source Portal
-      homePage: Home Page
-      datasetsCatalog: Datasets Catalog
-      applicationsCatalog: Applications Catalog
-      none: None
-    errorCreatingPortal: An error occurred while creating the portal.
-
-  fr:
-    step:
-      generalInformations: Informations générales
-      homePage: Page d'accueil
-      datasetsCatalog: Catalogue de données
-      applicationsCatalog: Catalogue de visualisations
-      summary: Récapitulatif
-    form:
-      title: Titre du portail
-      titleRequired: Le titre du portail est obligatoire
-      owner: Choisir le propriétaire du portail
-    initFromOtherPortal:
-      title: Configuration de départ
-      description: Partez de la configuration par défaut, ou copiez celle d'un portail ci-dessous (styles, menu et permissions, mais pas les pages).
-    useReferencePortal:
-      title: Utiliser un portail de référence
-      description: Sélectionnez une configuration de portail pré-conçue pour gagner du temps.
-    duplicatePortal:
-      title: Dupliquer l'un de vos portails existants
-      description: Créez une copie d'un portail que vous possédez déjà.
-    useReferenceTemplate:
-      title: Utiliser un modèle de référence
-      description: Sélectionnez une mise en page pré-conçue pour gagner du temps.
-    duplicatePage:
-      title: Dupliquer l'une de vos pages existantes
-      description: Créez une copie d'une page que vous possédez déjà.
-    blankHome:
-      title: Page d'accueil vide
-      description: À compléter avec des blocs.
-    standardCatalog:
-      title: Catalogue standard (recommandé)
-      datasets: Liste automatiquement vos jeux de données.
-      applications: Liste automatiquement vos visualisations.
-    blankPortal: Configuration par défaut
-    noCatalog:
-      title: Ne pas inclure de catalogue
-      description: Vous pourrez l'ajouter plus tard dans la gestion des pages.
-    next: Suivant
-    previous: Précédent
-    create: Créer le portail
-    portals: Portails
-    createPortal: Créer un portail
-    pages:
-      home: Page d'accueil
-      datasets: Jeux de données
-      applications: Visualisations
-      datasetsCatalog: Catalogue de données
-      applicationsCatalog: Catalogue de visualisations
-    summary:
-      title: Titre du portail
-      owner: Propriétaire
-      sourcePortal: Portail source
-      homePage: Page d'accueil
-      datasetsCatalog: Catalogue de données
-      applicationsCatalog: Catalogue de visualisations
-      none: Aucun
-    errorCreatingPortal: Une erreur est survenue lors de la création du portail.
-</i18n>

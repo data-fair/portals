@@ -227,7 +227,7 @@ export default {
                   { const: 'topics', title: 'Filters by topic', 'x-i18n-title': { fr: 'Filtres par thématiques' } },
                   { const: 'keywords', title: 'Filters by keyword', 'x-i18n-title': { fr: 'Filtres par mots-clés' } },
                   { const: 'owners', title: 'Filters by owner', 'x-i18n-title': { fr: 'Filtres par propriétaires' } },
-                  { const: 'queryable', title: 'Filter "Data available"', 'x-i18n-title': { fr: 'Filtre « Données disponibles »' } },
+                  { const: 'queryable', title: 'Filter by content type (dataset, metadata record)', 'x-i18n-title': { fr: 'Filtre par type de contenu (jeu de données, fiche de métadonnées)' } },
                   { const: 'sort', title: 'Sort', 'x-i18n-title': { fr: 'Tri' } }
                 ]
               }
@@ -473,7 +473,7 @@ export default {
           required: ['id'],
           layout: {
             getItems: {
-              url: '/data-fair/api/v1/datasets?mine=true&raw=true&select=id,title,isRest&size=20&sort=updatedAt:-1',
+              url: '/data-fair/api/v1/datasets?mine=true&raw=true&select=id,title,isRest,rest.lineOwnership&size=20&sort=updatedAt:-1',
               qSearchParam: 'q',
               itemsResults: 'data.results',
               itemTitle: '`${item.title} (${item.id})`',
@@ -484,7 +484,13 @@ export default {
             id: { type: 'string' },
             title: { type: 'string' },
             href: { type: 'string' },
-            isRest: { type: 'boolean' }
+            isRest: { type: 'boolean' },
+            rest: {
+              type: 'object',
+              properties: {
+                lineOwnership: { type: 'boolean' }
+              }
+            }
           }
         },
         syncParams: {
@@ -550,6 +556,14 @@ export default {
           'x-i18n-description': { fr: "Permet aux utilisateurs autorisés d'éditer les données directement dans le tableau. Les autres visiteurs conservent la vue en lecture seule." },
           type: 'boolean',
           layout: { if: 'parent.data?.dataset?.isRest && parent.data?.interactions' }
+        },
+        ownLines: {
+          title: 'Each user manages their own lines',
+          'x-i18n-title': { fr: 'Chaque utilisateur gère ses propres lignes' },
+          description: 'Logged-in users only see, add and edit the lines they created.',
+          'x-i18n-description': { fr: 'Les utilisateurs connectés ne voient, ajoutent et modifient que les lignes qu\'ils ont créées.' },
+          type: 'boolean',
+          layout: { if: 'parent.data?.dataset?.rest?.lineOwnership && parent.data?.interactions && parent.data?.editable' }
         },
         mb: { $ref: 'https://github.com/data-fair/portals/page-elements-defs#/$defs/margin-bottom' }
       }

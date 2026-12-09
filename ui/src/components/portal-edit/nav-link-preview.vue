@@ -14,6 +14,13 @@
   </preview>
 </template>
 
+<i18n lang="yaml">
+  en:
+    goToHome: Go to Home
+  fr:
+    goToHome: Aller à l'accueil
+</i18n>
+
 <script setup lang="ts">
 import type { ButtonConfig } from '#api/types/common-defs/index.ts'
 import { mdiHome } from '@mdi/js'
@@ -22,10 +29,3 @@ const { t } = useI18n()
 defineProps<{ config: ButtonConfig }>()
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    goToHome: Go to Home
-  fr:
-    goToHome: Aller à l'accueil
-</i18n>

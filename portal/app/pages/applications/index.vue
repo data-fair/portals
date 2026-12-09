@@ -13,6 +13,15 @@
   </layout-page>
 </template>
 
+<i18n lang="yaml">
+  en:
+    applications: Applications
+    seoDescription: 'Explore our applications: interactive maps, charts, and tables to analyze and understand data.'
+  fr:
+    applications: Visualisations
+    seoDescription: 'Explorez nos visualisations : cartes interactives, graphiques et tableaux pour analyser et comprendre les données.'
+</i18n>
+
 <script setup lang="ts">
 import type { PageConfig } from '#api/types/page'
 
@@ -45,12 +54,3 @@ useJsonLd(() => {
   })
 })
 </script>
-
-<i18n lang="yaml">
-  en:
-    applications: Applications
-    seoDescription: 'Explore our applications: interactive maps, charts, and tables to analyze and understand data.'
-  fr:
-    applications: Visualisations
-    seoDescription: 'Explorez nos visualisations : cartes interactives, graphiques et tableaux pour analyser et comprendre les données.'
-</i18n>

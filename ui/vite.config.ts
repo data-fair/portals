@@ -10,10 +10,10 @@ import microTemplate from '@data-fair/lib-utils/micro-template.js'
 import { autoImports, componentsResolver, settingsPath } from '@data-fair/lib-vuetify/vite.js'
 import { commonjsDeps } from '@koumoul/vjsf/utils/build.js'
 
-// ports come from the .env written by df-dev (see dev/dev.json)
+// ports come from the environment (.env, created from dev/default.env by npm run dev-deps)
 const envPort = (name: string) => {
   const port = Number(process.env[name])
-  if (!Number.isInteger(port) || port <= 0) throw new Error(`missing or invalid ${name}, run "npx --no df-dev setup"`)
+  if (!Number.isInteger(port) || port <= 0) throw new Error(`missing or invalid ${name}, run "npm run dev-deps" to create .env from dev/default.env`)
   return port
 }
 
@@ -59,13 +59,14 @@ export default defineConfig(({ command, isPreview }) => ({
     VueRouter({
       dts: './dts/typed-router.d.ts',
       // dev pages are never bundled; the vite command is reliable where an inherited NODE_ENV is not
-      exclude: command === 'build' ? ['src/pages/dev.vue', 'src/pages/topics.vue'] : []
+      exclude: command === 'build' ? ['src/pages/dev.vue', 'src/pages/dev/**'] : []
     }),
     Vue({ template: { compilerOptions: { isCustomElement: (tag) => ['d-frame'].includes(tag) } } }),
     VueI18nPlugin({ strictMessage: false }),
     Vuetify({ styles: { configFile: settingsPath } }),
     AutoImport({
       dts: './dts/auto-imports.d.ts',
+      exclude: [/node_modules/, /\.git/, /[\\/]components[\\/]vjsf[\\/]/, /[\\/]\.type[\\/]/],
       vueTemplate: true,
       imports: [
         ...autoImports,
@@ -80,6 +81,7 @@ export default defineConfig(({ command, isPreview }) => ({
     }),
     Components({
       dts: './dts/components.d.ts',
+      exclude: [/node_modules/, /\.git/, /[\\/]components[\\/]vjsf[\\/]/],
       dirs: [
         'src/components',
         '../portal/app/components'

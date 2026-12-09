@@ -14,6 +14,17 @@
   </main>
 </template>
 
+<i18n lang="yaml">
+  en:
+    notFound: Page not found
+    forbidden: Access forbidden
+    error: An error occurred
+  fr:
+    notFound: Page introuvable
+    forbidden: Accès interdit
+    error: Une erreur s'est produite
+</i18n>
+
 <script setup lang="ts">
 import type { NuxtError } from '#app'
 
@@ -34,14 +45,3 @@ if (error.status === 401) {
 }
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    notFound: Page not found
-    forbidden: Access forbidden
-    error: An error occurred
-  fr:
-    notFound: Page introuvable
-    forbidden: Accès interdit
-    error: Une erreur s'est produite
-</i18n>

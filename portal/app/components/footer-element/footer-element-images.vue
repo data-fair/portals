@@ -48,6 +48,19 @@
   </div>
 </template>
 
+<i18n lang="yaml">
+  en:
+    home: 'Home'
+    mainLogo: 'Main logo of the site'
+    koumoulWebsite: 'Koumoul website'
+    newWindow: 'New window'
+  fr:
+    home: 'Accueil'
+    mainLogo: 'Logo principal du site'
+    koumoulWebsite: 'Site web Koumoul'
+    newWindow: 'Nouvelle fenêtre'
+</i18n>
+
 <script setup lang="ts">
 import type { FooterImagesElement, FooterImagesItem } from '#api/types/footer-elements/index.ts'
 
@@ -100,16 +113,3 @@ const resolve = (item: FooterImagesItem) => {
 
 const items = computed(() => element.items.map(resolve))
 </script>
-
-<i18n lang="yaml">
-  en:
-    home: 'Home'
-    mainLogo: 'Main logo of the site'
-    koumoulWebsite: 'Koumoul website'
-    newWindow: 'New window'
-  fr:
-    home: 'Accueil'
-    mainLogo: 'Logo principal du site'
-    koumoulWebsite: 'Site web Koumoul'
-    newWindow: 'Nouvelle fenêtre'
-</i18n>

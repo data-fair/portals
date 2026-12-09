@@ -10,6 +10,7 @@ import { createPage, validatePageDraft, cancelPageDraft, getPageAsContrib, patch
 import { pageFacets } from './aggregations.ts'
 import { assertNbPagesLimit } from '../limits/service.ts'
 import { requireOperationScope } from '../scopes.ts'
+import { backOfficeLinks } from '../portals/service.ts'
 import { assertPreviewConfigured, previewTarget, pseudoSessionCookie, inspect, consumePreview } from './preview.ts'
 
 const router = Router()
@@ -17,9 +18,11 @@ export default router
 
 router.get('', requireOperationScope('listPages'), async (req, res, next) => {
   const session = reqSessionAuthenticated(req)
-  assertAccountRole(session, session.account, 'admin')
-
   const params = req.query as Record<string, string>
+  // the pages of the account: the role that reads one of them by its id (getPageAsContrib). The reference
+  // pages of every account (templates to duplicate, a creation step) stay for the admins.
+  assertAccountRole(session, session.account, params.isReference === 'true' ? 'admin' : ['admin', 'contrib'])
+
   const sort = params.q ? { _score: { $meta: 'textScore' } } : findUtils.sort(params.sort || 'createdAt:-1')
   const { skip, size } = findUtils.pagination(params)
   const project = findUtils.project(params.select)
@@ -30,7 +33,7 @@ router.get('', requireOperationScope('listPages'), async (req, res, next) => {
 
   // If isReference=true, we get all references pages, without owner filter
   const query = params.isReference === 'true' ? { isReference: true } : findUtils.filterPermissions(params, session)
-  const queryWithFilters = Object.assign(filters, query)
+  const queryWithFilters = Object.assign({ ...filters }, query)
 
   // Filter by owner (if showAll)
   const showAll = params.showAll === 'true'
@@ -47,10 +50,11 @@ router.get('', requireOperationScope('listPages'), async (req, res, next) => {
   const [count, results, facets] = await Promise.all([
     mongo.pages.countDocuments(queryWithFilters),
     size ? mongo.pages.find(queryWithFilters).project(project).skip(skip).limit(size).sort(sort).toArray() : [],
-    mongo.pages.aggregate(pageFacets(query, showAll)).toArray()
+    mongo.pages.aggregate(pageFacets(query, showAll, filters)).toArray()
   ])
 
-  res.json({ results, count, facets: facets[0] })
+  const siteUrl = reqSiteUrl(req)
+  res.json({ results: results.map(page => ({ ...page, ...backOfficeLinks(siteUrl, 'pages', page as Page) })), count, facets: facets[0] })
 })
 
 router.post('', requireOperationScope('createPage'), async (req, res, next) => {
@@ -111,7 +115,8 @@ router.post('', requireOperationScope('createPage'), async (req, res, next) => {
 })
 
 router.get('/:id', requireOperationScope('getPage'), async (req, res, next) => {
-  res.send(await getPageAsContrib(reqSessionAuthenticated(req), req.params.id))
+  const page = await getPageAsContrib(reqSessionAuthenticated(req), req.params.id)
+  res.send({ ...page, ...backOfficeLinks(reqSiteUrl(req), 'pages', page) })
 })
 
 router.patch('/:id', requireOperationScope('updatePage'), async (req, res, next) => {
@@ -163,16 +168,33 @@ router.get('/:id/preview', requireOperationScope('previewPage'), async (req, res
   const query = req.query as Record<string, unknown>
   const draft = booleanQuery(query.draft, 'draft', true)
   const fullPage = booleanQuery(query.fullPage, 'fullPage', false)
+  const anonymous = booleanQuery(query.anonymous, 'anonymous', false)
+  // the draft is only shown to the people who can edit the page: there is nothing to see without a session
+  if (anonymous && draft) throw httpError(400, 'anonymous needs draft=false: only the published page is shown to visitors')
   if (query.viewport !== undefined && query.viewport !== 'desktop' && query.viewport !== 'mobile') throw httpError(400, 'query parameter "viewport" must be desktop or mobile')
-  const portalId = query.portal ?? page.portals[0] ?? page.requestedPortals[0]
-  if (!portalId) throw httpError(400, 'the page is attached to no portal and requested on none: there is nothing to render it on')
-  if (typeof portalId !== 'string' || (!page.portals.includes(portalId) && !page.requestedPortals.includes(portalId))) {
-    throw httpError(400, `the page is not attached to portal "${String(portalId)}" nor requested on it`)
+  if (query.portal !== undefined && typeof query.portal !== 'string') throw httpError(400, 'query parameter "portal" must be a portal id')
+  const ownerFilter = { 'owner.type': page.owner.type, 'owner.id': page.owner.id }
+  let portalId: string | undefined = query.portal ?? page.portals[0] ?? page.requestedPortals[0]
+  // a draft only takes its theme from the portal, as in the editor's « Portail de prévisualisation »: any portal
+  // of the page's owner, so that a page attached nowhere (all a pages:write session can make) can be reviewed
+  if (!portalId && draft) portalId = (await mongo.portals.findOne(ownerFilter, { projection: { _id: 1 }, sort: { _id: 1 } }))?._id
+  if (!portalId) {
+    throw httpError(400, draft
+      ? 'the owner of the page has no portal: there is no theme to render it with'
+      : 'the page is attached to no portal: its published version is served nowhere, use draft=true')
   }
   // the published page is only served by the portals it is attached to
-  if (!draft && !page.portals.includes(portalId)) throw httpError(400, `the page is not published on portal "${portalId}" (only requested): use draft=true`)
-  const portal = await mongo.portals.findOne({ _id: portalId }, { projection: { _id: 1, ingress: 1 } })
+  if (!draft && !page.portals.includes(portalId)) {
+    throw httpError(400, page.requestedPortals.includes(portalId)
+      ? `the page is not published on portal "${portalId}" (only requested): use draft=true`
+      : `the page is not attached to portal "${portalId}": use draft=true`)
+  }
+  const portal = await mongo.portals.findOne({ _id: portalId }, { projection: { _id: 1, ingress: 1, owner: 1 } })
   if (!portal) throw httpError(404, `portal "${portalId}" not found`)
+  const linked = page.portals.includes(portalId) || page.requestedPortals.includes(portalId)
+  if (!linked && (portal.owner.type !== page.owner.type || portal.owner.id !== page.owner.id)) {
+    throw httpError(400, `portal "${portalId}" does not belong to the owner of the page`)
+  }
 
   // the draft renders on the manager of the caller's site; computed before the budget, it may refuse
   const managerUrl = draft ? reqSiteUrl(req) + '/portals-manager' : ''
@@ -185,6 +207,7 @@ router.get('/:id/preview', requireOperationScope('previewPage'), async (req, res
     throw httpError(429, `too many page previews, retry in ${retryAfter} seconds`)
   }
 
-  const cookie = await pseudoSessionCookie(session)
+  // anonymous: no session at all, what a visitor gets (a private dataset empty or refused, a private portal's login)
+  const cookie = anonymous ? undefined : await pseudoSessionCookie(session)
   res.json(await inspect(previewTarget(managerUrl, portal, page, draft), cookie, { mobile: query.viewport === 'mobile', fullPage }))
 })
