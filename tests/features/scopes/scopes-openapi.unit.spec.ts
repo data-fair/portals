@@ -8,51 +8,19 @@ const httpMethods = ['get', 'put', 'post', 'delete', 'patch']
 // the any-scope routes of the document that need a session
 const sessionAnyScopePaths = ['/fonts']
 
-// The x-agent keys data-fair's platform merge keeps (agentEntryKeys / agentTagKeys / agentSkillKeys
-// of its api/contract/platform-api-docs.ts, pinned there to openapi-mcp's vocabulary): a key
-// outside them is removed from this document by the merge, with a warning. before and live (change previews)
-// are kept by a merge that knows them, which also prefixes their operations and those of editor.label / editor.live.
-const agentEntryKeys = ['name', 'title', 'description', 'examples', 'annotations', 'params', 'fixed', 'body', 'bodyFields', 'bodyRequired', 'response', 'editor', 'security', 'labels', 'before', 'live']
-const agentTagKeys = ['guide']
-const agentSkillKeys = ['name', 'description', 'href', 'body', 'tools']
-
 const operationsOf = (doc: any) => Object.entries<any>(doc.paths).flatMap(([path, item]) =>
   httpMethods.filter(method => item[method]).map(method => ({ path, method, op: item[method] })))
 
 const agentEntries = (op: any): any[] => [op['x-agent'] ?? []].flat()
 
 test.describe('openapi document and the scopes', () => {
-  test('the key lists are part of openapi-mcp vocabulary', () => {
-    const unknownIn = (doc: any) => {
-      try {
-        validateVocabulary(doc)
-        return []
-      } catch (err: any) {
-        return [...err.message.matchAll(/\(([^)]+)\)/g)].map(match => match[1])
-      }
-    }
-    const garbage = (keys: string[]) => Object.fromEntries(keys.map(key => [key, Symbol('not json')]))
-    assert.deepEqual(unknownIn({ paths: { '/a': { get: { 'x-agent': garbage(agentEntryKeys) } } } }), [])
-    assert.deepEqual(unknownIn({ tags: [{ name: 'a', 'x-agent': garbage(agentTagKeys) }] }), [])
-    assert.deepEqual(unknownIn({ 'x-agent': { skills: [garbage(agentSkillKeys)] } }), [])
-    assert.deepEqual(unknownIn({ paths: { '/a': { get: { 'x-agent': { profiles: [] } } } } }), ['profiles'])
-  })
-
-  test('only the platform x-agent keys are used', () => {
+  // data-fair's platform merge passes the x-agent keys through, and the mcp server ignores those its
+  // openapi-mcp does not know: this document is checked strictly against the openapi-mcp it is written for
+  test('the x-agent annotations are all in the openapi-mcp vocabulary', () => {
     const doc: any = apiDocs('en')
     validateVocabulary(doc)
-    for (const { path, method, op } of operationsOf(doc)) {
-      for (const entry of agentEntries(op)) {
-        assert.deepEqual(Object.keys(entry).filter(key => !agentEntryKeys.includes(key)), [], `${method} ${path}`)
-      }
-    }
-    for (const tag of doc.tags) {
-      assert.deepEqual(Object.keys(tag['x-agent'] ?? {}).filter(key => !agentTagKeys.includes(key)), [], tag.name)
-    }
+    // the merge takes only the skills of a service's root annotation
     assert.deepEqual(Object.keys(doc['x-agent'] ?? {}).filter(key => key !== 'skills'), [])
-    for (const skill of doc['x-agent']?.skills ?? []) {
-      assert.deepEqual(Object.keys(skill).filter(key => !agentSkillKeys.includes(key)), [], skill.name)
-    }
   })
 
   test('every scope required is declared by the oauth2 scheme', () => {

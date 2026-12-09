@@ -138,12 +138,12 @@ registry's skills, not here.
 Paths become `/portals-manager/api/...`, operationIds and tool names `portals_<name>`, the root
 skills `portals-pages` and `portals-config` (`href`s resolved against the public document path);
 The label reads (`labels.*.operation`) name operationIds, so they must follow the same prefix
-(`portals_getPage`), like the editor's `schemaOperation` / `readOperation`; data-fair keeps the
-`labels` key only from a version that knows it (an older merge drops it with a warning, and the tools
-work unlabelled). The change preview reads (`before.operation`, `live.operation`, `editor.label.operation`,
-`editor.live.operation`) follow the same prefix: a merge that leaves an editor read unprefixed makes
-openapi-mcp leave both forms out of the platform's tool set, and one that drops `before` / `live` leaves
-the plain writes without a preview.
+(`portals_getPage`), like the editor's `schemaOperation` / `readOperation` and the change preview reads
+(`before.operation`, `live.operation`, `editor.label.operation`, `editor.live.operation`). data-fair's
+merge prefixes them all by convention (a key `operation`, or ending in `Operation`) and passes the
+`x-agent` keys through; the mcp server ignores a key its openapi-mcp does not know yet, so a new key
+needs no data-fair release. This document is checked against the openapi-mcp it is written for
+(`tests/features/scopes/scopes-openapi.unit.spec.ts`).
 
 ## Testing
 
