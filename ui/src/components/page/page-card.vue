@@ -16,7 +16,7 @@
 
         <!-- Owner -->
         <template #append>
-          <owner-avatar
+          <df-owner-avatar
             v-if="showAll || !!(page.owner.department && !session.state.account.department)"
             :owner="page.owner"
           />
@@ -109,7 +109,6 @@
 
 <script setup lang="ts">
 import type { Page } from '#api/types/page'
-import ownerAvatar from '@data-fair/lib-vuetify/owner-avatar.vue'
 import { mdiFolderInformationOutline, mdiInformationOutline } from '@mdi/js'
 
 const { t } = useI18n()

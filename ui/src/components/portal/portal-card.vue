@@ -16,7 +16,7 @@
 
         <!-- Owner -->
         <template #append>
-          <owner-avatar
+          <df-owner-avatar
             v-if="showOwner"
             :owner="portal.owner"
           />
@@ -73,7 +73,6 @@
 
 <script setup lang="ts">
 import type { Portal } from '#api/types/portal'
-import ownerAvatar from '@data-fair/lib-vuetify/owner-avatar.vue'
 import { mdiWeb, mdiLockOpen, mdiLock } from '@mdi/js'
 
 defineProps({

@@ -31,7 +31,6 @@
           item-value="_id"
           density="comfortable"
           variant="outlined"
-          hide-details
         />
         <v-text-field
           v-model="title"
@@ -41,7 +40,6 @@
           :class="{ 'mt-4': isEdit }"
           density="comfortable"
           variant="outlined"
-          hide-details="auto"
         />
         <v-textarea
           v-model="description"
@@ -50,7 +48,6 @@
           :disabled="isEdit && !selectedId"
           class="mt-4"
           density="comfortable"
-          hide-details="auto"
           variant="outlined"
           rows="3"
           no-resize

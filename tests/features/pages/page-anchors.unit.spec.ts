@@ -14,6 +14,18 @@ test.describe('resolvePageAnchors', () => {
     assert.deepEqual(slugs(config), ['mon-ancre'])
   })
 
+  test('builds the slug from the table of contents label when there is one', async () => {
+    const config = pageConfig([title('A long and detailed section title', { enabled: true, label: 'Short' })])
+    await resolvePageAnchors(config)
+    assert.deepEqual(slugs(config), ['short'])
+  })
+
+  test('cuts a long slug on a word boundary', async () => {
+    const config = pageConfig([title('Consommation et thermosensibilité annuelles d\'électricité par secteur d\'activité à la maille commune', { enabled: true })])
+    await resolvePageAnchors(config)
+    assert.deepEqual(slugs(config), ['consommation-et-thermosensibilite-annuelles-delectricite-par'])
+  })
+
   test('deduplicates the slugs in document order', async () => {
     const config = pageConfig([title('Intro', { enabled: true }), title('Intro', { enabled: true })])
     await resolvePageAnchors(config)
@@ -45,7 +57,19 @@ test.describe('resolvePageAnchors', () => {
     assert.deepEqual(toc, [
       { id: 'introduction', title: 'Introduction' },
       { id: 'in-a-column', title: 'In a column' },
-      { id: 'conclusion', title: 'The end' }
+      { id: 'the-end', title: 'The end' }
+    ])
+  })
+
+  test('a sourced title keeps the slug of the picked title and points the table of contents to its source', async () => {
+    const sourced = (id: string, title: string, label?: string) => ({ type: 'title', titleSize: 'h2', source: 'dataset', dataset: { id, title }, anchor: { enabled: true, label } })
+    const config = pageConfig([sourced('ds1', 'Population'), sourced('ds2', 'Logements', 'Habitat')])
+    const toc = await resolvePageAnchors(config)
+    assert.deepEqual(slugs(config), ['population', 'habitat'])
+    // a label is the author's text: it is not resolved from the source
+    assert.deepEqual(toc, [
+      { id: 'population', title: 'Population', source: 'dataset', sourceId: 'ds1' },
+      { id: 'habitat', title: 'Habitat' }
     ])
   })
 })

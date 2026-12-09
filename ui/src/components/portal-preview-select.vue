@@ -9,7 +9,6 @@
     class="mt-4 mx-4"
     density="compact"
     variant="outlined"
-    hide-details
   />
 </template>
 

@@ -13,12 +13,22 @@ export default {
       properties: {
         type: { const: 'title' },
         uuid: { type: 'string', layout: 'none' },
+        source: { $ref: 'https://github.com/data-fair/portals/page-elements-defs#/$defs/content-source' },
         content: {
           title: 'Title text',
           'x-i18n-title': {
             fr: 'Texte du titre'
           },
-          type: 'string'
+          type: 'string',
+          layout: { if: '(parent.data?.source ?? "manual") === "manual"' }
+        },
+        dataset: { $ref: 'https://github.com/data-fair/portals/page-elements-defs#/$defs/source-dataset' },
+        application: { $ref: 'https://github.com/data-fair/portals/page-elements-defs#/$defs/source-application' },
+        linkToResource: {
+          type: 'boolean',
+          title: 'Link to its page on the portal',
+          'x-i18n-title': { fr: 'Lien vers sa fiche sur le portail' },
+          layout: { if: '(parent.data?.source ?? "manual") !== "manual"' }
         },
         titleSize: {
           title: 'Title size',
@@ -108,7 +118,7 @@ export default {
           $ref: 'https://github.com/data-fair/portals/common-links#/$defs/simpleLinkItem',
           title: 'Title link',
           'x-i18n-title': { fr: 'Lien', en: 'Link' },
-          layout: { comp: 'card' }
+          layout: { comp: 'card', if: '!parent.data?.linkToResource || (parent.data?.source ?? "manual") === "manual"' }
         },
         anchor: {
           type: 'object',
@@ -164,11 +174,25 @@ export default {
       properties: {
         type: { const: 'text' },
         uuid: { type: 'string', layout: 'none' },
+        source: { $ref: 'https://github.com/data-fair/portals/page-elements-defs#/$defs/content-source' },
         content: {
           title: 'Content',
           'x-i18n-title': { fr: 'Contenu' },
           type: 'string',
-          layout: 'markdown'
+          layout: { comp: 'markdown', if: '(parent.data?.source ?? "manual") === "manual"' }
+        },
+        dataset: { $ref: 'https://github.com/data-fair/portals/page-elements-defs#/$defs/source-dataset' },
+        application: { $ref: 'https://github.com/data-fair/portals/page-elements-defs#/$defs/source-application' },
+        sourceField: {
+          type: 'string',
+          title: 'Text to show',
+          'x-i18n-title': { fr: 'Texte à afficher' },
+          default: 'description',
+          oneOf: [
+            { const: 'description', title: 'Description', 'x-i18n-title': { fr: 'Description' } },
+            { const: 'summary', title: 'Summary', 'x-i18n-title': { fr: 'Résumé' } }
+          ],
+          layout: { if: '(parent.data?.source ?? "manual") !== "manual"' }
         },
         textAlign: {
           type: 'string',

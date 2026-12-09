@@ -224,7 +224,10 @@ export default {
         required: ['id', 'title'],
         properties: {
           id: { type: 'string' },
-          title: { type: 'string' }
+          title: { type: 'string' },
+          // the dataset or application a sourced title shows: its current title is resolved at render
+          source: { type: 'string', enum: ['dataset', 'application'] },
+          sourceId: { type: 'string' }
         }
       }
     }

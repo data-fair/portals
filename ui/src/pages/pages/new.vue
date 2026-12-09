@@ -332,7 +332,6 @@
               v-model="newTitle"
               :label="t('pageTitle')"
               :rules="[v => !!v || t('pageTitleRequired')]"
-              hide-details="auto"
               autofocus
               required
             />
@@ -341,7 +340,7 @@
             <h2 class="text-title-large mt-4">
               {{ t('selectOwner') }}
             </h2>
-            <owner-pick
+            <df-owner-pick
               v-model="newOwner"
               v-model:ready="ownersReady"
               hide-message
@@ -503,7 +502,6 @@
 <script setup lang="ts">
 import type { Account } from '@data-fair/lib-common-types/session'
 import { mdiFile, mdiPlaylistEdit, mdiTextBox, mdiShape } from '@mdi/js'
-import OwnerPick from '@data-fair/lib-vuetify/owner-pick.vue'
 import { useAgentState } from '@data-fair/lib-vue-agents'
 import { PAGE_CREATION_GUIDANCE, PAGE_CREATION_AFTER, pageCreationStep } from '~/utils/agent-editor-guidance'
 

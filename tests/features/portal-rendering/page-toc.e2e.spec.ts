@@ -197,7 +197,7 @@ test.describe('content page table of contents', () => {
         portals: [portal._id],
         owner: portal.owner
       })).data
-      const longId = 'parametres-avances-des-sols-agricoles-et-des-zones-humides-du-littoral-entre-1990-et-2050'
+      const longTitleId = 'parametres-avances'
 
       // gap between the visible part of the app bar and the title, once the scroll and the bar have settled
       const titleGap = (id: string) => page.evaluate(async (id) => {
@@ -229,7 +229,7 @@ test.describe('content page table of contents', () => {
 
       // scrolling back up to a title: the header comes back
       await toc.locator('.v-list-item', { hasText: 'Paramètres avancés' }).click()
-      await expect.poll(async () => gapRange(await titleGap(longId)), { timeout: 15_000 }).toBe(true)
+      await expect.poll(async () => gapRange(await titleGap(longTitleId)), { timeout: 15_000 }).toBe(true)
 
       // the long title wraps beside its icon, with the copy button on the same row, not on a line of its own
       const layout = await page.evaluate((id) => {
@@ -237,7 +237,7 @@ test.describe('content page table of contents', () => {
         const link = document.querySelector(`#${id} .v-icon`)!.parentElement!.getBoundingClientRect()
         const button = document.querySelector(`#${id} .page-anchor-btn`)!.getBoundingClientRect()
         return { titleHeight: title.height, linkHeight: link.height, buttonRight: button.left >= link.right - 1, buttonInside: button.top >= title.top && button.bottom <= title.bottom }
-      }, longId)
+      }, longTitleId)
       expect(layout.linkHeight).toBeGreaterThan(60) // two lines
       expect(layout.titleHeight).toBeLessThanOrEqual(layout.linkHeight + 1)
       expect(layout.buttonRight).toBe(true)
