@@ -3,6 +3,12 @@
     v-if="unavailable"
     :class="element.mb !== 0 && `mb-${element.mb ?? 4}`"
   />
+  <content-restricted
+    v-else-if="restricted"
+    :class="element.mb !== 0 && `mb-${element.mb ?? 4}`"
+    :height="displayMode === 'fixed-height' ? fixedHeight + 'px' : undefined"
+    :aspect-ratio="displayMode === 'fixed-height' ? undefined : frameAspectRatio"
+  />
   <div
     v-else-if="element.application?.slug"
     :class="element.mb !== 0 && `mb-${element.mb ?? 4}`"
@@ -150,4 +156,5 @@ const applicationFetcher = preview ? useFetch<Application> : useLocalFetch<Appli
 const applicationFetch = applicationFetcher(() => element.application?.id ? '/data-fair/api/v1/applications/' + element.application.id : '')
 const application = computed(() => applicationFetch.data.value)
 const unavailable = computed(() => isContentUnavailable(applicationFetch.error?.value))
+const restricted = computed(() => isContentRestricted(applicationFetch.error?.value))
 </script>
