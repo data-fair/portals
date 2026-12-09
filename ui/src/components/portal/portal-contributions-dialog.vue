@@ -80,7 +80,7 @@
 </i18n>
 
 <script setup lang="ts">
-import { Portal } from '#api/types/portal/index.ts'
+import type { Portal } from '#api/types/portal/index.ts'
 
 const { t } = useI18n()
 

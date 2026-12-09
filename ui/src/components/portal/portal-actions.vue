@@ -136,7 +136,7 @@
         indeterminate
       />
       <v-card-text>
-        <owner-pick
+        <df-owner-pick
           v-model="newOwner"
           v-model:ready="ownersReady"
           hide-message
@@ -268,7 +268,6 @@
           :disabled="updateAdminConfig.loading.value"
           color="admin"
           density="comfortable"
-          hide-details
           @update:model-value="(value) => updateAdminConfig.execute('whiteLabel', !!value)"
         />
         <v-checkbox
@@ -277,7 +276,6 @@
           :disabled="updateAdminConfig.loading.value"
           color="admin"
           density="comfortable"
-          hide-details
           @update:model-value="(value) => updateAdminConfig.execute('isReference', !!value)"
         />
         <v-checkbox
@@ -286,7 +284,6 @@
           :disabled="updateAdminConfig.loading.value"
           color="admin"
           density="comfortable"
-          hide-details
           @update:model-value="(value) => updateAdminConfig.execute('md2Compat', !!value)"
         />
       </v-card-text>
@@ -413,10 +410,10 @@
 </i18n>
 
 <script setup lang="ts">
+import type { Portal } from '#api/types/portal/index.ts'
+
 import { mdiDelete, mdiFileReplace, mdiFileExport, mdiFileCancel, mdiOpenInNew, mdiShieldLinkVariant, mdiAccount, mdiAccountGroup, mdiClipboardTextClock, mdiShieldStar, mdiViewDashboardEdit } from '@mdi/js'
-import ownerPick from '@data-fair/lib-vuetify/owner-pick.vue'
 import { emitAgentEvent } from '@data-fair/lib-vue-agents'
-import { Portal } from '#api/types/portal/index.ts'
 
 const { t } = useI18n()
 const router = useRouter()

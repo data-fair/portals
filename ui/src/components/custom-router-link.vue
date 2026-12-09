@@ -22,7 +22,7 @@
 
 <script setup lang="ts">
 import useParentUrl from '@data-fair/frame/lib/vue-router/use-parent-url.js'
-import { RouteLocationRaw, useRouter } from 'vue-router'
+import { type RouteLocationRaw, useRouter } from 'vue-router'
 
 const { to } = defineProps<{ to?: RouteLocationRaw }>()
 const href = useParentUrl(() => to ?? '', useRouter())

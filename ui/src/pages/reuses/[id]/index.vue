@@ -52,9 +52,9 @@
         </portal-preview-provider>
       </v-card-text>
     </v-card>
-    <navigation-right>
+    <df-navigation-right>
       <reuse-actions :reuse-id="route.params.id" />
-    </navigation-right>
+    </df-navigation-right>
   </v-container>
 </template>
 
@@ -80,7 +80,6 @@
 </i18n>
 
 <script lang="ts" setup>
-import NavigationRight from '@data-fair/lib-vuetify/navigation-right.vue'
 import { mdiAlertCircle } from '@mdi/js'
 
 const { t } = useI18n()

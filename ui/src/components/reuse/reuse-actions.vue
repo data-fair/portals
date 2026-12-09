@@ -131,7 +131,7 @@
         indeterminate
       />
       <v-card-text>
-        <owner-pick
+        <df-owner-pick
           v-model="newOwner"
           v-model:ready="ownersReady"
           hide-message
@@ -301,7 +301,6 @@
 <script setup lang="ts">
 import type { Portal } from '#api/types/portal/index.ts'
 import { mdiAccount, mdiFileEdit, mdiDelete, mdiFileReplace, mdiFileCancel, mdiOpenInNew } from '@mdi/js'
-import ownerPick from '@data-fair/lib-vuetify/owner-pick.vue'
 
 const { t } = useI18n()
 const { reuseFetch, reuse, hasDraftDiff } = useReuseStore()

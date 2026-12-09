@@ -8,7 +8,6 @@
         :max="3"
         density="compact"
         max-width="300"
-        hide-details
       />
     </template>
     <v-row class="d-flex align-stretch">

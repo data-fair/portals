@@ -157,6 +157,54 @@ test.describe('agent surface of the api docs', () => {
     assert.equal(formTool(['pages:write'], 'form_setFieldValue')!.inputSchema.properties.id.description, 'Id of the page.')
   })
 
+  // the approval reviewer and the person's card are told what a write would change, against the state it is
+  // compared with: the form session, or the read declared on a plain write (x-agent before and live)
+  test('the writes compared with their current state carry the change preview marker', async () => {
+    const toolSet = await loadSurface()
+    const marker = (name: string) => toolSet.tools.find(t => t.name === name)?.meta?.['data-fair/preview']
+    for (const name of ['form_setFieldValue', 'form_saveForm', 'update_reuse', 'update_page_settings', 'update_reuse_settings', 'update_portal_settings']) {
+      assert.deepEqual(marker(name), { tool: 'preview_change' }, name)
+    }
+    for (const name of ['form_getData', 'get_page', 'publish_page', 'create_page']) assert.equal(marker(name), undefined, name)
+    const preview = toolSet.tools.find(t => t.name === 'preview_change')
+    assert.ok(preview)
+    assert.equal(preview.annotations?.readOnlyHint, true)
+    const names = (scopes: string[]) => toolsForScopes(toolSet, scopes).tools.map(t => t.name)
+    for (const scopes of [['pages:write'], ['portals:write'], ['reuses:write']]) assert.ok(names(scopes).includes('preview_change'), scopes.join())
+    assert.ok(!names(['pages:read']).includes('preview_change'))
+  })
+
+  test('a reuse draft edit is compared with the draft and with the live configuration', async () => {
+    const reuse = {
+      _id: 'r1',
+      title: 'Reuse',
+      slug: 'reuse',
+      portals: [],
+      requestedPortals: [],
+      owner: { type: 'organization', id: 'o1', name: 'O' },
+      config: { title: 'Reuse', summary: 'Live' },
+      draftConfig: { title: 'Reuse', summary: 'Draft' }
+    }
+    const requested: string[] = []
+    const fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const request = new Request(input, init)
+      requested.push(`${request.method} ${new URL(request.url).pathname.replace('/portals-manager/api', '')}`)
+      return request.method === 'GET' ? Response.json(reuse) : new Response('refused', { status: 500 })
+    }) as typeof globalThis.fetch
+    const toolSet = await loadSurface({ fetch })
+    const result = await toolSet.tools.find(t => t.name === 'preview_change')!.execute({
+      tool: 'update_reuse',
+      arguments: { id: 'r1', draftConfig: { title: 'Reuse', summary: 'Live' } }
+    })
+    assert.ok(!result.isError, result.text)
+    const preview = result.structuredContent as { target: { label?: string, draft?: boolean }, summary: { equalsLive?: boolean, noChange: boolean }, changes: { path: string }[] }
+    assert.equal(preview.target.draft, true)
+    assert.equal(preview.summary.noChange, false)
+    assert.equal(preview.summary.equalsLive, true)
+    assert.deepEqual(preview.changes.map(c => c.path), ['/draftConfig/summary'])
+    assert.deepEqual([...new Set(requested)], ['GET /reuses/r1'])
+  })
+
   test('the page preview is a read tool returning the screenshot as an image and the report as text', async () => {
     const toolSet = await loadSurface()
     const preview = toolSet.tools.find(t => t.name === 'preview_portal_page')!
@@ -173,8 +221,8 @@ test.describe('agent surface of the api docs', () => {
 
   test('descriptions name the tools by their platform names', async () => {
     const toolSet = await loadSurface()
-    // the form tools' own texts come from openapi-mcp and @json-layout/agents, named as loaded
-    const authored = toolSet.tools.filter(t => !isFormTool(t.name))
+    // the form tools' and preview_change's own texts come from openapi-mcp and @json-layout/agents, named as loaded
+    const authored = toolSet.tools.filter(t => !isFormTool(t.name) && t.name !== 'preview_change')
     const found = authored.flatMap(t => wrongPlatformNames(toolSet, JSON.stringify({ description: t.description, inputSchema: t.inputSchema })).map(name => `${t.name}: ${name}`))
     assert.deepEqual(found, [])
   })

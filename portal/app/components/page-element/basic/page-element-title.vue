@@ -4,7 +4,12 @@
     heading also holds the copy-anchor button, and interactive content is not
     allowed inside a link.
   -->
+  <content-unavailable
+    v-if="unavailable"
+    :class="marginClass"
+  />
   <v-hover
+    v-else-if="!sourced || resource"
     v-slot="{ isHovering, props: hoverProps }"
     :disabled="!isLink"
   >
@@ -13,7 +18,7 @@
       v-bind="hoverProps"
     >
       <layout-title
-        :element="element"
+        :element="displayedElement"
         :link="titleLink"
         :line-grow="lineGrow"
         :line-hovering="!!isHovering"
@@ -31,6 +36,7 @@
 
 <script setup lang="ts">
 import type { TitleElement } from '#api/types/page-elements/index.ts'
+import { useElementSource } from '../../../composables/element-source'
 
 const { element, context } = defineProps<{
   element: TitleElement
@@ -40,9 +46,14 @@ const { element, context } = defineProps<{
 const { t } = useI18n()
 const { isExternalLink, resolveLink } = useNavigationStore()
 
-const isLink = computed(() => !!element.link && element.link.type !== 'none')
+const { sourced, resource, unavailable, resourcePath } = useElementSource(() => element)
+const displayedElement = computed(() => sourced.value ? { ...element, content: resource.value?.title ?? '' } : element)
+const linksToResource = computed(() => sourced.value && !!element.linkToResource)
+
+const isLink = computed(() => linksToResource.value || (!!element.link && element.link.type !== 'none'))
 
 const titleLink = computed(() => {
+  if (linksToResource.value) return { to: resourcePath.value, title: displayedElement.value.content }
   if (!element.link || element.link.type === 'none') return undefined
   const resolved = resolveLink(element.link)
   return {
@@ -61,7 +72,7 @@ const lineGrow = computed(() =>
 
 const altLinkTitle = computed(() => {
   if (!element.link || element.link.type === 'none') return ''
-  let linkTitle = element.link?.title || element.content || ''
+  let linkTitle = element.link?.title || displayedElement.value.content || ''
   if (element.link?.target ?? element.link?.type === 'external') linkTitle += ' - ' + t('newWindow')
   return linkTitle
 })

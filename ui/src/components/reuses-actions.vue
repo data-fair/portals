@@ -113,8 +113,6 @@
 <script setup lang="ts">
 import type { ReusesFacets } from '#api/doc/reuses/get-res'
 import { mdiPlusCircle, mdiBell } from '@mdi/js'
-import dfSearchField from '@data-fair/lib-vuetify/search-field.vue'
-import dfNavigationRight from '@data-fair/lib-vuetify/navigation-right.vue'
 
 const { t } = useI18n()
 const session = useSessionAuthenticated()

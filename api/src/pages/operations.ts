@@ -37,7 +37,15 @@ export const traversePageElements = async (pageElements: PageElement[] | undefin
   }
 }
 
-// Resolve each anchored title's slug from its content (deduplicating in document order)
+// a slug cut on a word boundary, so a long title still gives a readable anchor
+const truncateSlug = (value: string, max = 60) => {
+  if (value.length <= max) return value
+  const cut = value.slice(0, max + 1)
+  const lastDash = cut.lastIndexOf('-')
+  return lastDash > 0 ? cut.slice(0, lastDash) : value.slice(0, max)
+}
+
+// Resolve each anchored title's slug from its table of contents label or its content (deduplicating in document order)
 // and build the table of contents. The resolved slug is stored on the element (anchor._slug)
 // so the rendered title and the table of contents share the same identifier.
 export const resolvePageAnchors = async (pageConfig: PageConfig) => {
@@ -49,15 +57,19 @@ export const resolvePageAnchors = async (pageConfig: PageConfig) => {
       delete element.anchor._slug
       return
     }
-    const base = slug.default(element.content || 'section', { lower: true, strict: true }) || 'section'
+    // a sourced title keeps the slug of its dataset or application title as it was when picked
+    const sourced = (element.source === 'dataset' || element.source === 'application') && element[element.source]?.id ? element.source : undefined
+    const content = sourced ? element[sourced]?.title : element.content
+    const label = element.anchor.label?.trim()
+    const base = truncateSlug(slug.default(label || content || 'section', { lower: true, strict: true })) || 'section'
     let candidate = base
     let counter = 2
     while (seen.has(candidate)) candidate = `${base}-${counter++}`
     seen.add(candidate)
     element.anchor._slug = candidate
     if (element.anchor.inToc ?? true) {
-      const label = element.anchor.label?.trim()
-      toc.push({ id: candidate, title: label || element.content || candidate })
+      const entry = { id: candidate, title: label || content || candidate }
+      toc.push(!label && sourced ? { ...entry, source: sourced, sourceId: element[sourced]!.id } : entry)
     }
   })
   return toc
