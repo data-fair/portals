@@ -266,6 +266,20 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
       live: { operation: 'getPage', field: '/config' }
     }
   },
+  // the published content edited directly, the draft left as it is: one change put live while another, someone else's,
+  // waits in the draft. Saving publishes: destructive, as publish_page, and the admin tier's
+  putPageConfig: {
+    name: 'page_live_config',
+    title: { en: 'Published page content (live as soon as saved)', fr: 'Contenu publié de la page (en ligne dès l\'enregistrement)' },
+    description: 'The published content of a page, edited directly: saving puts it live at once and leaves the draft as it is. For one change to go live while another, someone else\'s, waits in the draft (hasDraft); then make the same change in the draft (page_config), or validating the draft would bring the old version back.',
+    annotations: { destructiveHint: true },
+    security: agentSecurity('pages', 'admin'),
+    editor: {
+      schemaOperation: 'getPageConfigSchema',
+      readOperation: 'getPageConfig',
+      label: { operation: 'getPage', field: '/title' }
+    }
+  },
   // reading one group (the list returns the same) and deleting one (rare, the pages stay) are left to the back-office
   listGroups: {
     name: 'list_groups',

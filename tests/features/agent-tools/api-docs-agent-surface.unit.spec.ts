@@ -141,8 +141,11 @@ test.describe('agent surface of the api docs', () => {
     const toolSet = await loadSurface()
     const formTool = (scopes: string[] | undefined, name: string) => toolsForScopes(toolSet, scopes).tools.find(t => t.name === name)
     const forms = (scopes: string[] | undefined) => formTool(scopes, 'form_saveForm')?.inputSchema.properties.form.enum
-    for (const scopes of [undefined, ['all:write'], ['pages:write', 'portals:write']]) assert.deepEqual(forms(scopes), ['portal_config', 'page_config'], String(scopes))
-    for (const scopes of [['pages:write'], ['pages:admin']]) assert.deepEqual(forms(scopes), ['page_config'], scopes.join())
+    // the published content of a page (page_live_config: saving publishes) is the admin tier's, as publishing
+    for (const scopes of [undefined, ['all:admin']]) assert.deepEqual(forms(scopes), ['portal_config', 'page_config', 'page_live_config'], String(scopes))
+    for (const scopes of [['all:write'], ['pages:write', 'portals:write']]) assert.deepEqual(forms(scopes), ['portal_config', 'page_config'], String(scopes))
+    assert.deepEqual(forms(['pages:write']), ['page_config'])
+    assert.deepEqual(forms(['pages:admin']), ['page_config', 'page_live_config'])
     for (const scopes of [['portals:write'], ['portals:admin']]) assert.deepEqual(forms(scopes), ['portal_config'], scopes.join())
     for (const scopes of [['pages:read'], ['portals:read'], ['reuses:admin']]) {
       assert.deepEqual(toolsForScopes(toolSet, scopes).tools.filter(t => isFormTool(t.name)).map(t => t.name), [], scopes.join())
@@ -205,6 +208,42 @@ test.describe('agent surface of the api docs', () => {
     const cancelled = await preview('cancel_page_draft')
     assert.deepEqual(cancelled.changes.map(c => c.path), ['/elements/0/content'])
     assert.deepEqual([...new Set(requested)], ['GET /pages/p1'], 'reads only')
+  })
+
+  // the published content edited directly, the draft left as it is: a save publishes, and its preview says so
+  test('an edit of the published content of a page is previewed as destructive, against the published content', async () => {
+    const page = {
+      _id: 'p1',
+      title: 'Voirie',
+      type: 'generic',
+      portals: [],
+      requestedPortals: [],
+      owner: { type: 'organization', id: 'o1', name: 'O' },
+      config: { title: 'Voirie', elements: [{ type: 'text', content: 'Prendre rendez-vous' }] },
+      draftConfig: { title: 'Voirie', elements: [{ type: 'text', content: 'A pending change' }] }
+    }
+    const requested: string[] = []
+    const fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const request = new Request(input, init)
+      const path = new URL(request.url).pathname.replace('/portals-manager/api', '')
+      requested.push(`${request.method} ${path}`)
+      if (request.method !== 'GET') return new Response('refused', { status: 500 })
+      if (path.endsWith('/draft-config/schema')) return Response.json({ type: 'object', properties: { title: { type: 'string' }, elements: { type: 'array', items: { type: 'object', properties: { type: { type: 'string' }, content: { type: 'string' } } } } } })
+      if (path.endsWith('/config')) return Response.json(page.config)
+      return Response.json(page)
+    }) as typeof globalThis.fetch
+    const toolSet = await loadSurface({ fetch })
+    const result = await toolSet.tools.find(t => t.name === 'preview_change')!.execute({
+      tool: 'form_setFieldValue',
+      arguments: { form: 'page_live_config', id: 'p1', path: '/elements/0/content', value: 'Écrire au service', save: true }
+    })
+    assert.ok(!result.isError, result.text)
+    const preview = result.structuredContent as { target: { label?: string, destructive?: boolean, draft?: boolean }, changes: { path: string }[] }
+    assert.equal(preview.target.destructive, true)
+    assert.equal(preview.target.draft, undefined)
+    assert.equal(preview.target.label, 'Voirie')
+    assert.deepEqual(preview.changes.map(c => c.path), ['/elements/0/content'])
+    assert.ok(!requested.some(r => r.includes('draft-config ')), 'the draft is not read')
   })
 
   test('a reuse draft edit is compared with the draft and with the live configuration', async () => {

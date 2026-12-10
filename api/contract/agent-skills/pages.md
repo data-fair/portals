@@ -60,7 +60,7 @@ To see a published page on a phone, the person opens its full address there (the
 
 ## Changing existing pages
 
-- **A pending draft**: read `hasDraft` before editing. True: someone's change waits, and publishing puts it live with yours. Tell the person; to publish yours alone, draft = live + yours, publish, then draft = pending + yours.
+- **A pending draft**: read `hasDraft` before editing. True: someone's change waits, and publishing puts it live with yours. Tell the person; to publish yours alone, make it in the published content (form `portals_page_live_config`: saving publishes, the draft kept), then the same in the draft.
 - **Several pages at once**: review every draft, then publish them all from one `code_mode` script (approvals first, writes together); one per turn shows visitors a mix. Asked for online and allowed: publish after the review.
 - **A page on another's model**: `sourcePageId` copies it whole, live configuration included (shown once attached); for its own content, read the model, create with only a title, write the draft.
 - **A group's pages** follow the model most of them share; realign a drifted page on it, text kept. Fill a missing section only from facts on the site (pages linking to it, their descriptions), else ask. Add a page joining the group to the list on its `rootPage`, in that list's order.

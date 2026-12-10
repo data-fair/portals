@@ -73,6 +73,9 @@ states what it would change, against the current value, to the agents' approval 
   `live: { getReuse, field: /config, body: /draftConfig }`;
 - the three `update_*_settings`: `before` the resource read (`getPage`, `getPortal`, `getReuse`): their
   PATCH sets the body's top-level keys on the resource (`patchPage`, `patchPortal`, `patchReuse`);
+- `page_live_config` (`putPageConfig`, `PUT /pages/{id}/config`): a form over the published content of a page, its save
+  publishing it and leaving the draft as it is (one change put live while another waits in the draft). Admin tier and
+  `destructiveHint`, as `publish_page`: its previews say `destructive`, and an agent's gate takes its destructive route;
 - the three `publish_*` and the three `cancel_*_draft`: they send no document, so they declare both reads of the
   resource: a publication turns `/config` (`before`) into `/draftConfig` (`after`), a draft cancel the reverse. The
   reviewer and the person see what goes live against what is live.
