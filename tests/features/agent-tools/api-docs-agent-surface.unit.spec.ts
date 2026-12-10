@@ -186,14 +186,18 @@ test.describe('agent surface of the api docs', () => {
       portals: [],
       requestedPortals: [],
       owner: { type: 'organization', id: 'o1', name: 'O' },
-      config: { title: 'Voirie', elements: [{ type: 'text', content: 'Prendre rendez-vous' }] },
-      draftConfig: { title: 'Voirie', elements: [{ type: 'text', content: 'Écrire au service' }] }
+      // the blocks as stored: a rendered _html, recomputed on every write (another class here), never a change
+      config: { title: 'Voirie', elements: [{ type: 'text', content: 'Prendre rendez-vous', _html: '<p>Prendre rendez-vous</p>' }, { type: 'text', content: 'Kept', _html: '<p>Kept</p>' }] },
+      draftConfig: { title: 'Voirie', elements: [{ type: 'text', content: 'Écrire au service', _html: '<p class="x">Écrire au service</p>' }, { type: 'text', content: 'Kept', _html: '<p class="x">Kept</p>' }] }
     }
+    const configSchema = { type: 'object', properties: { title: { type: 'string' }, elements: { type: 'array', items: { type: 'object', properties: { type: { type: 'string' }, content: { type: 'string' }, _html: { type: 'string', readOnly: true } } } } } }
     const requested: string[] = []
     const fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       const request = new Request(input, init)
-      requested.push(`${request.method} ${new URL(request.url).pathname.replace('/portals-manager/api', '')}`)
-      return request.method === 'GET' ? Response.json(page) : new Response('refused', { status: 500 })
+      const path = new URL(request.url).pathname.replace('/portals-manager/api', '')
+      requested.push(`${request.method} ${path}`)
+      if (request.method !== 'GET') return new Response('refused', { status: 500 })
+      return Response.json(path.endsWith('/draft-config/schema') ? configSchema : page)
     }) as typeof globalThis.fetch
     const toolSet = await loadSurface({ fetch })
     const preview = async (tool: string) => {
@@ -207,7 +211,7 @@ test.describe('agent surface of the api docs', () => {
     assert.deepEqual(published.changes.map(c => c.path), ['/elements/0/content'])
     const cancelled = await preview('cancel_page_draft')
     assert.deepEqual(cancelled.changes.map(c => c.path), ['/elements/0/content'])
-    assert.deepEqual([...new Set(requested)], ['GET /pages/p1'], 'reads only')
+    assert.deepEqual([...new Set(requested)].sort(), ['GET /pages/p1', 'GET /pages/p1/draft-config/schema'], 'reads only')
   })
 
   // the published content edited directly, the draft left as it is: a save publishes, and its preview says so

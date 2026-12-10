@@ -73,8 +73,10 @@ const portalRead = { operation: 'getPortal' }
 const reuseRead = { operation: 'getReuse' }
 // A publication sends no document: it turns the live configuration into the draft, and a draft cancel the draft into
 // the live one. Both are read from the resource (openapi-mcp `after`).
-const publishes = (operation: string) => ({ before: { operation, field: '/config' }, after: { operation, field: '/draftConfig' } })
-const cancels = (operation: string) => ({ before: { operation, field: '/draftConfig' }, after: { operation, field: '/config' } })
+// The configuration is a placeholder in the document (a large form kept out of the tools): `schemaOperation` gives the
+// diff its form schema, a rendered _html (recomputed on every write) left out.
+const publishes = (operation: string, schemaOperation?: string) => ({ before: { operation, field: '/config' }, after: { operation, field: '/draftConfig', ...(schemaOperation ? { schemaOperation } : {}) } })
+const cancels = (operation: string, schemaOperation?: string) => ({ before: { operation, field: '/draftConfig' }, after: { operation, field: '/config', ...(schemaOperation ? { schemaOperation } : {}) } })
 
 const listResponse = (concise: string[]) => ({ rows: '/results', concise, detailed: true as const })
 
@@ -134,7 +136,7 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     params: idParam('portal'),
     annotations: { destructiveHint: true },
     labels: portalLabel,
-    ...publishes('getPortal')
+    ...publishes('getPortal', 'getPortalConfigSchema')
   },
   cancelPortalDraft: {
     name: 'cancel_portal_config_draft',
@@ -143,7 +145,7 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     params: idParam('portal'),
     annotations: { destructiveHint: true },
     labels: portalLabel,
-    ...cancels('getPortal')
+    ...cancels('getPortal', 'getPortalConfigSchema')
   },
   putPortalDraftConfig: {
     name: 'portal_config',
@@ -233,7 +235,7 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     params: idParam('page'),
     annotations: { destructiveHint: true },
     labels: pageLabel,
-    ...publishes('getPage')
+    ...publishes('getPage', 'getPageConfigSchema')
   },
   cancelPageDraft: {
     name: 'cancel_page_draft',
@@ -242,7 +244,7 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     params: idParam('page'),
     annotations: { destructiveHint: true },
     labels: pageLabel,
-    ...cancels('getPage')
+    ...cancels('getPage', 'getPageConfigSchema')
   },
   previewPage: {
     name: 'preview_portal_page',
