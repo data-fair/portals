@@ -370,6 +370,7 @@ const pages = computed(() => {
     if (!metadata) return
 
     const item = {
+      _id: page._id,
       key: page._id,
       slug: metadata.slug,
       title: page.config.title,

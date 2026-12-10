@@ -4,6 +4,7 @@ import type { RequestPortal } from '~~/server/middleware/1.get-portal'
 
 import { footerLinkItems } from '../../../api/types/portal-config-footer/walk.ts'
 import { portalMongo } from '~~/server/plugins/mongo'
+import { dropMissingMenuPages, expandGroupPagesMenus, resolvePageRefs } from '../../app/utils/page-refs'
 
 interface SitemapUrl {
   loc: string
@@ -80,6 +81,7 @@ export default defineEventHandler(async (event) => {
 
     const processItem = (item: MenuItem | LinkItem, currentPriority: number) => {
       if (item.type === 'submenu' && 'children' in item && item.children) {
+        if (item.headerPage) processItem({ type: 'generic', pageRef: item.headerPage }, currentPriority)
         // Process children with slightly lower priority
         item.children.forEach(child => processItem(child, Math.max(currentPriority - 0.1, 0.5)))
       } else if (item.type !== 'external') {
@@ -115,6 +117,10 @@ export default defineEventHandler(async (event) => {
   })
 
   // Add main navigation pages
+  const portalPages = await getPortalPages(portal)
+  dropMissingMenuPages(portal.config.menu.children, portalPages)
+  expandGroupPagesMenus(portal.config.menu.children, portalPages)
+  resolvePageRefs(portal.config, portalPages)
   const navigationUrls = collectMenuPaths(portal.config.menu.children, 0.8)
   sitemapUrls.push(...navigationUrls)
 

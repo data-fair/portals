@@ -15,7 +15,7 @@
         :key="i"
       >
         <v-menu
-          v-if="link?.type === 'submenu' && link.children.length"
+          v-if="link?.type === 'submenu' && !link.hidden && link.children.some(child => !child.hidden)"
           content-class="rounded-t-0"
           @update:model-value="(open) => onMenuToggle(i, open)"
         >
@@ -47,13 +47,14 @@
           </template>
           <nav-tabs-menu-item
             :children="link.children"
+            :header-page="link.headerPage"
             :list-id="`nav-submenu-${i}`"
             :list-label="link.title"
             @keydown="(e: KeyboardEvent) => onMenuKeydown(i, e)"
           />
         </v-menu>
         <v-tab
-          v-else
+          v-else-if="!link.hidden && (link.type !== 'submenu' || !link.children.length)"
           :class="[
             navBarConfig.tabsStyle?.includes('uppercaseTitle') ? 'text-uppercase' : undefined,
             navBarConfig.tabsStyle?.includes('boldTitle') ? 'font-weight-bold' : undefined
@@ -103,7 +104,7 @@ const { navigation } = defineProps<{
 
 const route = useRoute()
 const { locale, t } = useI18n()
-const { isExternalLink, resolveLink, resolveLinkTitle, activePageGroupRootPath, linkRel } = useNavigationStore()
+const { isExternalLink, resolveLink, resolveLinkTitle, activePageGroupRootPath, activePageGroupId, linkRel } = useNavigationStore()
 const { preview } = usePortalStore()
 
 const navRootRef = ref<HTMLElement>()
@@ -192,7 +193,7 @@ onUnmounted(() => {
 })
 
 /** Get the active tab index based on the current route (and the current page's group) */
-const computedActiveTab = computed(() => findActiveMenuIndex(navigation, route.path, activePageGroupRootPath.value))
+const computedActiveTab = computed(() => findActiveMenuIndex(navigation, route.path, activePageGroupRootPath.value, activePageGroupId.value))
 
 /** Writable model for v-model */
 const modelTab = ref<number | undefined>(computedActiveTab.value)

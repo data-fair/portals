@@ -6,6 +6,7 @@ import findUtils from '../utils/find.ts'
 import * as postReqBody from '#doc/pages/post-req-body/index.ts'
 import * as patchReqBody from '#doc/pages/patch-req-body/index.ts'
 import { httpError, reqSessionAuthenticated, assertAccountRole, assertAdminMode, reqSiteUrl } from '@data-fair/lib-express/index.js'
+import { getPageMenus } from '../portals/menu.ts'
 import { createPage, validatePageDraft, cancelPageDraft, getPageAsContrib, patchPage, deletePage, generateUniqueSlug, duplicatePageElements, initCatalogPageElements, sendPageEvent } from './service.ts'
 import { pageFacets } from './aggregations.ts'
 import { assertNbPagesLimit } from '../limits/service.ts'
@@ -138,6 +139,13 @@ router.delete('/:id', requireOperationScope('deletePage'), async (req, res, next
   await deletePage(page)
   sendPageEvent(page, 'delete', session)
   res.status(204).send()
+})
+
+// where the page sits in the menus of the portals it is published on that the caller can edit
+router.get('/:id/menus', requireOperationScope('getPageMenus'), async (req, res, next) => {
+  const session = reqSessionAuthenticated(req)
+  const page = await getPageAsContrib(session, req.params.id)
+  res.send(await getPageMenus(session, page))
 })
 
 router.post('/:id/draft', requireOperationScope('publishPageDraft'), async (req, res, next) => {

@@ -23,6 +23,7 @@ const createNavigationStore = (options: NavigationStoreOptions) => {
   const isIframe = options.isIframe
   const showBreadcrumbsOverride = ref<boolean | undefined>(undefined) // Store if page config overrides portal breadcrumb visibility
   const _activePageGroupRootPath = ref<string | undefined>(undefined) // Root-page path of the current page's group, used to light up its nav tab
+  const _activePageGroupId = ref<string | undefined>(undefined) // Group of the current page, lights up the tab of a « pages of a group » entry
 
   // Scrolled past the app bar threshold (mirrors layout-app-bar's
   // scroll-threshold). Drives the app bar transparency and the drawer offset.
@@ -131,6 +132,7 @@ const createNavigationStore = (options: NavigationStoreOptions) => {
       // Reset the active group so a stale root page can't light up a tab on the next
       // route; group pages re-set it once their config is fetched.
       _activePageGroupRootPath.value = undefined
+      _activePageGroupId.value = undefined
       // a page hiding its breadcrumb (home, 404) must not hide the next one's
       if (to.path !== from.path) showBreadcrumbsOverride.value = undefined
     })
@@ -168,7 +170,8 @@ const createNavigationStore = (options: NavigationStoreOptions) => {
    * the tab pointing at the group's root page. Mirrors the breadcrumb, which derives
    * the parent from the page's real group rather than from URL string matching.
    */
-  const setActivePageGroup = (group?: { rootPage?: string }) => {
+  const setActivePageGroup = (group?: { _id?: string, rootPage?: string }) => {
+    _activePageGroupId.value = group?._id
     _activePageGroupRootPath.value = group?.rootPage ? `/pages/${group.rootPage}` : undefined
   }
 
@@ -232,6 +235,7 @@ const createNavigationStore = (options: NavigationStoreOptions) => {
     clearBreadcrumbs,
     setActivePageGroup,
     activePageGroupRootPath: _activePageGroupRootPath,
+    activePageGroupId: _activePageGroupId,
     isMenuItemActive,
     isExternalLink,
     resolveLink,

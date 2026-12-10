@@ -417,6 +417,12 @@ const paths = {
       responses: noContent('Discarded.')
     })
   },
+  '/pages/{id}/menus': {
+    get: operation('getPageMenus', 'Pages', 'Where a page sits in the menus of its portals', {
+      parameters: [idParam('Id of the page.')],
+      responses: ok('For each portal the page is published on and the caller administers: where the page sits in its published menu.', { type: 'object' })
+    })
+  },
   '/pages/{id}/preview': {
     get: operation('previewPage', 'Pages', 'Preview a page', {
       description: 'Renders the page as the calling user (a short-lived read-only session of the same account) and returns a screenshot with a report of the render. The draft is rendered as the page editor previews it, the published page on its portal. The number of renders per user is limited (429, see Retry-After).',

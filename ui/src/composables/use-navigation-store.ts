@@ -50,6 +50,7 @@ export const useNavigationStore = () => {
     clearBreadcrumbs: () => { },
     setActivePageGroup: () => { },
     activePageGroupRootPath: ref<string | undefined>(undefined),
+    activePageGroupId: ref<string | undefined>(undefined),
     isMenuItemActive: (_item: any, _currentPath: string): boolean => false,
     isExternalLink,
     resolveLink: (_link: any) => undefined,

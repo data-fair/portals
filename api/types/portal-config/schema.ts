@@ -1,7 +1,26 @@
 import { agentGuide } from './agent-guide.js'
-import { linkItemTitle, linkItemTitleFr, standardPage, genericPage, eventPage, newsPage, externalLink } from '../common-links/schema.js'
+import { linkItemTitle, linkItemTitleFr, standardPage, genericPage, eventPage, newsPage, externalLink, groupPagesProperties } from '../common-links/schema.js'
 
-const menuBranch = (def: any) => ({ ...structuredClone(def), additionalProperties: false })
+const hiddenEntry = {
+  type: 'boolean',
+  title: 'Hide from the navigation bar',
+  'x-i18n-title': { fr: 'Masquer de la barre de navigation' },
+  description: 'The page keeps its place in the breadcrumb and the sitemap.',
+  'x-i18n-description': { fr: "La page garde sa place dans le fil d'Ariane et le plan du site." }
+}
+const menuBranch = (def: any) => {
+  const branch = { ...structuredClone(def), additionalProperties: false }
+  branch.properties.hidden = hiddenEntry
+  return branch
+}
+// a page reference picked among the free pages, as in the links (common-links genericPage)
+const headerPageRef = {
+  ...structuredClone(genericPage.properties.pageRef),
+  title: 'Header page',
+  'x-i18n-title': { fr: "Page d'en-tête" },
+  description: 'Optional: the breadcrumb of the pages of the submenu links its title to this page.',
+  'x-i18n-description': { fr: "Facultatif : le fil d'Ariane des pages du sous-menu fait de son titre un lien vers cette page." }
+}
 
 export default {
   $id: 'https://github.com/data-fair/portals/portal-config',
@@ -643,9 +662,12 @@ export default {
             title: {
               type: 'string',
               title: 'Label',
-              'x-i18n-title': { fr: 'Libellé' }
+              'x-i18n-title': { fr: 'Libellé' },
+              layout: { cols: { md: 6 } }
             },
+            headerPage: headerPageRef,
             icon: { $ref: 'https://github.com/data-fair/portals/common-defs#/$defs/icon' },
+            hidden: hiddenEntry,
             children: {
               type: 'array',
               title: '',
@@ -658,7 +680,28 @@ export default {
             }
           }
         },
-        menuBranch(externalLink)
+        menuBranch(externalLink),
+        {
+          title: 'Pages of a group',
+          'x-i18n-title': { fr: "Pages d'un groupe" },
+          description: 'A submenu listing by itself the pages of the group published on this portal.',
+          'x-i18n-description': { fr: 'Un sous-menu qui liste seul les pages du groupe publiées sur ce portail.' },
+          required: ['type', 'title', 'group'],
+          additionalProperties: false,
+          properties: {
+            type: { const: 'group-pages' },
+            title: {
+              type: 'string',
+              title: 'Label',
+              'x-i18n-title': { fr: 'Libellé' },
+              layout: { cols: { md: 6 } }
+            },
+            ...structuredClone(groupPagesProperties),
+            headerPage: headerPageRef,
+            icon: { $ref: 'https://github.com/data-fair/portals/common-defs#/$defs/icon' },
+            hidden: hiddenEntry
+          }
+        }
       ]
     }
   }

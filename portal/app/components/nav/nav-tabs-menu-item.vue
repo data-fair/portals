@@ -9,8 +9,25 @@
     tabindex="-1"
     style="list-style: none"
   >
+    <!-- Header page of the submenu, first and set apart from the entries -->
+    <template v-if="headerPage">
+      <li>
+        <v-list-item
+          :title="resolveLinkTitle(headerEntry!, locale)"
+          :active="isItemActive(headerEntry!)"
+          :to="resolveLink(headerEntry!)"
+          :role="undefined"
+          color="primary"
+          tabindex="0"
+          link
+        />
+      </li>
+      <li role="separator">
+        <v-divider />
+      </li>
+    </template>
     <li
-      v-for="(link, j) of children"
+      v-for="(link, j) of children.filter(child => !child.hidden)"
       :key="j"
     >
       <v-list-item
@@ -48,6 +65,7 @@
         >
           <nav-tabs-menu-item
             :children="link.children"
+            :header-page="link.headerPage"
             :list-label="link.title"
           />
         </v-menu>
@@ -67,11 +85,14 @@
 import type { MenuItem } from '#api/types/portal'
 import { mdiChevronRight } from '@mdi/js'
 
-defineProps<{
+const props = defineProps<{
   children: MenuItem[]
+  headerPage?: Extract<MenuItem, { type: 'submenu' }>['headerPage']
   listId?: string
   listLabel?: string
 }>()
+
+const headerEntry = computed(() => props.headerPage && { type: 'generic', pageRef: props.headerPage } as MenuItem)
 
 const route = useRoute()
 const { locale, t } = useI18n()

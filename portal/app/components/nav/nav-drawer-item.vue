@@ -51,7 +51,7 @@
       </v-list-subheader>
     </li>
     <nav-drawer-item
-      v-for="(child, i) of item.children"
+      v-for="(child, i) of submenuEntries"
       :key="`child-${i}`"
       :item="child"
       :level="2"
@@ -119,7 +119,7 @@
         </template>
         <ul style="margin: 0; padding: 0; list-style: none">
           <nav-drawer-item
-            v-for="(child, i) of item.children"
+            v-for="(child, i) of submenuEntries"
             :key="`child-${i}`"
             :item="child"
             :level="level + 1"
@@ -151,6 +151,13 @@ const { locale, t } = useI18n()
 const { isMenuItemActive, isExternalLink, resolveLink, resolveLinkTitle, linkRel } = useNavigationStore()
 
 const isActive = computed(() => isMenuItemActive(props.item, route.path))
+
+// the header page of a submenu comes first among its entries
+const submenuEntries = computed(() => {
+  if (props.item.type !== 'submenu') return []
+  const entries = props.item.children.filter(child => !child.hidden)
+  return props.item.headerPage ? [{ type: 'generic', pageRef: props.item.headerPage } as MenuItem, ...entries] : entries
+})
 
 // For submenu groups at level 2+, track if they should be open
 const isGroupOpen = ref(false)

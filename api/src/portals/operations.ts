@@ -1,6 +1,6 @@
 // operations.ts — pure functions only
 // must not import #mongo, #config, or store state
-import type { Portal } from '#types/portal/index.ts'
+import type { Portal, PortalConfig } from '#types/portal/index.ts'
 import { type SessionStateAuthenticated, assertAccountRole } from '@data-fair/lib-express'
 
 export type SyncCredentials = { cookie?: string, authorization?: string }
@@ -66,4 +66,45 @@ export const subscriptionRequests = (
     ? { authorization: headers.authorization }
     : headers.cookie ? { cookie: headers.cookie } : {}
   return response.subscriptions.map(body => ({ url: `${reqOrigin}/events/api/v1/subscriptions`, body, headers: { ...credential } }))
+}
+
+type MenuItem = PortalConfig['menu']['children'][number]
+type PageRef = { _id?: string, slug?: string }
+
+/** A published page as a menu entry targets it */
+export type MenuPage = { _id: string, type: 'generic' | 'news' | 'event', slug: string, group?: { _id: string } }
+
+/** Where a page sits in a menu: the submenu holding it (top level otherwise), its label, hidden or not */
+export type MenuPlacement = { submenu?: string, title?: string, hidden: boolean, header?: boolean, groupPages?: boolean }
+
+// a reference with an id targets that page only, an older one its type and slug
+const refTargets = (ref: PageRef | undefined, refType: string, page: MenuPage) =>
+  !!ref && (ref._id ? ref._id === page._id : refType === page.type && ref.slug === page.slug)
+
+export const findPageInMenu = (items: MenuItem[], page: MenuPage, submenu?: string): MenuPlacement[] => {
+  const placements: MenuPlacement[] = []
+  for (const item of items) {
+    if (item.type === 'submenu') {
+      if (refTargets(item.headerPage, 'generic', page)) placements.push({ submenu: item.title, hidden: !!item.hidden, header: true })
+      placements.push(...findPageInMenu(item.children ?? [], page, item.title))
+    } else if ((item.type === 'generic' || item.type === 'news' || item.type === 'event') && refTargets(item.pageRef, item.type, page)) {
+      placements.push({ submenu, title: item.title, hidden: !!item.hidden })
+    } else if (item.type === 'group-pages' && page.group && item.group?._id === page.group._id) {
+      placements.push({ submenu: item.title, hidden: !!item.hidden, groupPages: true })
+    }
+  }
+  return placements
+}
+
+/** The page as its menu entries target it, from its published config; undefined for the pages without a slug */
+export const menuPageOf = (page: { _id: string, type: string, config: { genericMetadata?: { slug: string, group?: { _id: string } }, newsMetadata?: { slug: string }, eventMetadata?: { slug: string } } }): MenuPage | undefined => {
+  const metadata = page.type === 'generic' ? page.config.genericMetadata : page.type === 'news' ? page.config.newsMetadata : page.type === 'event' ? page.config.eventMetadata : undefined
+  if (!metadata?.slug) return
+  const group = page.type === 'generic' ? page.config.genericMetadata?.group : undefined
+  return {
+    _id: page._id,
+    type: page.type as MenuPage['type'],
+    slug: metadata.slug,
+    group: group && { _id: group._id }
+  }
 }
