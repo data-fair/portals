@@ -126,11 +126,13 @@ const createNavigationStore = (options: NavigationStoreOptions) => {
   // Remove JSON-LD scripts on client-side navigation to prevent unsynced content
   if (import.meta.client) {
     const router = useRouter()
-    router.beforeEach(() => {
+    router.beforeEach((to, from) => {
       document.querySelectorAll('script[type="application/ld+json"]').forEach(el => el.remove())
       // Reset the active group so a stale root page can't light up a tab on the next
       // route; group pages re-set it once their config is fetched.
       _activePageGroupRootPath.value = undefined
+      // a page hiding its breadcrumb (home, 404) must not hide the next one's
+      if (to.path !== from.path) showBreadcrumbsOverride.value = undefined
     })
   }
 
