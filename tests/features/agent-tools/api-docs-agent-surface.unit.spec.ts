@@ -162,16 +162,49 @@ test.describe('agent surface of the api docs', () => {
   test('the writes compared with their current state carry the change preview marker', async () => {
     const toolSet = await loadSurface()
     const marker = (name: string) => toolSet.tools.find(t => t.name === name)?.meta?.['data-fair/preview']
-    for (const name of ['form_setFieldValue', 'form_saveForm', 'update_reuse', 'update_page_settings', 'update_reuse_settings', 'update_portal_settings']) {
+    for (const name of ['form_setFieldValue', 'form_saveForm', 'update_reuse', 'update_page_settings', 'update_reuse_settings', 'update_portal_settings', 'publish_page', 'cancel_page_draft', 'publish_portal_config', 'cancel_portal_config_draft', 'publish_reuse', 'cancel_reuse_draft']) {
       assert.deepEqual(marker(name), { tool: 'preview_change' }, name)
     }
-    for (const name of ['form_getData', 'get_page', 'publish_page', 'create_page']) assert.equal(marker(name), undefined, name)
+    for (const name of ['form_getData', 'get_page', 'create_page']) assert.equal(marker(name), undefined, name)
     const preview = toolSet.tools.find(t => t.name === 'preview_change')
     assert.ok(preview)
     assert.equal(preview.annotations?.readOnlyHint, true)
     const names = (scopes: string[]) => toolsForScopes(toolSet, scopes).tools.map(t => t.name)
     for (const scopes of [['pages:write'], ['portals:write'], ['reuses:write']]) assert.ok(names(scopes).includes('preview_change'), scopes.join())
     assert.ok(!names(['pages:read']).includes('preview_change'))
+  })
+
+  // a publication sends no document: it turns the live configuration into the draft, both read with get_page
+  test('a page publication is previewed as what goes live against what is live', async () => {
+    const page = {
+      _id: 'p1',
+      title: 'Voirie',
+      type: 'generic',
+      portals: [],
+      requestedPortals: [],
+      owner: { type: 'organization', id: 'o1', name: 'O' },
+      config: { title: 'Voirie', elements: [{ type: 'text', content: 'Prendre rendez-vous' }] },
+      draftConfig: { title: 'Voirie', elements: [{ type: 'text', content: 'Écrire au service' }] }
+    }
+    const requested: string[] = []
+    const fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const request = new Request(input, init)
+      requested.push(`${request.method} ${new URL(request.url).pathname.replace('/portals-manager/api', '')}`)
+      return request.method === 'GET' ? Response.json(page) : new Response('refused', { status: 500 })
+    }) as typeof globalThis.fetch
+    const toolSet = await loadSurface({ fetch })
+    const preview = async (tool: string) => {
+      const result = await toolSet.tools.find(t => t.name === 'preview_change')!.execute({ tool, arguments: { id: 'p1', pageTitle: 'Voirie' } })
+      assert.ok(!result.isError, result.text)
+      return result.structuredContent as { target: { label?: string }, summary: { noChange: boolean, persists: boolean }, changes: { path: string, kind: string }[] }
+    }
+    const published = await preview('publish_page')
+    assert.equal(published.target.label, 'Voirie')
+    assert.equal(published.summary.noChange, false)
+    assert.deepEqual(published.changes.map(c => c.path), ['/elements/0/content'])
+    const cancelled = await preview('cancel_page_draft')
+    assert.deepEqual(cancelled.changes.map(c => c.path), ['/elements/0/content'])
+    assert.deepEqual([...new Set(requested)], ['GET /pages/p1'], 'reads only')
   })
 
   test('a reuse draft edit is compared with the draft and with the live configuration', async () => {

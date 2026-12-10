@@ -71,6 +71,10 @@ const requestedPortalsLabel = titleLabel('requestedPortals', 'requestedPortalTit
 const pageRead = { operation: 'getPage' }
 const portalRead = { operation: 'getPortal' }
 const reuseRead = { operation: 'getReuse' }
+// A publication sends no document: it turns the live configuration into the draft, and a draft cancel the draft into
+// the live one. Both are read from the resource (openapi-mcp `after`).
+const publishes = (operation: string) => ({ before: { operation, field: '/config' }, after: { operation, field: '/draftConfig' } })
+const cancels = (operation: string) => ({ before: { operation, field: '/draftConfig' }, after: { operation, field: '/config' } })
 
 const listResponse = (concise: string[]) => ({ rows: '/results', concise, detailed: true as const })
 
@@ -129,7 +133,8 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     description: 'Put the draft configuration of a portal live: the portal shows it from now on, and its publication site in data-fair is updated.',
     params: idParam('portal'),
     annotations: { destructiveHint: true },
-    labels: portalLabel
+    labels: portalLabel,
+    ...publishes('getPortal')
   },
   cancelPortalDraft: {
     name: 'cancel_portal_config_draft',
@@ -137,7 +142,8 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     description: 'Discard the changes of the draft configuration of a portal: the draft becomes the live configuration again.',
     params: idParam('portal'),
     annotations: { destructiveHint: true },
-    labels: portalLabel
+    labels: portalLabel,
+    ...cancels('getPortal')
   },
   putPortalDraftConfig: {
     name: 'portal_config',
@@ -226,7 +232,8 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     description: 'Put the draft configuration of a page live, whole: the portals it is attached to show it from now on. Every change waiting in the draft goes live with yours, someone else\'s included: a page whose hasDraft was true before you edited it holds a change that is not yours (portals-pages skill, « Changing existing pages »). Attach it to portals with portals_update_page_settings.',
     params: idParam('page'),
     annotations: { destructiveHint: true },
-    labels: pageLabel
+    labels: pageLabel,
+    ...publishes('getPage')
   },
   cancelPageDraft: {
     name: 'cancel_page_draft',
@@ -234,7 +241,8 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     description: 'Discard the changes of the draft configuration of a page: the draft becomes the live configuration again.',
     params: idParam('page'),
     annotations: { destructiveHint: true },
-    labels: pageLabel
+    labels: pageLabel,
+    ...cancels('getPage')
   },
   previewPage: {
     name: 'preview_portal_page',
@@ -333,7 +341,8 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     description: 'Put the draft configuration of a reuse live: the portals it is attached to show it from now on.',
     params: idParam('reuse'),
     annotations: { destructiveHint: true },
-    labels: reuseLabel
+    labels: reuseLabel,
+    ...publishes('getReuse')
   },
   cancelReuseDraft: {
     name: 'cancel_reuse_draft',
@@ -341,7 +350,8 @@ const declaredOperations: Partial<Record<ScopedOperationId | keyof typeof imageO
     description: 'Discard the changes of the draft configuration of a reuse: the draft becomes the live configuration again.',
     params: idParam('reuse'),
     annotations: { destructiveHint: true },
-    labels: reuseLabel
+    labels: reuseLabel,
+    ...cancels('getReuse')
   },
   submitReuse: {
     name: 'submit_reuse',
