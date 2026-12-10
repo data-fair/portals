@@ -32,7 +32,8 @@ ADD .gitignore .gitignore
 ADD test test
 RUN npm run lint
 RUN npm run test
-RUN npm audit --omit=dev --audit-level=critical
+# GHSA-qmhq-mh7j-xr7c only affects mongodb+srv:// connection strings and its fix needs Node 20
+RUN npx --yes audit-ci@7.1.1 --critical --skip-dev --allowlist GHSA-qmhq-mh7j-xr7c
 
 # Cleanup /webapp/node_modules so it can be copied by next stage
 RUN npm prune --production
