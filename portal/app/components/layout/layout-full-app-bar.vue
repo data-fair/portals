@@ -41,6 +41,11 @@ const themedLogo = useThemedLogo()
 const appBarRef = ref()
 const { height: appBarHeight } = useElementSize(appBarRef)
 
-const logo = computed(() => themedLogo(portalConfig.value.logo, portalConfig.value.logoDark))
+const logo = computed(() => {
+  const navBarConfig = portalConfig.value.navBar
+  // The bar takes the nav bar color, so a nav bar logo made for that color wins over the global one
+  if (navBarConfig.logoType === 'local' && navBarConfig.logo) return navBarConfig.logo
+  return themedLogo(portalConfig.value.logo, portalConfig.value.logoDark)
+})
 
 </script>
