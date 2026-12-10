@@ -4,9 +4,13 @@
       id="contenu"
       tabindex="-1"
     >
-      <LayoutBreadcrumbs v-if="!isHome && showTopBreadcrumbs" />
+      <LayoutBreadcrumbs
+        v-if="!isHome && (showTopBreadcrumbs || (!!returnLink && !isIframe))"
+        :hide-trail="!showTopBreadcrumbs"
+        with-return
+      />
       <v-container
-        :class="{ 'pt-0': showTopBreadcrumbs, 'px-lg-16': tocGutter }"
+        :class="{ 'pt-0': showTopBreadcrumbs || returnLink, 'px-lg-16': tocGutter }"
         :fluid="isFluid"
       >
         <slot />
@@ -35,7 +39,7 @@ const pageConfig = inject<Ref<PageConfig | null> | undefined>('page-config', und
 const tocGutter = computed(() => isFluid && !!pageConfig?.value?._toc?.length)
 
 const { portalConfig } = usePortalStore()
-const { isIframe, showTopBreadcrumbs, showBottomBreadcrumbs } = useNavigationStore()
+const { isIframe, showTopBreadcrumbs, showBottomBreadcrumbs, returnLink } = useNavigationStore()
 const route = useRoute()
 const isHome = computed(() => route.path === '/')
 

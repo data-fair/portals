@@ -363,7 +363,7 @@
 
       <!-- Back to datasets link -->
       <v-row
-        v-if="datasetsCatalogExists"
+        v-if="datasetsCatalogExists && !returnLink"
         class="my-4 justify-center"
       >
         <nav-link
@@ -435,7 +435,7 @@ const { portal, portalConfig } = usePortalStore()
 const headerHasTitle = computed(() => !!((portalConfig.value.header?.show ?? true) && (portalConfig.value.header?.showTitle ?? true)))
 const mainTitleTag = computed<HeadingTag>(() => headerHasTitle.value ? 'h2' : 'h1')
 const sectionTitleTag = computed<HeadingTag>(() => headerHasTitle.value ? 'h3' : 'h2')
-const { setBreadcrumbs, linkRel, annotateLinks } = useNavigationStore()
+const { setBreadcrumbs, linkRel, annotateLinks, returnLink } = useNavigationStore()
 const getPortalImageSrc = usePortalImageSrc()
 providePageImageSrc('datasets', route.params.ref as string)
 

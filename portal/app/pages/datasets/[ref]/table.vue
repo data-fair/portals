@@ -37,7 +37,7 @@ const { t } = useI18n()
 const route = useRoute()
 const { origin } = useRequestURL()
 const { setBreadcrumbs } = useNavigationStore()
-const { portalConfig } = usePortalStore()
+const { portal, portalConfig } = usePortalStore()
 const getPortalImageSrc = usePortalImageSrc()
 
 const standardPagesFetch = await useFetch<Record<string, boolean>>('/portal/api/pages/standard-exists', { watch: false })
@@ -55,6 +55,7 @@ const datasetFetch = await useLocalFetch<{
     applications?: { id: string; slug: string; updatedAt: string }[]
   }
   partOf?: Dataset['partOf']
+  publicationSites?: string[]
 }>(`/data-fair/api/v1/datasets/${route.params.ref}`)
 const parentDataset = useParentDataset(datasetFetch.data.value?.partOf)
 
@@ -82,7 +83,8 @@ watch([datasetFetch.data, datasetsCatalogExists, parentDataset], () => {
     items.push({ title: parentDataset.value.title, to: `/datasets/${parentDataset.value.slug}` })
     items.push({ title: `${datasetFetch.data.value?.title || t('dataset')} - ${t('table')}` })
   } else {
-    items.push({ title: datasetFetch.data.value?.title || t('dataset'), to: '/datasets/' + route.params.ref })
+    const title = datasetFetch.data.value?.title || t('dataset')
+    items.push(datasetFetch.data.value?.publicationSites?.includes('data-fair-portals:' + portal.value._id) ? { title, to: '/datasets/' + route.params.ref } : { title })
     items.push({ title: t('table') })
   }
   setBreadcrumbs(items)

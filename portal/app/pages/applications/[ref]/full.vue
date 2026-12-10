@@ -32,7 +32,7 @@ definePageMeta({ layout: 'full' })
 const { t } = useI18n()
 const route = useRoute()
 const { setBreadcrumbs } = useNavigationStore()
-const { portalConfig } = usePortalStore()
+const { portal, portalConfig } = usePortalStore()
 const getPortalImageSrc = usePortalImageSrc()
 
 const standardPagesFetch = await useFetch<Record<string, boolean>>('/portal/api/pages/standard-exists', { watch: false })
@@ -46,6 +46,7 @@ const applicationFetch = await useLocalFetch<{
   href: string
   updatedAt: string
   topics: { id: string; title: string; color: string }[]
+  publicationSites?: string[]
 }>(`/data-fair/api/v1/applications/${route.params.ref}`)
 
 const thumbnailUrl = computed(() => {
@@ -61,9 +62,13 @@ const thumbnailUrl = computed(() => {
 })
 
 watch([applicationFetch.data, applicationsCatalogExists], () => {
+  const application = applicationFetch.data.value
+  const title = application?.title || t('application')
   const items: (LinkItem | BreadcrumbItem)[] = []
   if (applicationsCatalogExists.value) { items.push({ type: 'standard', subtype: 'applications' }) }
-  items.push({ title: applicationFetch.data.value?.title || t('application'), to: { path: '/applications/' + route.params.ref, query: route.query } })
+  // the application page answers for any application, but is only linked when it is published here
+  const published = application?.publicationSites?.includes('data-fair-portals:' + portal.value._id)
+  items.push(published ? { title, to: { path: '/applications/' + route.params.ref, query: route.query } } : { title })
   items.push({ title: t('fullscreen') })
   setBreadcrumbs(items)
 }, { immediate: true })

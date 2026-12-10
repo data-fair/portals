@@ -1,0 +1,20 @@
+export type ResourceOrigin = { path: string, title: string }
+
+const resourcePathRegexp = /^\/(datasets|applications)\/([^/]+)(\/[^/]*)?$/
+
+/** The resource a path belongs to (`/applications/<ref>` for its full view too), undefined for other pages */
+export const resourceOf = (path: string) => {
+  const match = path.split(/[?#]/)[0]!.match(resourcePathRegexp)
+  return match ? `/${match[1]}/${match[2]}` : undefined
+}
+
+/** The origin of a new history entry at `to`, reached from the entry at `from` (its origin and the title of its page) */
+export const nextOrigin = (to: string, from: string, fromOrigin: ResourceOrigin | null, fromTitle: string | undefined): ResourceOrigin | null => {
+  const resource = resourceOf(to)
+  if (!resource) return null
+  const fromResource = resourceOf(from)
+  if (fromResource) return fromResource === resource ? fromOrigin : null
+  // home starts every breadcrumb: no need to point back to it
+  if (from.split(/[?#]/)[0] === '/' || !fromTitle) return null
+  return { path: from, title: fromTitle }
+}

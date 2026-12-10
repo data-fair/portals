@@ -19,7 +19,13 @@
 
     <!-- Breadcrumbs -->
     <v-spacer />
-    <LayoutBreadcrumbs is-layout-full />
+    <!-- the portal's breadcrumb setting applies here too, the return link stays -->
+    <LayoutBreadcrumbs
+      v-if="portalConfig.breadcrumb.position !== 'none' || returnLink"
+      :hide-trail="portalConfig.breadcrumb.position === 'none'"
+      is-layout-full
+      with-return
+    />
     <v-spacer />
 
     <!-- Agent Chat -->
@@ -36,6 +42,7 @@
 import { useElementSize } from '@vueuse/core'
 
 const { portalConfig } = usePortalStore()
+const { returnLink } = useNavigationStore()
 const themedLogo = useThemedLogo()
 
 const appBarRef = ref()

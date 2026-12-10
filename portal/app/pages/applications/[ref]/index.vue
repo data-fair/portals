@@ -98,7 +98,7 @@
 
       <!-- Back to applications link -->
       <v-row
-        v-if="applicationsCatalogExists"
+        v-if="applicationsCatalogExists && !returnLink"
         class="my-4 justify-center"
       >
         <nav-link
@@ -146,7 +146,7 @@ const { portal, portalConfig } = usePortalStore()
 const headerHasTitle = computed(() => !!((portalConfig.value.header?.show ?? true) && (portalConfig.value.header?.showTitle ?? true)))
 const mainTitleTag = computed<HeadingTag>(() => headerHasTitle.value ? 'h2' : 'h1')
 const sectionTitleTag = computed<HeadingTag>(() => headerHasTitle.value ? 'h3' : 'h2')
-const { setBreadcrumbs, annotateLinks } = useNavigationStore()
+const { setBreadcrumbs, annotateLinks, returnLink } = useNavigationStore()
 const getPortalImageSrc = usePortalImageSrc()
 providePageImageSrc('applications', route.params.ref as string)
 
