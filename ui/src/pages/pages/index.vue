@@ -13,11 +13,7 @@
         cols="12"
         class="d-flex"
       >
-        <v-skeleton-loader
-          :class="$vuetify.theme.current.dark ? 'w-100' : 'w-100 skeleton'"
-          height="200"
-          type="article"
-        />
+        <card-skeleton />
       </v-col>
     </v-row>
 
@@ -36,7 +32,7 @@
     <!-- List of pages -->
     <v-row
       v-else
-      class="d-flex align-stretch"
+      class="d-flex align-stretch df-card-grid"
     >
       <v-col
         v-for="page in displayPages"
@@ -48,6 +44,7 @@
         <page-card
           :page="page"
           :portal-id="portals.length === 1 ? portals[0] : undefined"
+          :portals-by-id="portalsById"
         />
       </v-col>
     </v-row>
@@ -100,6 +97,7 @@ import { useAgentState } from '@data-fair/lib-vue-agents'
 import { PAGES_LIST_GUIDANCE } from '~/utils/agent-editor-guidance'
 import type { Page } from '#api/types/page'
 import type { PagesGetRes, PagesFacets } from '#api/doc/pages/get-res'
+import cardSkeleton from '~/components/card/card-skeleton.vue'
 
 const session = useSessionAuthenticated()
 const { t } = useI18n()
@@ -126,7 +124,7 @@ const owners = useStringsArraySearchParam('owner')
 const pagesParams = computed(() => {
   const params: Record<string, any> = {
     size: 1000,
-    select: '_id,title,type,owner,config.description,config.genericMetadata'
+    select: '_id,title,type,owner,createdAt,updatedAt,portals,requestedPortals,config.genericMetadata'
   }
   if (q.value) params.q = q.value
   else params.sort = sort.value
@@ -139,6 +137,8 @@ const pagesParams = computed(() => {
 })
 const pagesFetch = useFetch<PagesGetRes>($apiPath + '/pages', { query: pagesParams })
 const facets = computed<PagesFacets>(() => pagesFetch.data.value?.facets ?? { types: {}, groups: {} })
+
+const portalsById = usePortalsById(showAll)
 
 const displayPages = computed(() => {
   const pages = (pagesFetch.data.value?.results ?? [])
