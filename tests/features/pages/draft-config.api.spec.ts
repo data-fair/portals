@@ -56,6 +56,32 @@ test.describe('page draft config', () => {
     assert.equal(await statusOf(orgAdmin.put(`/api/pages/${page._id}/draft-config`, read)), 200)
   })
 
+  // whoever changes or publishes a page must see that someone's change is waiting in its draft: publishing puts the
+  // whole draft live, that change included
+  test('a page says whether its draft differs from its live configuration', async () => {
+    const page = await createPage()
+    const hasDraft = async () => (await orgAdmin.get(`/api/pages/${page._id}`)).data.hasDraft
+    const listed = async (select?: string) =>
+      (await orgAdmin.get('/api/pages', { params: select ? { select } : {} })).data.results.find((p: any) => p._id === page._id)
+    assert.equal(await hasDraft(), false)
+    assert.equal((await listed('_id,title,hasDraft')).hasDraft, false)
+
+    await orgAdmin.put(`/api/pages/${page._id}/draft-config`, { title: 'Draft page', elements: [{ type: 'text', content: 'Pending.' }], genericMetadata: { slug: 'draft-page' } })
+    assert.equal(await hasDraft(), true)
+    const selected = await listed('_id,title,hasDraft')
+    assert.equal(selected.hasDraft, true)
+    // only the fields selected: the two configurations read to compare are not sent
+    assert.equal(selected.config, undefined)
+    assert.equal(selected.draftConfig, undefined)
+
+    await orgAdmin.post(`/api/pages/${page._id}/draft`)
+    assert.equal(await hasDraft(), false)
+    await orgAdmin.put(`/api/pages/${page._id}/draft-config`, { title: 'Draft page', elements: [], genericMetadata: { slug: 'draft-page' } })
+    assert.equal(await hasDraft(), true)
+    await orgAdmin.delete(`/api/pages/${page._id}/draft`)
+    assert.equal(await hasDraft(), false)
+  })
+
   test('a stored draft with leftover properties is read healed, and saved again as read', async () => {
     const page = (await orgAdmin.post('/api/pages', {
       type: 'generic',
@@ -80,6 +106,36 @@ test.describe('page draft config', () => {
       orgAdmin.put(`/api/pages/${page._id}/draft-config`, { elements: [] }),
       (err: any) => err.status === 400 && /title/.test(err.data)
     )
+  })
+
+  // one change put live while someone else's change waits in the draft: the given configuration goes live, the draft
+  // is left as it is
+  test('a given configuration is published, rendered, the draft left as it is', async () => {
+    const page = await createPage()
+    const pending = { title: 'Draft page', elements: [{ type: 'text', content: 'A **pending** change.' }], genericMetadata: { slug: 'draft-page' } }
+    await orgAdmin.put(`/api/pages/${page._id}/draft-config`, pending)
+    const live = { title: 'Published', elements: [{ type: 'text', content: 'Un **texte**.' }], genericMetadata: { slug: 'draft-page' } }
+    const published = (await orgAdmin.put(`/api/pages/${page._id}/config`, live)).data
+    assert.match(published.elements[0]._html, /<strong>texte<\/strong>/)
+    assert.deepEqual(published._toc, [])
+    const stored = (await orgAdmin.get(`/api/pages/${page._id}`)).data
+    assert.equal(stored.config.title, 'Published')
+    assert.ok(stored.configUpdatedAt)
+    assert.match(JSON.stringify(stored.draftConfig), /A \*\*pending\*\* change/, 'the draft is untouched')
+    assert.deepEqual((await orgAdmin.get(`/api/pages/${page._id}/config`)).data, stored.config)
+    // what is read is accepted as is
+    assert.equal(await statusOf(orgAdmin.put(`/api/pages/${page._id}/config`, stored.config)), 200)
+  })
+
+  test('publishing a given configuration is the admin tier\'s, as publishing the draft; reading it the read tier\'s', async () => {
+    const page = await createPage()
+    const body = { title: 'Live', elements: [], genericMetadata: { slug: 'draft-page' } }
+    const read = (await nhiSession('pages:read')).bearerAx
+    assert.equal(await statusOf(read.get(`/api/pages/${page._id}/config`)), 200)
+    assert.equal(await statusOf((await nhiSession('pages:write')).bearerAx.put(`/api/pages/${page._id}/config`, body)), 403)
+    assert.equal(await statusOf((await nhiSession('pages:admin')).bearerAx.put(`/api/pages/${page._id}/config`, body)), 200)
+    assert.equal(await statusOf(outsider.put(`/api/pages/${page._id}/config`, body)), 403)
+    await assert.rejects(orgAdmin.put(`/api/pages/${page._id}/config`, { elements: [] }), (err: any) => err.status === 400)
   })
 
   test('a contributor of the owner edits the draft, an outsider cannot', async () => {

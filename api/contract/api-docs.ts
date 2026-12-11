@@ -457,6 +457,18 @@ const paths = {
       responses: ok('The saved draft configuration.', { type: 'object' })
     })
   },
+  '/pages/{id}/config': {
+    get: operation('getPageConfig', 'Pages', 'Get the published configuration of a page', {
+      parameters: [idParam('Id of the page.')],
+      responses: ok('The published configuration, as the PUT accepts it.', { type: 'object' })
+    }),
+    put: operation('putPageConfig', 'Pages', 'Publish a given configuration of a page', {
+      description: 'Puts this configuration live, as publishing the draft does, and leaves the draft as it is: one change published while another waits in the draft, someone else\'s.',
+      parameters: [idParam('Id of the page.')],
+      requestBody: jsonBody({ type: 'object' }, 'The whole configuration, valid against the schema of GET /pages/{id}/draft-config/schema. An unknown top-level property is refused (400 naming it); properties of an element the schema does not know are dropped, as the page editors heal a draft. The response is the configuration published.'),
+      responses: ok('The published configuration.', { type: 'object' })
+    })
+  },
   '/pages/{id}/draft-config/schema': {
     get: operation('getPageConfigSchema', 'Pages', 'Get the JSON Schema of the configuration of a page', {
       parameters: [idParam('Id of the page.')],

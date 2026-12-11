@@ -308,6 +308,17 @@ export const validatePageDraft = async (page: Page, session: SessionStateAuthent
   return updatedPage
 }
 
+/** Put a given configuration live, rendered as a draft is, leaving the draft as it is. */
+export const publishPageConfig = async (page: Page, config: Page['config'], session: SessionStateAuthenticated) => {
+  debug('publishPageConfig', page)
+  await renderMarkdownElements(config)
+  config._toc = await resolvePageAnchors(config)
+  const updatedPage = await patchPage(page, { config, configUpdatedAt: new Date().toISOString() }, session, true)
+  await cleanUnusedImages(updatedPage)
+  sendPageEvent(page, 'config-publish', session)
+  return updatedPage
+}
+
 export const cancelPageDraft = async (page: Page, session: SessionStateAuthenticated) => {
   debug('cancelPageDraft', page)
   const updatedPage = await patchPage(page, { draftConfig: page.config }, session, true)
@@ -323,7 +334,8 @@ const pageTitles = {
   publish: (title: string) => ({ en: `The page ${title} was published on a portal`, fr: `La page ${title} a été publiée sur un portail` }),
   unpublish: (title: string) => ({ en: `The page ${title} was unpublished from a portal`, fr: `La page ${title} a été dépubliée d'un portail` }),
   'draft-validate': (title: string) => ({ en: `The draft of the page ${title} was validated`, fr: `Le brouillon de la page ${title} a été validé` }),
-  'draft-discard': (title: string) => ({ en: `The draft of the page ${title} was discarded`, fr: `Le brouillon de la page ${title} a été annulé` })
+  'draft-discard': (title: string) => ({ en: `The draft of the page ${title} was discarded`, fr: `Le brouillon de la page ${title} a été annulé` }),
+  'config-publish': (title: string) => ({ en: `A configuration of the page ${title} was published, its draft kept`, fr: `Une configuration de la page ${title} a été publiée, son brouillon conservé` })
 }
 
 /**
