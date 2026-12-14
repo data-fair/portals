@@ -1,5 +1,6 @@
 import type { Page } from '#types/page/index.ts'
 import { randomUUID } from 'node:crypto'
+import equal from 'fast-deep-equal'
 import { Router } from 'express'
 import mongo from '#mongo'
 import findUtils from '../utils/find.ts'
@@ -16,6 +17,9 @@ import { assertPreviewConfigured, previewTarget, pseudoSessionCookie, inspect, c
 const router = Router()
 export default router
 
+/** a change waits in the draft: publishing puts it live with everything else of the draft (as the page editor compares) */
+const hasPendingDraft = (page: { config?: unknown, draftConfig?: unknown }) => !!page.draftConfig && !equal(page.draftConfig, page.config)
+
 router.get('', requireOperationScope('listPages'), async (req, res, next) => {
   const session = reqSessionAuthenticated(req)
   const params = req.query as Record<string, string>
@@ -25,7 +29,10 @@ router.get('', requireOperationScope('listPages'), async (req, res, next) => {
 
   const sort = params.q ? { _score: { $meta: 'textScore' } } : findUtils.sort(params.sort || 'createdAt:-1')
   const { skip, size } = findUtils.pagination(params)
-  const project = findUtils.project(params.select)
+  // hasDraft is computed from the two configurations: read them to compare, sent only if selected
+  const selected = params.select?.split(',').map(s => s.trim()).filter(Boolean)
+  const withHasDraft = !selected || selected.includes('hasDraft')
+  const project = findUtils.project(selected && withHasDraft ? [...selected.filter(f => f !== 'hasDraft'), 'config', 'draftConfig'].join(',') : params.select)
   const filters = findUtils.query(params, { portal: 'portals', requestedPortal: 'requestedPortals', type: 'type', groupId: 'config.genericMetadata.group._id' })
 
   // If groupId is not specified, exclude documents that have one
@@ -54,7 +61,12 @@ router.get('', requireOperationScope('listPages'), async (req, res, next) => {
   ])
 
   const siteUrl = reqSiteUrl(req)
-  res.json({ results: results.map(page => ({ ...page, ...backOfficeLinks(siteUrl, 'pages', page as Page) })), count, facets: facets[0] })
+  const listed = (page: any) => {
+    if (!withHasDraft) return page
+    const { config, draftConfig, ...rest } = page
+    return { ...rest, ...(!selected || selected.includes('config') ? { config } : {}), ...(!selected || selected.includes('draftConfig') ? { draftConfig } : {}), hasDraft: hasPendingDraft(page) }
+  }
+  res.json({ results: results.map(page => ({ ...listed(page), ...backOfficeLinks(siteUrl, 'pages', page as Page) })), count, facets: facets[0] })
 })
 
 router.post('', requireOperationScope('createPage'), async (req, res, next) => {
@@ -116,7 +128,7 @@ router.post('', requireOperationScope('createPage'), async (req, res, next) => {
 
 router.get('/:id', requireOperationScope('getPage'), async (req, res, next) => {
   const page = await getPageAsContrib(reqSessionAuthenticated(req), req.params.id)
-  res.send({ ...page, ...backOfficeLinks(reqSiteUrl(req), 'pages', page) })
+  res.send({ ...page, hasDraft: hasPendingDraft(page), ...backOfficeLinks(reqSiteUrl(req), 'pages', page) })
 })
 
 router.patch('/:id', requireOperationScope('updatePage'), async (req, res, next) => {

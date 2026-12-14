@@ -8,7 +8,7 @@ import { validate as healPageConfig } from '#types/page-config/index.ts'
 import pageConfigRootSchema from '#types/page-config/schema.js'
 import { reqSessionAuthenticated, reqOrigin, httpError } from '@data-fair/lib-express'
 import { requireOperationScope } from '../scopes.ts'
-import { getPageAsContrib, patchPage } from '../pages/service.ts'
+import { getPageAsContrib, patchPage, publishPageConfig } from '../pages/service.ts'
 import { getPortalAsAdmin, patchPortal } from '../portals/service.ts'
 import { syncHeaders } from '../portals/operations.ts'
 import { pageConfigSchema, portalConfigSchema } from './service.ts'
@@ -46,6 +46,21 @@ router.put('/pages/:id/draft-config', requireOperationScope('putPageDraftConfig'
   const { draftConfig } = pagePatchReqBody.returnValid({ draftConfig: healedPageConfig(req.body) }, { name: 'body' })
   const updatedPage = await patchPage(page, { draftConfig }, session)
   res.send(updatedPage.draftConfig)
+})
+
+router.get('/pages/:id/config', requireOperationScope('getPageConfig'), async (req, res) => {
+  const page = await getPageAsContrib(reqSessionAuthenticated(req), req.params.id)
+  res.send(healedPageConfig(page.config))
+})
+
+// puts a configuration live and leaves the draft as it is (publishPageConfig)
+router.put('/pages/:id/config', requireOperationScope('putPageConfig'), async (req, res) => {
+  const session = reqSessionAuthenticated(req)
+  const page = await getPageAsContrib(session, req.params.id)
+  assertKnownRootKeys(req.body)
+  const { draftConfig: config } = pagePatchReqBody.returnValid({ draftConfig: healedPageConfig(req.body) }, { name: 'body' })
+  const updatedPage = await publishPageConfig(page, config!, session)
+  res.send(updatedPage.config)
 })
 
 // the form depends on the page type (metadata of events, news and free pages), the page decides it

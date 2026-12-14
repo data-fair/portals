@@ -58,6 +58,13 @@ For a page not yet on any portal, give these steps in this order: review with «
 
 To see a published page on a phone, the person opens its full address there (the portal's address, as in the **Page URL** of a draft=false preview, then the page's path): never a bare path. Never send them to browser developer tools.
 
+## Changing existing pages
+
+- **A pending draft**: read `hasDraft` before editing. True: someone's change waits, and publishing puts it live with yours. Tell the person; to publish yours alone, make it in the published content (form `portals_page_live_config`: saving publishes, the draft kept), then the same in the draft.
+- **Several pages at once**: review every draft, then publish them all from one `code_mode` script (approvals first, writes together); one per turn shows visitors a mix. Asked for online and allowed: publish after the review.
+- **A page on another's model**: `sourcePageId` copies it whole, live configuration included (shown once attached); for its own content, read the model, create with only a title, write the draft.
+- **A group's pages** follow the model most of them share; realign a drifted page on it, text kept. Fill a missing section only from facts on the site (pages linking to it, their descriptions), else ask. Add a page joining the group to the list on its `rootPage`, in that list's order.
+
 ## Page types
 
 - `generic` (free page): has `genericMetadata.slug` and optionally `genericMetadata.group`. Its address is `/pages/<slug>`, or `/pages-<group slug>/<slug>` in a group (the address the menus and links generate; give that one).
@@ -105,7 +112,7 @@ The schema gives every field, its values and its constraints (form_describeState
 - **`banner`**: `background.tintStrength` acts only when both `background.color` and `background.image` are set. Root `banner` and `image` blocks already get negative top and bottom margins (hero): do not compensate.
 - **`tabs`**: `align` is required (`start`, `center`, `end`), even with `grow`; no background option.
 - **Containers** (`two-columns`, `responsive-grid`, `card`, `banner`, `tabs`, `expansion-panels`) nest blocks; markdown, anchors and image cleanup go through them.
-- **Functional blocks** (catalogs, lists, dataset table and form, search, topics, contact…) depend on the portal's features and on the data-fair datasets and applications of the owner. The `contact` block is a form whose messages go to the portal's contact email (`contactInformations.email` in its configuration, set by a portal admin), else to the platform's default address: name that setting in the hand-over when the portal has none.
+- **Functional blocks** (catalogs, lists, dataset table and form, search, topics, contact…) depend on the portal's features and on the data-fair datasets and applications of the owner. A `search` or `topics` block filters the catalog of the page it sits on: anywhere else than a catalog page (a home page among them) it leads to the catalog only with `redirectPage: true`, else the visitor's search changes nothing. The `contact` block is a form whose messages go to the portal's contact email (`contactInformations.email` in its configuration, set by a portal admin), else to the platform's default address: name that setting in the hand-over when the portal has none.
 - **Content the person did not give and the data does not hold** (opening hours, prices, a contact): write short, true, general sentences pointing to where the answer will be, never invented facts and never bracketed placeholders (« [à compléter] ») that visitors would see; list what remains to complete when you hand over.
 - **Listings** (one markdown line per entry in a `text` block): sort the lines alphabetically by their link label after adding one.
 - Name a data-fair application by the title of its base application in data-fair, not by its repository name.

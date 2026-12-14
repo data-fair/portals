@@ -91,6 +91,9 @@ export const scopedOperations = {
   getPageDraftConfig: { method: 'get', path: '/pages/{id}/draft-config', family: 'pages', tier: 'read' },
   putPageDraftConfig: { method: 'put', path: '/pages/{id}/draft-config', family: 'pages', tier: 'write' },
   getPageConfigSchema: { method: 'get', path: '/pages/{id}/draft-config/schema', family: 'pages', tier: 'read' },
+  getPageConfig: { method: 'get', path: '/pages/{id}/config', family: 'pages', tier: 'read' },
+  // puts a configuration live, as publishing the draft does: the same tier
+  putPageConfig: { method: 'put', path: '/pages/{id}/config', family: 'pages', tier: 'admin' },
   listGroups: { method: 'get', path: '/groups', family: 'pages', tier: 'read' },
   createGroup: { method: 'post', path: '/groups', family: 'pages', tier: 'write' },
   getGroup: { method: 'get', path: '/groups/{id}', family: 'pages', tier: 'read' },
