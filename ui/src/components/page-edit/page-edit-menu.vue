@@ -10,6 +10,16 @@
         <strong>{{ placementLabel(placement) }}</strong>
       </template>
     </template>
+    <template v-else-if="menu.rootPage">
+      {{ t('throughRootPage', { title: menu.rootPage.title }) }}
+      <template
+        v-for="(placement, i) of menu.rootPage.placements"
+        :key="i"
+      >
+        <span v-if="i">, </span>
+        <strong>{{ placementLabel(placement, menu.rootPage.title) }}</strong>
+      </template>
+    </template>
     <template v-else>
       {{ t('notInMenu') }}
     </template>
@@ -30,6 +40,7 @@
     hiddenSuffix: hidden
     inMenu: 'In the menu:'
     notInMenu: This page is not in the menu of this portal.
+    throughRootPage: 'Outside of the menu, under the root page of its group:'
   fr:
     editMenu: Modifier le menu de ce portail
     groupPages: '{submenu}, par les pages de son groupe'
@@ -37,23 +48,27 @@
     hiddenSuffix: masquée
     inMenu: 'Dans le menu :'
     notInMenu: Cette page n'apparaît pas dans le menu de ce portail.
+    throughRootPage: 'Hors menu, sous la page racine de son groupe :'
 </i18n>
 
 <script setup lang="ts">
+type Placement = { submenu?: string, title?: string, hidden: boolean, header?: boolean, groupPages?: boolean }
+
 export type PageMenu = {
   _id: string
-  placements: { submenu?: string, title?: string, hidden: boolean, header?: boolean, groupPages?: boolean }[]
+  placements: Placement[]
+  rootPage?: { title: string, placements: Placement[] }
 }
 
 const { menu, pageTitle } = defineProps<{ menu: PageMenu, pageTitle: string }>()
 
 const { t } = useI18n()
 
-const placementLabel = (placement: PageMenu['placements'][number]) => {
+const placementLabel = (placement: Placement, title = pageTitle) => {
   const parts = []
   if (placement.groupPages) parts.push(t('groupPages', { submenu: placement.submenu }))
   else if (placement.header) parts.push(t('header', { submenu: placement.submenu }))
-  else parts.push([placement.submenu, placement.title || pageTitle].filter(Boolean).join(' › '))
+  else parts.push([placement.submenu, placement.title || title].filter(Boolean).join(' › '))
   if (placement.hidden) parts.push(`(${t('hiddenSuffix')})`)
   return parts.join(' ')
 }

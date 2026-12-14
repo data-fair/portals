@@ -86,6 +86,26 @@ test.describe('pages management', () => {
     assert.equal(listed.editPage, read.editPage)
   })
 
+  test('a page outside of the menu gives the menu place of its group root page', async () => {
+    const group = (await orgAdmin.post('/api/groups', { title: 'Courses', description: '' })).data
+    await orgAdmin.patch(`/api/groups/${group._id}`, { title: group.title, rootPage: 'all-courses' })
+    const root = (await orgAdmin.post('/api/pages', { type: 'generic', config: { title: 'All courses', elements: [], genericMetadata: { slug: 'all-courses' } } })).data
+    const course = (await orgAdmin.post('/api/pages', {
+      type: 'generic',
+      config: { title: 'A course', elements: [], genericMetadata: { slug: 'a-course', group: { _id: group._id, title: group.title, slug: group.slug } } }
+    })).data
+    const menu = { children: [{ type: 'submenu', title: 'Learn', children: [{ type: 'generic', pageRef: { _id: root._id, slug: 'all-courses', title: 'All courses' } }] }] }
+    const portal = (await orgAdmin.post('/api/portals', { config: { title: 'Org portal', menu } })).data
+    await orgAdmin.patch(`/api/pages/${root._id}`, { portals: [portal._id] })
+    await orgAdmin.patch(`/api/pages/${course._id}`, { portals: [portal._id] })
+
+    const [courseMenu] = (await orgAdmin.get(`/api/pages/${course._id}/menus`)).data.results
+    assert.deepEqual(courseMenu.placements, [])
+    assert.deepEqual(courseMenu.rootPage, { title: 'All courses', placements: [{ submenu: 'Learn', hidden: false }] })
+    const [rootMenu] = (await orgAdmin.get(`/api/pages/${root._id}/menus`)).data.results
+    assert.equal(rootMenu.rootPage, undefined)
+  })
+
   // the page previews draw a text block from its rendered _html: a judged simulation found the
   // back-office previews of a page created with content empty until its draft was edited
   test('should render the markdown of a page created with text blocks', async () => {
