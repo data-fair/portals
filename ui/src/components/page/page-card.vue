@@ -6,14 +6,19 @@
     >
       <!-- Page type and group -->
       <div
+        v-if="page.type || page.config.genericMetadata?.group"
         class="d-flex ga-4"
         style="min-width: 0"
       >
-        <card-meta-line
+        <span
           v-if="page.type"
-          :icon="mdiInformationOutline"
-          :text="t('pageType.' + page.type)"
-        />
+          class="d-flex flex-shrink-0"
+        >
+          <card-meta-line
+            :icon="mdiInformationOutline"
+            :text="t('pageType.' + page.type)"
+          />
+        </span>
         <card-meta-line
           v-if="page.config.genericMetadata?.group"
           :icon="mdiFolderInformationOutline"

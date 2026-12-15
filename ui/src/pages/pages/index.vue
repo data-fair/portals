@@ -92,11 +92,11 @@
 </i18n>
 
 <script setup lang="ts">
+import type { Page } from '#api/types/page'
+import type { PagesGetRes, PagesFacets } from '#api/doc/pages/get-res'
 import { mdiViewDashboardEdit } from '@mdi/js'
 import { useAgentState } from '@data-fair/lib-vue-agents'
 import { PAGES_LIST_GUIDANCE } from '~/utils/agent-editor-guidance'
-import type { Page } from '#api/types/page'
-import type { PagesGetRes, PagesFacets } from '#api/doc/pages/get-res'
 import cardSkeleton from '~/components/card/card-skeleton.vue'
 
 const session = useSessionAuthenticated()

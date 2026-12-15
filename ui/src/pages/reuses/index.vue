@@ -76,8 +76,8 @@
 </i18n>
 
 <script setup lang="ts">
-import { mdiPageNext } from '@mdi/js'
 import type { ReusesGetRes, ReusesFacets } from '#api/doc/reuses/get-res'
+import { mdiPageNext } from '@mdi/js'
 import cardSkeleton from '~/components/card/card-skeleton.vue'
 
 const showAll = useBooleanSearchParam('showAll')
