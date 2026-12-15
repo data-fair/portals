@@ -137,3 +137,16 @@ links in a production build.
 
 **Removal criterion**: when the HTML spec allows `as` on `rel="prefetch"` (whatwg/html#5229), or when Nuxt stops
 rendering it (nuxt/nuxt#19752, closed without fix as of 2026-10-23).
+
+## Pinned versions
+
+### `unimport` 7.0.3 under `nuxt`, `nitropack`, `@nuxt/nitro-server` and `@nuxt/nitro-v3-server`
+
+`overrides` in the root `package.json`. With unimport 7.2.1 (7.1.0 to 7.2.1 were all released on
+2026-12-15), the h3 helpers the portal's server routes use without importing them
+(`setResponseStatus`, `setResponseHeader`) are no longer injected: the routes throw
+`ReferenceError` and answer 500, so a missing page loses its 404 title, `/sitemap.xml` fails and
+the font assets of a private portal redirect to the login page. Five e2e specs of
+`tests/features/portal-rendering/` catch it.
+
+**Removal criterion**: when a later unimport passes those specs once the overrides are dropped.

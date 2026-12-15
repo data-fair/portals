@@ -101,6 +101,18 @@
     },
     "readdir-glob": {
       "minimatch": "^11.0.11"
+    },
+    "nuxt": {
+      "unimport": "7.0.3"
+    },
+    "nitropack": {
+      "unimport": "7.0.3"
+    },
+    "@nuxt/nitro-server": {
+      "unimport": "7.0.3"
+    },
+    "@nuxt/nitro-v3-server": {
+      "unimport": "7.0.3"
     }
   },
   "relativeDependencies": {
