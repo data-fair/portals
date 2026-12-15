@@ -1,7 +1,7 @@
 # =============================
 # Base Node image
 # =============================
-FROM node:24.23.0-alpine3.24@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS base
+FROM node:24.24.0-alpine3.25@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS base
 
 # pick up alpine security fixes released after the base image was published
 RUN apk upgrade --no-cache

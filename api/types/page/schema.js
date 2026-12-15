@@ -38,6 +38,12 @@ export default {
       title: 'Last configuration update',
       readOnly: true
     },
+    hasDraft: {
+      type: 'boolean',
+      title: 'Pending draft',
+      description: 'The draft differs from the live configuration: a change waits to be published, and publishing puts the whole draft live, that change included.',
+      readOnly: true
+    },
     config: { $ref: 'https://github.com/data-fair/portals/page-config' },
     draftConfig: { $ref: 'https://github.com/data-fair/portals/page-config' },
     portals: {

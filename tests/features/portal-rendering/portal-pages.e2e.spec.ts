@@ -284,9 +284,11 @@ test.describe('portal rendering', () => {
 
     // fetching the token during SSR would concentrate all portals traffic on a few node IPs
     // and trigger simple-directory's per-IP auth rate limit
+    // sent after hydration, which takes 12-13 s under firefox on the unbundled dev portal
+    test.slow()
     const tokenRequest = page.waitForRequest(
       request => request.url().includes('/simple-directory/api/auth/anonymous-action'),
-      { timeout: 10_000 }
+      { timeout: 30_000 }
     )
     await goToPortal(portal._id, '/contact')
     await tokenRequest

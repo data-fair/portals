@@ -61,7 +61,8 @@ export default defineConfig({
       name: 'e2e',
       testMatch: /.*\.e2e\.spec\.ts/,
       dependencies: ['e2e-warmup'],
-      use: { ...browser },
+      // the page editor's "load" waits for ~1600 unbundled vite modules: 9.5 s on a CI runner under firefox
+      use: { ...browser, navigationTimeout: 30_000 },
     },
     // the page editor profiling seed (AGENTS.md "Performance profiling"): no assertion, so it
     // is only a project when PERF_SEED is set (PERF_SEED=1 npx playwright test --project=perf-seed)
