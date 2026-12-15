@@ -44,7 +44,7 @@
   },
   "homepage": "https://gitlab.com/data-fair/portals#readme",
   "engines": {
-    "node": ">=24.22.1"
+    "node": ">=24.24.0"
   },
   "dependencies": {
     "@data-fair/lib-types-builder": "^1.14.7",
