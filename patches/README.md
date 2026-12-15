@@ -2,7 +2,7 @@
 
 Local patches applied via [`patch-package`](https://github.com/ds300/patch-package). Applied by the `postinstall` script on `npm install` / `npm ci`.
 
-## `vuetify+4.3.6.patch`
+## `vuetify+4.4.0.patch`
 
 ### `lib/composables/router.js` — d-frame iframe support
 

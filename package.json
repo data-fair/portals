@@ -70,7 +70,6 @@
     "@types/resolve-path": "^1.4.3",
     "@types/sanitize-html": "^2.16.0",
     "dotenv": "^17.3.1",
-    "dotenv-cli": "^11.0.0",
     "eslint": "^10.12.0",
     "eslint-plugin-vue": "^10.4.0",
     "eslint-plugin-vuetify": "^2.7.2",
@@ -93,6 +92,15 @@
     "xss": "1.0.15",
     "@json-layout/agents": {
       "@json-layout/core": "~2.15.0"
+    },
+    "@mapbox/node-pre-gyp": {
+      "tar": "^8.1.8"
+    },
+    "nodemon": {
+      "minimatch": "^11.0.11"
+    },
+    "readdir-glob": {
+      "minimatch": "^11.0.11"
     }
   },
   "relativeDependencies": {
