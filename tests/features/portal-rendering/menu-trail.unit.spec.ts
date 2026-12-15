@@ -37,9 +37,9 @@ test.describe('breadcrumb from the menu', () => {
     assert.deepEqual(menuTrailBreadcrumbs(trail!), [])
   })
 
-  test('a submenu without header page is plain text', () => {
+  test('a submenu without header page is left out', () => {
     const trail = findMenuTrail([submenu('Plain', [page('p5', 'x')])], { pageId: 'p5', path: '/pages/x' })
-    assert.deepEqual(menuTrailBreadcrumbs(trail!), [{ title: 'Plain' }])
+    assert.deepEqual(menuTrailBreadcrumbs(trail!), [])
   })
 
   test('a reference with an id is matched by id only, an older one by path', () => {
@@ -78,7 +78,6 @@ test.describe('pages of a group outside of the menu', () => {
 
   test('follow the place of their group root page in the menu', () => {
     assert.deepEqual(menuPathBreadcrumbs(docsMenu, '/pages/applications'), [
-      { title: 'More courses' },
       { title: 'Visualizations', to: '/pages/applications' }
     ])
   })
@@ -86,8 +85,8 @@ test.describe('pages of a group outside of the menu', () => {
   test('a root page outside of the menu gives the group, linked to it', () => {
     assert.equal(menuPathBreadcrumbs(docsMenu, '/pages/other'), undefined)
     assert.deepEqual(groupBreadcrumbs(docsMenu, { title: 'Courses', rootPage: 'other' }), [{ title: 'Courses', to: '/pages/other' }])
-    assert.deepEqual(groupBreadcrumbs(docsMenu, { title: 'Courses' }), [{ title: 'Courses', to: undefined }])
-    assert.deepEqual(groupBreadcrumbs(docsMenu, { title: 'Courses', rootPage: 'applications' }).map(item => item.title), ['More courses', 'Visualizations'])
+    assert.deepEqual(groupBreadcrumbs(docsMenu, { title: 'Courses' }), [])
+    assert.deepEqual(groupBreadcrumbs(docsMenu, { title: 'Courses', rootPage: 'applications' }).map(item => item.title), ['Visualizations'])
   })
 })
 
@@ -172,7 +171,7 @@ test.describe('pages of a group beyond the max count of their menu entry', () =>
       { type: 'group-pages', title: 'Articles', group: { _id: 'g1' }, max: 1 },
       { type: 'submenu', title: 'Featured', children: [{ type: 'generic', pageRef: { _id: 'b', slug: 'b', title: 'Bravo' } }] }
     ])
-    assert.deepEqual(menuTrailBreadcrumbs(findMenuTrail(menu, target)!), [{ title: 'Featured' }])
+    assert.equal((findMenuTrail(menu, target)![0] as { title: string }).title, 'Featured')
   })
 
   test('the first group entry wins, a page of another group is not matched', () => {
@@ -180,7 +179,7 @@ test.describe('pages of a group beyond the max count of their menu entry', () =>
       { type: 'submenu', title: 'More', children: [{ type: 'group-pages', title: 'Nested', group: { _id: 'g1' }, max: 1 }] },
       { type: 'group-pages', title: 'Articles', group: { _id: 'g1' }, max: 1 }
     ])
-    assert.deepEqual(menuTrailBreadcrumbs(findMenuTrail(menu, target)!), [{ title: 'More' }, { title: 'Nested' }])
+    assert.deepEqual(findMenuTrail(menu, target)!.slice(0, -1).map(item => (item as { title: string }).title), ['More', 'Nested'])
     assert.equal(findMenuTrail(menu, { ...target, groupId: 'other' }), undefined)
   })
 

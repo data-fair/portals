@@ -141,11 +141,11 @@ export const findMenuTrail = (items: MenuItem[], target: MenuTarget): MenuItem[]
   return groupTrail && [...groupTrail, { type: 'generic', pageRef: { _id: target.pageId, slug, title: '' } }]
 }
 
-/** The breadcrumb items between home and the current page: each submenu, linked to its header page if any */
-export const menuTrailBreadcrumbs = (trail: MenuItem[]) => trail.slice(0, -1).map(item => {
+/** The breadcrumb items between home and the current page: the submenus that have a header page, linked to it */
+export const menuTrailBreadcrumbs = (trail: MenuItem[]) => trail.slice(0, -1).flatMap(item => {
   const submenu = item as SubmenuItem
-  const to = submenu.headerPage ? headerPagePath(submenu.headerPage) : undefined
-  return to ? { title: submenu.title, to } : { title: submenu.title }
+  const to = submenu.headerPage && headerPagePath(submenu.headerPage)
+  return to ? [{ title: submenu.title, to }] : []
 })
 
 /** The breadcrumb items down to a page found by its path in the menu (the root page of a group), itself included */
@@ -157,8 +157,9 @@ export const menuPathBreadcrumbs = (items: MenuItem[], path: string) => {
   return [...menuTrailBreadcrumbs(trail), { title: title ?? '', to: path }]
 }
 
-/** The parents of a content page outside of the menu: the place of its group's root page in the menu, else its group */
+/** The parents of a content page outside of the menu: the place of its group's root page in the menu, else its group if it has a root page */
 export const groupBreadcrumbs = (items: MenuItem[], group?: { title?: string, rootPage?: string }) => {
   const rootPath = group?.rootPage ? `/pages/${group.rootPage}` : undefined
-  return (rootPath && menuPathBreadcrumbs(items, rootPath)) || (group?.title ? [{ title: group.title, to: rootPath }] : [])
+  if (!rootPath) return []
+  return menuPathBreadcrumbs(items, rootPath) ?? (group?.title ? [{ title: group.title, to: rootPath }] : [])
 }
