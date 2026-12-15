@@ -18,3 +18,13 @@ export const nextOrigin = (to: string, from: string, fromOrigin: ResourceOrigin 
   if (from.split(/[?#]/)[0] === '/' || !fromTitle) return null
   return { path: from, title: fromTitle }
 }
+
+const contentPageRegexp = /^\/(pages|pages-[\w-]+|news|event)\/([\w-]+)$/
+
+/** The content page at a path (free page, news or event), undefined for any other path */
+export const contentPageOf = (path: unknown) => {
+  const match = typeof path === 'string' ? path.match(contentPageRegexp) : null
+  if (!match) return
+  const type = match[1] === 'news' || match[1] === 'event' ? match[1] : 'generic'
+  return { type, slug: match[2]!, path: match[0] }
+}

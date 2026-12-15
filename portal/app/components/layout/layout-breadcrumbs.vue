@@ -59,7 +59,7 @@
       </nav>
       <!-- Return to the page the resource was opened from, next to the location -->
       <nuxt-link
-        v-if="withReturn && returnLink"
+        v-if="withReturn && returnLink && !originInTrail"
         :to="returnLink.path"
         :class="['layout-return-link d-inline-flex align-center', { 'text-body-medium': breadcrumbConfig.compact && !isLayoutFull, 'py-2': !isLayoutFull && hideTrail }]"
       >
@@ -91,7 +91,7 @@ import { mdiChevronLeft } from '@mdi/js'
 
 type BreadcrumbItems = NonNullable<VBreadcrumbs['$props']['items']>
 
-defineProps<{ isLayoutFull?: boolean, isElement?: boolean, hideTrail?: boolean, withReturn?: boolean }>()
+const { isLayoutFull, hideTrail } = defineProps<{ isLayoutFull?: boolean, isElement?: boolean, hideTrail?: boolean, withReturn?: boolean }>()
 
 const { portalConfig } = usePortalStore()
 const { breadcrumbs, returnLink } = useNavigationStore()
@@ -99,6 +99,10 @@ const { breadcrumbs, returnLink } = useNavigationStore()
 const { t } = useI18n()
 
 const breadcrumbConfig = computed(() => ({ showHome: true, fluid: true, compact: true, ...portalConfig.value.breadcrumb }))
+
+// the trail of a full-page view may already link to the page it was opened from
+const originInTrail = computed(() => isLayoutFull && !hideTrail &&
+  breadcrumbs.value.some(item => typeof item === 'object' && item.to === returnLink.value?.path))
 
 const breadcrumbItems = computed(() => {
   const items: BreadcrumbItems = [...breadcrumbs.value]

@@ -24,6 +24,7 @@
 <script setup lang="ts">
 import type { LinkItem } from '#api/types/portal'
 import type { VBreadcrumbs } from 'vuetify/components'
+import { contentPageOf } from '~/utils/resource-origin'
 
 type BreadcrumbItem = NonNullable<VBreadcrumbs['$props']['items']>[number]
 
@@ -31,8 +32,8 @@ definePageMeta({ layout: 'full' })
 
 const { t } = useI18n()
 const route = useRoute()
-const { setBreadcrumbs } = useNavigationStore()
-const { portal, portalConfig } = usePortalStore()
+const { setBreadcrumbs, returnLink } = useNavigationStore()
+const { portalConfig } = usePortalStore()
 const getPortalImageSrc = usePortalImageSrc()
 
 const standardPagesFetch = await useFetch<Record<string, boolean>>('/portal/api/pages/standard-exists', { watch: false })
@@ -46,7 +47,6 @@ const applicationFetch = await useLocalFetch<{
   href: string
   updatedAt: string
   topics: { id: string; title: string; color: string }[]
-  publicationSites?: string[]
 }>(`/data-fair/api/v1/applications/${route.params.ref}`)
 
 const thumbnailUrl = computed(() => {
@@ -61,17 +61,21 @@ const thumbnailUrl = computed(() => {
   return `${application.href}/capture?updatedAt=${application.updatedAt}`
 })
 
-watch([applicationFetch.data, applicationsCatalogExists], () => {
-  const application = applicationFetch.data.value
-  const title = application?.title || t('application')
+// opened by a shared link or in a new tab: the url tells the parent page, its title comes from the portal
+const parentPage = returnLink.value ? undefined : contentPageOf(route.query.parentPage)
+const parentPageFetch = parentPage && await useFetch<{ title?: string }>(`/portal/api/pages/${parentPage.type}/${parentPage.slug}`, { watch: false, pick: ['title'] })
+
+const stopBreadcrumbs = watch([applicationFetch.data, applicationsCatalogExists, returnLink], () => {
   const items: (LinkItem | BreadcrumbItem)[] = []
-  if (applicationsCatalogExists.value) { items.push({ type: 'standard', subtype: 'applications' }) }
-  // the application page answers for any application, but is only linked when it is published here
-  const published = application?.publicationSites?.includes('data-fair-portals:' + portal.value._id)
-  items.push(published ? { title, to: { path: '/applications/' + route.params.ref, query: route.query } } : { title })
-  items.push({ title: t('fullscreen') })
+  // the page the application was opened from takes the place of the catalog
+  if (returnLink.value) items.push({ title: returnLink.value.title, to: returnLink.value.path })
+  else if (parentPage && parentPageFetch?.data.value?.title) items.push({ title: parentPageFetch.data.value.title, to: parentPage.path })
+  else if (applicationsCatalogExists.value) items.push({ type: 'standard', subtype: 'applications' })
+  items.push({ title: applicationFetch.data.value?.title || t('application') })
   setBreadcrumbs(items)
 }, { immediate: true })
+// returnLink changes while this page is still rendered: it must not overwrite the next page's breadcrumb
+onBeforeRouteLeave(() => stopBreadcrumbs())
 
 usePageSeo({
   title: () => applicationFetch.data.value?.title || t('application'),

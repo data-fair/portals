@@ -2,7 +2,7 @@ import type { VBreadcrumbs } from 'vuetify/components'
 import type { MenuItem } from '#api/types/portal/index.ts'
 import type { SimpleLinkItem, LinkItem } from '#api/types/common-links/index.ts'
 import { resolveMenuLink as resolveLink, isMenuItemActive } from '../utils/nav-active'
-import { nextOrigin, type ResourceOrigin } from '../utils/resource-origin'
+import { contentPageOf, nextOrigin, type ResourceOrigin } from '../utils/resource-origin'
 import { annotateLinks as annotateHtmlLinks, linkRel as baseLinkRel } from '../../../shared/markdown/link-rel.ts'
 
 type BreadcrumbItem = BreadcrumbItems[number]
@@ -157,6 +157,12 @@ const createNavigationStore = (options: NavigationStoreOptions) => {
     onMounted(() => { returnLink.value = entryOrigin() ?? undefined })
   }
 
+  // the content page to come back to, carried by the links to a full view: it survives a share or a new tab
+  const parentPageQuery = computed(() => {
+    const parentPage = contentPageOf(route.path) ?? contentPageOf(returnLink.value?.path.split(/[?#]/)[0])
+    return parentPage ? { parentPage: parentPage.path } : {}
+  })
+
   const setBreadcrumbs = (breadcrumbInputs: (SimpleLinkItem | BreadcrumbItem)[]) => {
     const { $i18n } = useNuxtApp()
     const locale = $i18n.locale.value as 'fr' | 'en'
@@ -256,6 +262,7 @@ const createNavigationStore = (options: NavigationStoreOptions) => {
     activePageGroupRootPath: _activePageGroupRootPath,
     activePageGroupId: _activePageGroupId,
     returnLink,
+    parentPageQuery,
     isMenuItemActive,
     isExternalLink,
     resolveLink,
