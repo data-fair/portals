@@ -23,12 +23,13 @@
     <template v-else>
       {{ t('notInMenu') }}
     </template>
-    <router-link
+    <custom-router-link
       :to="`/portals/${menu._id}`"
-      class="ml-2"
+      class="ml-2 text-primary"
+      style="text-decoration: underline;"
     >
       {{ t('editMenu') }}
-    </router-link>
+    </custom-router-link>
   </p>
 </template>
 
