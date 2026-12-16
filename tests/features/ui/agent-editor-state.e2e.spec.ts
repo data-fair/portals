@@ -120,7 +120,8 @@ test.describe('agent host state of the editors', () => {
     await page.waitForTimeout(1000)
     expect((await readAgentState(page)).form ?? '').toContain('NOT saved')
     await page.locator('.v-field', { has: page.getByRole('combobox', { name: 'Page', exact: true }) }).click()
-    await page.getByRole('option', { name: 'Catalogue de données' }).click()
+    // an option near the top: the list only renders the ones close to its visible part
+    await page.getByRole('option', { name: 'Contact', exact: true }).click()
     await expect.poll(async () => (await readAgentState(page)).form ?? '').toContain('complete again')
   })
 
