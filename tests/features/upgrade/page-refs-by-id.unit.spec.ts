@@ -49,7 +49,20 @@ test.describe('page references by id migration', () => {
     assert.equal(rootPagesAsHeaderPages(config, new Map([['g1', 'indicators']])), true)
     const submenu = config.menu.children[1] as any
     assert.deepEqual(submenu.headerPage, { _id: 'p4', slug: 'indicators', title: 'Indicators' })
-    assert.equal(submenu.children.length, 2, 'the menu renders as before')
+    assert.deepEqual(submenu.children.map((child: any) => child.pageRef.slug), ['water'], 'the root page is not listed twice')
+  })
+
+  test('a root page entry with its own label, icon or settings stays as it is', () => {
+    for (const custom of [{ title: 'All indicators' }, { icon: { mdi: { name: 'water' } } }, { target: true }, { hidden: true }]) {
+      const config = portalConfig()
+      Object.assign(config.menu.children[1].children[0], custom)
+      const before = structuredClone(config)
+      assert.equal(rootPagesAsHeaderPages(config, new Map([['g1', 'indicators']])), false)
+      assert.deepEqual(config, before)
+    }
+    const config = portalConfig()
+    config.menu.children[1].children[0].title = 'Indicators'
+    assert.equal(rootPagesAsHeaderPages(config, new Map([['g1', 'indicators']])), true, 'a label equal to the page title is not lost')
   })
 
   test('nothing to do without the root page in the submenu', () => {

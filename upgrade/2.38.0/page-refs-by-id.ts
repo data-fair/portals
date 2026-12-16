@@ -39,7 +39,8 @@ export const fillPageRefIds = (node: unknown, resolve: Resolve, unresolved: Page
   return changed
 }
 
-// the breadcrumb of the group's pages keeps linking to the root page, now through the submenu
+// the breadcrumb of the group's pages keeps linking to the root page, now through the submenu;
+// the header page is shown first in the submenu: the entry is moved, not copied, and left alone when it holds settings a header page has not
 export const rootPagesAsHeaderPages = (config: unknown, rootPages: Map<string, string>) => {
   if (!isObj(config) || !Array.isArray(config.menu?.children)) return false
   let changed = false
@@ -50,8 +51,9 @@ export const rootPagesAsHeaderPages = (config: unknown, rootPages: Map<string, s
     for (const groupId of groupIds) {
       const rootSlug = rootPages.get(groupId as string)
       const root = generics.find((child: Obj) => child.pageRef.slug === rootSlug)
-      if (!root) continue
-      submenu.headerPage = structuredClone(root.pageRef)
+      if (!root || (root.title && root.title !== root.pageRef.title) || root.icon || root.target || root.hidden) continue
+      submenu.headerPage = root.pageRef
+      submenu.children = submenu.children.filter((child: Obj) => child !== root)
       changed = true
       break
     }
