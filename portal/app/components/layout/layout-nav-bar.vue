@@ -52,6 +52,7 @@
           <df-notification-queue
             v-else-if="portalConfig.authentication !== 'none'"
             events-url="/events"
+            notifications-path="/me/notifications"
           />
           <div
             id="agent-chat-appbar"

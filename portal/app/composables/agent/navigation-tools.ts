@@ -147,7 +147,8 @@ export function useAgentNavigationTools ({ locale, portalConfig, navigationStore
         `- My reuses: ${appUrl('/me/reuses')}\n` +
         `- Update dataset: ${appUrl('/me/update-dataset')}\n` +
         `- My processings: ${appUrl('/me/processings')}\n` +
-        `- My notifications: ${appUrl('/me/notifications')}`
+        `- My notifications (received): ${appUrl('/me/notifications')}\n` +
+        `- Manage my notifications (subscriptions and devices): ${appUrl('/me/manage-notifications')}`
       )
 
       return {
