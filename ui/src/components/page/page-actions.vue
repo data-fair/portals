@@ -295,7 +295,6 @@
 </i18n>
 
 <script setup lang="ts">
-import type { Portal } from '#api/types/portal/index.ts'
 import { mdiAccount, mdiFileEdit, mdiFileReplace, mdiFileCancel, mdiDelete, mdiClipboardTextClock, mdiOpenInNew } from '@mdi/js'
 import { emitAgentEvent } from '@data-fair/lib-vue-agents'
 import { pageDraftValidatedDetail } from '~/utils/agent-editor-guidance'
@@ -354,17 +353,6 @@ const deletePage = useAsyncAction(async () => {
 })
 
 // For "View On" links
-type PartialPortal = Pick<Portal, '_id' | 'title' | 'ingress'>
-const portalsFetch = useFetch<{ results: PartialPortal[] }>($apiPath + '/portals', { query: { select: '_id,title,ingress', size: 10000 } })
-const portalsById = computed(() => {
-  const map: Record<string, { url: string; title: string }> = {}
-  for (const portal of portalsFetch.data.value?.results || []) {
-    map[portal._id] = {
-      url: portal.ingress?.url || $uiConfig.portalUrlPattern.replace('{subdomain}', portal._id),
-      title: portal.title
-    }
-  }
-  return map
-})
+const portalsById = usePortalsById()
 
 </script>
