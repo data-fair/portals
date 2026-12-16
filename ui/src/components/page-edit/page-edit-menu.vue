@@ -1,5 +1,24 @@
 <template>
-  <p class="text-body-medium mt-2">
+  <v-alert
+    v-if="!menu.published"
+    class="mt-2"
+    density="compact"
+    type="warning"
+    variant="outlined"
+  >
+    {{ t('unpublishedInMenu') }}
+    <custom-router-link
+      :to="`/portals/${menu._id}`"
+      class="ml-2"
+      style="text-decoration: underline;"
+    >
+      {{ t('editMenu') }}
+    </custom-router-link>
+  </v-alert>
+  <p
+    v-else
+    class="text-body-medium mt-2"
+  >
     <template v-if="menu.placements.length">
       {{ t('inMenu') }}
       <template
@@ -42,6 +61,7 @@
     inMenu: 'In the menu:'
     notInMenu: This page is not in the menu of this portal.
     throughRootPage: 'Outside of the menu, under the root page of its group:'
+    unpublishedInMenu: This page is no longer published on this portal, but its menu still links to it.
   fr:
     editMenu: Modifier le menu de ce portail
     groupPages: '{submenu}, par les pages de son groupe'
@@ -50,6 +70,7 @@
     inMenu: 'Dans le menu :'
     notInMenu: Cette page n'apparaît pas dans le menu de ce portail.
     throughRootPage: 'Hors menu, sous la page racine de son groupe :'
+    unpublishedInMenu: La page n'est plus publiée sur ce portail, mais elle est encore référencée dans son menu.
 </i18n>
 
 <script setup lang="ts">
@@ -57,6 +78,7 @@ type Placement = { submenu?: string, title?: string, hidden: boolean, header?: b
 
 export type PageMenu = {
   _id: string
+  published: boolean
   placements: Placement[]
   rootPage?: { title: string, placements: Placement[] }
 }

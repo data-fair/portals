@@ -86,6 +86,13 @@ test.describe('pages management', () => {
     assert.equal(listed.editPage, read.editPage)
   })
 
+  test('a contributor lists the groups to pick one in a page, cannot create one', async () => {
+    const group = (await orgAdmin.post('/api/groups', { title: 'Courses', description: '' })).data
+    assert.deepEqual((await orgContrib.get('/api/groups')).data.results.map((g: any) => g._id), [group._id])
+    await assert.rejects(orgContrib.post('/api/groups', { title: 'By contrib', description: '' }), (err: any) => err.status === 403)
+    await assert.rejects(orgUser.get('/api/groups'), (err: any) => err.status === 403)
+  })
+
   test('a page outside of the menu gives the menu place of its group root page', async () => {
     const group = (await orgAdmin.post('/api/groups', { title: 'Courses', description: '' })).data
     await orgAdmin.patch(`/api/groups/${group._id}`, { title: group.title, rootPage: 'all-courses' })
@@ -104,6 +111,25 @@ test.describe('pages management', () => {
     assert.deepEqual(courseMenu.rootPage, { title: 'All courses', placements: [{ submenu: 'Learn', hidden: false }] })
     const [rootMenu] = (await orgAdmin.get(`/api/pages/${root._id}/menus`)).data.results
     assert.equal(rootMenu.rootPage, undefined)
+  })
+
+  test('a portal whose menu still links to an unpublished page is listed with its menu place', async () => {
+    const group = (await orgAdmin.post('/api/groups', { title: 'Courses', description: '' })).data
+    const page = (await orgAdmin.post('/api/pages', {
+      type: 'generic',
+      config: { title: 'A page', elements: [], genericMetadata: { slug: 'a-page', group: { _id: group._id, title: group.title, slug: group.slug } } }
+    })).data
+    const groupPages = { type: 'group-pages', title: 'All', group: { _id: group._id, title: group.title, slug: group.slug } }
+    const link = { type: 'generic', pageRef: { _id: page._id, slug: 'a-page', title: 'A page' } }
+    const linking = (await orgAdmin.post('/api/portals', { config: { title: 'Linking', menu: { children: [link, groupPages] } } })).data
+    await orgAdmin.post('/api/portals', { config: { title: 'Listing the group only', menu: { children: [groupPages] } } })
+    const menus = async () => (await orgAdmin.get(`/api/pages/${page._id}/menus`)).data.results.map((menu: any) => [menu._id, menu.published, menu.placements.length])
+
+    assert.deepEqual(await menus(), [[linking._id, false, 1]])
+    await orgAdmin.patch(`/api/pages/${page._id}`, { portals: [linking._id] })
+    assert.deepEqual(await menus(), [[linking._id, true, 2]])
+    await orgAdmin.patch(`/api/pages/${page._id}`, { portals: [] })
+    assert.deepEqual(await menus(), [[linking._id, false, 1]])
   })
 
   // the page previews draw a text block from its rendered _html: a judged simulation found the

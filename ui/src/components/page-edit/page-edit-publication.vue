@@ -191,10 +191,10 @@ const standardPagesFetch = useFetch<{ results: Pick<Page, '_id' | 'type' | 'port
   query: { type: 'home,contact,accessibility,terms-of-service,legal-notice,privacy-policy,cookie-policy,datasets,applications,reuses,event-catalog,news-catalog', select: '_id,type,portals,config.title,title', size: 10000 }
 })
 
-// where the page sits in the menus of its portals, for the portals the user can edit
+// where the page sits in the menus of its portals, or of those that still link to it, for the portals the user can edit
 const menusFetch = useFetch<{ results: PageMenu[] }>(() => page.value && ['generic', 'news', 'event'].includes(page.value.type) ? `${$apiPath}/pages/${page.value._id}/menus` : null)
 const pageMenus = computed(() => Object.fromEntries((menusFetch.data.value?.results ?? []).map(menu => [menu._id, menu])))
-watch(() => page.value?.portals, () => menusFetch.refresh())
+watch([() => page.value?.portals, () => page.value?.requestedPortals], () => menusFetch.refresh())
 
 const warnings = computed(() => {
   const warnings = []

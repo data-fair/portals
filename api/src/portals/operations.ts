@@ -81,16 +81,19 @@ export type MenuPlacement = { submenu?: string, title?: string, hidden: boolean,
 const refTargets = (ref: PageRef | undefined, refType: string, page: MenuPage) =>
   !!ref && (ref._id ? ref._id === page._id : refType === page.type && ref.slug === page.slug)
 
-export const findPageInMenu = (items: MenuItem[], page: MenuPage, submenu?: string): MenuPlacement[] => {
+export const findPageInMenu = (items: MenuItem[], page: MenuPage, submenu?: string, hiddenSubmenu = false): MenuPlacement[] => {
   const placements: MenuPlacement[] = []
   for (const item of items) {
+    const hidden = hiddenSubmenu || !!item.hidden
+    if ((item.type === 'submenu' || item.type === 'group-pages') && refTargets(item.headerPage, 'generic', page)) {
+      placements.push({ submenu: item.title, hidden, header: true })
+    }
     if (item.type === 'submenu') {
-      if (refTargets(item.headerPage, 'generic', page)) placements.push({ submenu: item.title, hidden: !!item.hidden, header: true })
-      placements.push(...findPageInMenu(item.children ?? [], page, item.title))
+      placements.push(...findPageInMenu(item.children ?? [], page, item.title, hidden))
     } else if ((item.type === 'generic' || item.type === 'news' || item.type === 'event') && refTargets(item.pageRef, item.type, page)) {
-      placements.push({ submenu, title: item.title, hidden: !!item.hidden })
+      placements.push({ submenu, title: item.title, hidden })
     } else if (item.type === 'group-pages' && page.group && item.group?._id === page.group._id) {
-      placements.push({ submenu: item.title, hidden: !!item.hidden, groupPages: true })
+      placements.push({ submenu: item.title, hidden, groupPages: true })
     }
   }
   return placements

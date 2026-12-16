@@ -420,7 +420,7 @@ const paths = {
   '/pages/{id}/menus': {
     get: operation('getPageMenus', 'Pages', 'Where a page sits in the menus of its portals', {
       parameters: [idParam('Id of the page.')],
-      responses: ok('For each portal the page is published on and the caller administers: where the page sits in its published menu.', { type: 'object' })
+      responses: ok('For each portal the caller administers: where the page sits in its published menu. A portal the page is not published on is listed with `published: false` when its menu still links to the page, which leads to a 404.', { type: 'object' })
     })
   },
   '/pages/{id}/preview': {

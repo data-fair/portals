@@ -21,6 +21,16 @@ test.describe('menu entries of a page', () => {
     const items = [{ type: 'group-pages', title: 'News', group: { _id: 'g' } }, { type: 'group-pages', title: 'Other', group: { _id: 'h' } }] as any[]
     assert.deepEqual(findPageInMenu(items, article), [{ submenu: 'News', hidden: false, groupPages: true }])
   })
+
+  test('the header page of a « pages of a group » entry is reported', () => {
+    const items = [{ type: 'group-pages', title: 'News', group: { _id: 'h' }, headerPage: { _id: 'a1', slug: 'article', title: 'Article' } }] as any[]
+    assert.deepEqual(findPageInMenu(items, article), [{ submenu: 'News', hidden: false, header: true }])
+  })
+
+  test('the entries of a hidden submenu are hidden', () => {
+    const [, reading] = menu()
+    assert.deepEqual(findPageInMenu([{ ...reading, hidden: true }], article).map(placement => placement.hidden), [true, true])
+  })
 })
 
 test.describe('former paths of a page', () => {
