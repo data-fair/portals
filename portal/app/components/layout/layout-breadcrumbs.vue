@@ -14,72 +14,53 @@
       fluid: breadcrumbConfig.fluid,
     }"
   >
-    <div :class="isLayoutFull ? 'd-flex align-center ga-4' : 'd-flex flex-wrap align-center column-gap-4'">
-      <nav
-        v-if="!hideTrail"
-        :aria-label="t('breadcrumb')"
+    <nav :aria-label="t('breadcrumb')">
+      <v-breadcrumbs
+        :class="{ 'px-0 ml-n1': isElement, 'layout-full-breadcrumbs': isLayoutFull }"
+        tag="ol"
+        density="compact"
       >
-        <v-breadcrumbs
-          :class="{ 'px-0 ml-n1': isElement, 'layout-full-breadcrumbs': isLayoutFull }"
-          tag="ol"
-          density="compact"
+        <template
+          v-for="(item, index) in breadcrumbItems"
+          :key="index"
         >
-          <template
-            v-for="(item, index) in breadcrumbItems"
-            :key="index"
-          >
-            <v-breadcrumbs-item
-              v-bind="typeof item === 'object' ? item : { title: item }"
-              :class="{ 'text-body-medium': breadcrumbConfig.compact && !isLayoutFull, 'text-medium-emphasis': !isLayoutFull }"
-              :aria-current="index === breadcrumbItems.length - 1 ? 'page' : undefined"
-            />
+          <v-breadcrumbs-item
+            v-bind="typeof item === 'object' ? item : { title: item }"
+            :class="{ 'text-body-medium': breadcrumbConfig.compact && !isLayoutFull, 'text-medium-emphasis': !isLayoutFull }"
+            :aria-current="index === breadcrumbItems.length - 1 ? 'page' : undefined"
+          />
 
-            <v-breadcrumbs-divider
-              v-if="index < breadcrumbItems.length - 1"
-              :class="{ 'px-1': breadcrumbConfig.compact && !isLayoutFull }"
+          <v-breadcrumbs-divider
+            v-if="index < breadcrumbItems.length - 1"
+            :class="{ 'px-1': breadcrumbConfig.compact && !isLayoutFull }"
+          >
+            <v-icon
+              v-if="breadcrumbConfig.separator?.type === 'icon' && breadcrumbConfig.separator.icon?.svgPath"
+              :icon="breadcrumbConfig.separator.icon.svgPath"
+              :color="breadcrumbConfig.separator.color"
+              size="small"
+            />
+            <span
+              v-else
+              :class="[
+                breadcrumbConfig.separator?.color ? `text-${breadcrumbConfig.separator.color}` : undefined,
+                { 'text-body-medium': breadcrumbConfig.compact && !isLayoutFull, 'text-medium-emphasis': !isLayoutFull },
+              ]"
             >
-              <v-icon
-                v-if="breadcrumbConfig.separator?.type === 'icon' && breadcrumbConfig.separator.icon?.svgPath"
-                :icon="breadcrumbConfig.separator.icon.svgPath"
-                :color="breadcrumbConfig.separator.color"
-                size="small"
-              />
-              <span
-                v-else
-                :class="[
-                  breadcrumbConfig.separator?.color ? `text-${breadcrumbConfig.separator.color}` : undefined,
-                  { 'text-body-medium': breadcrumbConfig.compact && !isLayoutFull, 'text-medium-emphasis': !isLayoutFull },
-                ]"
-              >
-                {{ breadcrumbConfig.separator?.text || '/' }}
-              </span>
-            </v-breadcrumbs-divider>
-          </template>
-        </v-breadcrumbs>
-      </nav>
-      <!-- Return to the page the resource was opened from, next to the location -->
-      <nuxt-link
-        v-if="withReturn && returnLink && !originInTrail"
-        :to="returnLink.path"
-        :class="['layout-return-link d-inline-flex align-center', { 'text-body-medium': breadcrumbConfig.compact && !isLayoutFull, 'py-2': !isLayoutFull && hideTrail }]"
-      >
-        <v-icon
-          :icon="mdiChevronLeft"
-          size="small"
-        />
-        {{ t('back', { title: returnLink.title }) }}
-      </nuxt-link>
-    </div>
+              {{ breadcrumbConfig.separator?.text || '/' }}
+            </span>
+          </v-breadcrumbs-divider>
+        </template>
+      </v-breadcrumbs>
+    </nav>
   </component>
 </template>
 
 <i18n lang="yaml">
   en:
-    back: Back to {title}
     home: Home
     breadcrumb: 'You are here:'
   fr:
-    back: Retour à {title}
     home: 'Accueil'
     breadcrumb: 'Vous êtes ici :'
 </i18n>
@@ -87,22 +68,17 @@
 <script setup lang="ts">
 import type { VBreadcrumbs } from 'vuetify/components'
 import { VContainer } from 'vuetify/components'
-import { mdiChevronLeft } from '@mdi/js'
 
 type BreadcrumbItems = NonNullable<VBreadcrumbs['$props']['items']>
 
-const { isLayoutFull, hideTrail } = defineProps<{ isLayoutFull?: boolean, isElement?: boolean, hideTrail?: boolean, withReturn?: boolean }>()
+defineProps<{ isLayoutFull?: boolean, isElement?: boolean }>()
 
 const { portalConfig } = usePortalStore()
-const { breadcrumbs, returnLink } = useNavigationStore()
+const { breadcrumbs } = useNavigationStore()
 
 const { t } = useI18n()
 
 const breadcrumbConfig = computed(() => ({ showHome: true, fluid: true, compact: true, ...portalConfig.value.breadcrumb }))
-
-// the trail of a full-page view may already link to the page it was opened from
-const originInTrail = computed(() => isLayoutFull && !hideTrail &&
-  breadcrumbs.value.some(item => typeof item === 'object' && item.to === returnLink.value?.path))
 
 const breadcrumbItems = computed(() => {
   const items: BreadcrumbItems = [...breadcrumbs.value]
@@ -131,10 +107,6 @@ const breadcrumbItems = computed(() => {
 </script>
 
 <style scoped>
-.layout-return-link {
-  color: inherit;
-  text-underline-offset: 2px;
-}
 
 :deep(.v-breadcrumbs-item--link:not([aria-current="page"])) {
   text-decoration: underline;
