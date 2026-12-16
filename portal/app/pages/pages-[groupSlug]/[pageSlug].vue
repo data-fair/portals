@@ -32,7 +32,7 @@ const pagePath = computed(() => {
 
 await useContentPageLocation(pageConfigFetch.data, () => pagePath.value, (pageConfig) => {
   return [
-    ...groupBreadcrumbs(portalConfig.value.menu.children, pageConfig?.genericMetadata?.group),
+    ...groupBreadcrumbs(portalConfig.value.menu.children, pageConfig?.genericMetadata?.group, pageConfig?.genericMetadata?.slug),
     { title: pageConfig?.title || portalConfig.value.title }
   ]
 })

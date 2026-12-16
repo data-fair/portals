@@ -33,7 +33,7 @@
   </template>
 
   <!-- Level 1: group with subtitle -->
-  <template v-else-if="level === 1 && item.type === 'submenu' && item.children?.length">
+  <template v-else-if="level === 1 && item.type === 'submenu'">
     <li v-if="showDivider">
       <v-divider />
     </li>
@@ -89,7 +89,7 @@
   </template>
 
   <!-- Level 2+: collapsible/expandable group -->
-  <template v-else-if="level >= 2 && item.type === 'submenu' && item.children?.length">
+  <template v-else-if="level >= 2 && item.type === 'submenu'">
     <li>
       <v-list-group
         v-model="isGroupOpen"
@@ -148,9 +148,9 @@ const props = defineProps<{
 
 const route = useRoute()
 const { locale, t } = useI18n()
-const { isMenuItemActive, isExternalLink, resolveLink, resolveLinkTitle, linkRel } = useNavigationStore()
+const { isMenuItemActive, isExternalLink, resolveLink, resolveLinkTitle, activePageGroupId, linkRel } = useNavigationStore()
 
-const isActive = computed(() => isMenuItemActive(props.item, route.path))
+const isActive = computed(() => isMenuItemActive(props.item, route.path, activePageGroupId.value))
 
 // the header page of a submenu comes first among its entries
 const submenuEntries = computed(() => {

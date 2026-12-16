@@ -57,7 +57,7 @@ export const groupPages = (pages: Map<string, PortalPageEntry>, groupId: string,
   return max ? list.slice(0, max) : list
 }
 
-// without any page, the entry links to its header page or is left out: an empty submenu would lead nowhere
+// without any page, the entry stays as an empty submenu: the menu shows what the administrator configured
 export const expandGroupPagesMenus = (items: Record<string, unknown>[], pages: Map<string, PortalPageEntry>) => {
   for (let i = items.length - 1; i >= 0; i--) {
     const item = items[i]!
@@ -69,35 +69,6 @@ export const expandGroupPagesMenus = (items: Record<string, unknown>[], pages: M
       pageRef: { _id: page._id, slug: page.slug, title: page.title, ...(page.group ? { group: page.group } : {}) }
     }))
     // the group marker gives its breadcrumb to a page of the group beyond `max` (findMenuTrail)
-    if (children.length) items[i] = { ...rest, ...(headerPage ? { headerPage } : {}), type: 'submenu', group: { _id: group._id }, children }
-    else if (headerPage) items[i] = { ...rest, type: 'generic', pageRef: headerPage }
-    else items.splice(i, 1)
-  }
-}
-
-const missingRef = (ref: unknown, pages: Map<string, PortalPageEntry>) => {
-  const _id = (ref as PageRef | undefined)?._id
-  return !!_id && !pages.has(_id)
-}
-
-// a page deleted or unpublished leaves no dead entry; a reference without id keeps its stored copy
-export const dropMissingMenuPages = (items: Record<string, unknown>[], pages: Map<string, PortalPageEntry>) => {
-  for (let i = items.length - 1; i >= 0; i--) {
-    const item = items[i]!
-    if (item.type === 'generic' || item.type === 'news' || item.type === 'event') {
-      if (missingRef(item.pageRef, pages)) items.splice(i, 1)
-      continue
-    }
-    if (item.type !== 'submenu' && item.type !== 'group-pages') continue
-    let dropped = false
-    if (missingRef(item.headerPage, pages)) {
-      delete item.headerPage
-      dropped = true
-    }
-    if (item.type !== 'submenu') continue
-    const children = (item.children as Record<string, unknown>[] | undefined) ?? []
-    const count = children.length
-    dropMissingMenuPages(children, pages)
-    if ((dropped || children.length < count) && !children.length && !item.headerPage) items.splice(i, 1)
+    items[i] = { ...rest, ...(headerPage ? { headerPage } : {}), type: 'submenu', group: { _id: group._id }, children }
   }
 }

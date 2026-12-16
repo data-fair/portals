@@ -56,6 +56,10 @@ export const isMenuItemActive = (item: MenuItem, currentPath: string, groupId?: 
   return currentPath === resolvedLink || currentPath.startsWith(resolvedLink + '/')
 }
 
+/** Whether a submenu has something to open: an empty one is shown as configured, as a plain label */
+export const hasVisibleEntries = (item: MenuItem) =>
+  item.type === 'submenu' && (!!item.headerPage || !!item.children?.some(child => !child.hidden))
+
 /**
  * Index of the nav item to highlight for the current route.
  *
@@ -75,7 +79,7 @@ export const findActiveMenuIndex = (
   groupRootPath?: string,
   groupId?: string
 ): number | undefined => {
-  // a hidden entry has no tab to light up
+  // only the entries shown in the bar have a tab to light up
   for (const [i, item] of navigation.entries()) {
     if (!item.hidden && isMenuItemActive(item, currentPath)) return i
   }
@@ -157,9 +161,19 @@ export const menuPathBreadcrumbs = (items: MenuItem[], path: string) => {
   return [...menuTrailBreadcrumbs(trail), { title: title ?? '', to: path }]
 }
 
+type PageGroup = { title?: string, slug?: string, rootPage?: string }
+
+/** The path of a group's root page: the one the menu links to, as the root page may belong to its own group */
+export const groupRootPath = (items: MenuItem[], group?: PageGroup) => {
+  if (!group?.rootPage) return
+  const path = `/pages/${group.rootPage}`
+  return [path, `/pages-${group.slug}/${group.rootPage}`].find(path => findMenuTrail(items, { path })) ?? path
+}
+
 /** The parents of a content page outside of the menu: the place of its group's root page in the menu, else its group if it has a root page */
-export const groupBreadcrumbs = (items: MenuItem[], group?: { title?: string, rootPage?: string }) => {
-  const rootPath = group?.rootPage ? `/pages/${group.rootPage}` : undefined
-  if (!rootPath) return []
+export const groupBreadcrumbs = (items: MenuItem[], group?: PageGroup, pageSlug?: string) => {
+  const rootPath = groupRootPath(items, group)
+  // the root page is not its own parent
+  if (!rootPath || group?.rootPage === pageSlug) return []
   return menuPathBreadcrumbs(items, rootPath) ?? (group?.title ? [{ title: group.title, to: rootPath }] : [])
 }

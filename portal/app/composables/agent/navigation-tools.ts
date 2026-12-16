@@ -107,6 +107,7 @@ export function useAgentNavigationTools ({ locale, portalConfig, navigationStore
           if (item.type === 'submenu') {
             const title = item.title || 'Submenu'
             lines.push(`${indent}- ${title} (submenu):`)
+            if (item.headerPage) lines.push(...formatMenuItems([{ type: 'generic', pageRef: item.headerPage }], indent + '  '))
             if (item.children) {
               lines.push(...formatMenuItems(item.children, indent + '  '))
             }

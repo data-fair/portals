@@ -11,11 +11,11 @@
       show-arrows
     >
       <template
-        v-for="(link, i) of navigation"
+        v-for="{ link, i } of tabs"
         :key="i"
       >
         <v-menu
-          v-if="link?.type === 'submenu' && !link.hidden && link.children.some(child => !child.hidden)"
+          v-if="link.type === 'submenu' && hasVisibleEntries(link)"
           content-class="rounded-t-0"
           @update:model-value="(open) => onMenuToggle(i, open)"
         >
@@ -54,7 +54,7 @@
           />
         </v-menu>
         <v-tab
-          v-else-if="!link.hidden && (link.type !== 'submenu' || !link.children.length)"
+          v-else
           :class="[
             navBarConfig.tabsStyle?.includes('uppercaseTitle') ? 'text-uppercase' : undefined,
             navBarConfig.tabsStyle?.includes('boldTitle') ? 'font-weight-bold' : undefined
@@ -95,7 +95,7 @@
 <script setup lang="ts">
 import type { MenuItem, NavBar } from '#api/types/portal'
 import { mdiChevronDown } from '@mdi/js'
-import { findActiveMenuIndex } from '../../utils/nav-active'
+import { findActiveMenuIndex, hasVisibleEntries } from '../../utils/nav-active'
 
 const { navigation } = defineProps<{
   navigation: MenuItem[]
@@ -106,6 +106,9 @@ const route = useRoute()
 const { locale, t } = useI18n()
 const { isExternalLink, resolveLink, resolveLinkTitle, activePageGroupRootPath, activePageGroupId, linkRel } = useNavigationStore()
 const { preview } = usePortalStore()
+
+// a tab keeps the index of its menu entry, the one findActiveMenuIndex gives
+const tabs = computed(() => navigation.map((link, i) => ({ link, i })).filter(({ link }) => !link.hidden))
 
 const navRootRef = ref<HTMLElement>()
 

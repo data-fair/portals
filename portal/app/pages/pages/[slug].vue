@@ -32,14 +32,7 @@ const pagePath = computed(() => {
   return metadata && `/pages${metadata.group ? `-${metadata.group.slug}` : ''}/${metadata.slug}`
 })
 
-await useContentPageLocation(pageConfigFetch.data, () => pagePath.value, (pageConfig) => {
-  // outside of the menu: the group, linked to its root page when defined
-  const group = pageConfig?.genericMetadata?.group
-  return [
-    ...(group?.title ? [{ title: group.title, to: group.rootPage ? `/pages/${group.rootPage}` : undefined }] : []),
-    { title: pageConfig?.title || portalConfig.value.title }
-  ]
-})
+await useContentPageLocation(pageConfigFetch.data, () => pagePath.value, (pageConfig) => [{ title: pageConfig?.title || portalConfig.value.title }])
 
 usePageSeo({
   title: () => pageConfigFetch.data.value?.title

@@ -248,6 +248,7 @@ const collectInternalPaths = (items: (MenuItem | LinkItem)[]): Set<string> => {
   const paths = new Set<string>()
   const processItem = (item: MenuItem | LinkItem) => {
     if (item.type === 'submenu' && 'children' in item && item.children) {
+      if (item.headerPage) processItem({ type: 'generic', pageRef: item.headerPage })
       item.children.forEach(processItem)
     } else if (!isExternalLink(item)) {
       const path = resolveLink(item)
@@ -264,7 +265,7 @@ const filterInternalItems = (items: (MenuItem | LinkItem)[]): (MenuItem | LinkIt
     .map(item => {
       if (item.type === 'submenu' && 'children' in item && item.children) {
         const children = filterInternalItems(item.children)
-        if (children.length === 0) return null
+        if (children.length === 0 && !item.headerPage) return null
         return { ...item, children }
       }
       return item

@@ -9,7 +9,7 @@
         md="4"
       >
         <v-card
-          :to="page.path"
+          :to="preview ? undefined : page.path"
           class="h-100"
         >
           <v-card-title
@@ -33,7 +33,11 @@
         :key="page._id"
         class="mb-2"
       >
-        <nuxt-link :to="page.path">
+        <span v-if="preview">{{ page.title }}</span>
+        <nuxt-link
+          v-else
+          :to="page.path"
+        >
           {{ page.title }}
         </nuxt-link>
       </li>

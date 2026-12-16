@@ -4,7 +4,7 @@ import type { RequestPortal } from '~~/server/middleware/1.get-portal'
 
 import { footerLinkItems } from '../../../api/types/portal-config-footer/walk.ts'
 import { portalMongo } from '~~/server/plugins/mongo'
-import { dropMissingMenuPages, expandGroupPagesMenus, resolvePageRefs } from '../../app/utils/page-refs'
+import { expandGroupPagesMenus, resolvePageRefs } from '../../app/utils/page-refs'
 
 interface SitemapUrl {
   loc: string
@@ -45,6 +45,10 @@ export default defineEventHandler(async (event) => {
     if (metadata?.slug) genericPaths.set(metadata.slug, `/pages${metadata.group ? `-${metadata.group.slug}` : ''}/${metadata.slug}`)
   }
 
+  const portalPages = await getPortalPages(portal)
+  // the menu may still point to a page that is no longer published
+  const isMissing = (pageRef: { _id?: string }) => !!pageRef._id && !portalPages.has(pageRef._id)
+
   // Helper function to resolve link from menu item
   const resolveLink = (link: LinkItem | MenuItem): string | undefined => {
     switch (link.type) {
@@ -67,8 +71,8 @@ export default defineEventHandler(async (event) => {
           default: return undefined
         }
       }
-      case 'event': return link.pageRef ? `/event/${link.pageRef.slug}` : undefined
-      case 'news': return link.pageRef ? `/news/${link.pageRef.slug}` : undefined
+      case 'event': return link.pageRef && !isMissing(link.pageRef) ? `/event/${link.pageRef.slug}` : undefined
+      case 'news': return link.pageRef && !isMissing(link.pageRef) ? `/news/${link.pageRef.slug}` : undefined
       case 'generic': return link.pageRef ? genericPaths.get(link.pageRef.slug) : undefined
       case 'external': return link.href
       default: return undefined
@@ -117,8 +121,6 @@ export default defineEventHandler(async (event) => {
   })
 
   // Add main navigation pages
-  const portalPages = await getPortalPages(portal)
-  dropMissingMenuPages(portal.config.menu.children, portalPages)
   expandGroupPagesMenus(portal.config.menu.children, portalPages)
   resolvePageRefs(portal.config, portalPages)
   const navigationUrls = collectMenuPaths(portal.config.menu.children, 0.8)

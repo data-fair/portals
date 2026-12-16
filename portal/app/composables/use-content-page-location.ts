@@ -2,7 +2,7 @@ import type { Ref } from 'vue'
 import type { PageConfig } from '#api/types/page'
 import type { SimpleLinkItem } from '#api/types/common-links'
 import type { VBreadcrumbs } from 'vuetify/components'
-import { findMenuTrail, menuTrailBreadcrumbs } from '../utils/nav-active'
+import { findMenuTrail, groupRootPath, menuTrailBreadcrumbs } from '../utils/nav-active'
 
 type BreadcrumbItem = NonNullable<VBreadcrumbs['$props']['items']>[number]
 type FetchedPage = PageConfig & { _id?: string }
@@ -30,6 +30,6 @@ export const useContentPageLocation = async (
     setShowBreadcrumbs(pageConfig?.showBreadcrumbs)
     // the menu lights its own entry up, a page outside of it lights the tab of its group's root page
     const group = pageConfig?.genericMetadata?.group
-    setActivePageGroup(group && { _id: group._id, rootPage: trail ? undefined : group.rootPage })
+    setActivePageGroup(group && { _id: group._id, rootPath: trail ? undefined : groupRootPath(portalConfig.value.menu.children, group) })
   }, { immediate: true })
 }

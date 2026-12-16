@@ -2,7 +2,7 @@ import type { VBreadcrumbs } from 'vuetify/components'
 import type { MenuItem } from '#api/types/portal/index.ts'
 import type { SimpleLinkItem, LinkItem } from '#api/types/common-links/index.ts'
 import { resolveMenuLink as resolveLink, isMenuItemActive } from '../utils/nav-active'
-import { contentPageOf, nextOrigin, type ResourceOrigin } from '../utils/resource-origin'
+import { nextOrigin, parentPageOf, type ResourceOrigin } from '../utils/resource-origin'
 import { annotateLinks as annotateHtmlLinks, linkRel as baseLinkRel } from '../../../shared/markdown/link-rel.ts'
 
 type BreadcrumbItem = BreadcrumbItems[number]
@@ -159,7 +159,7 @@ const createNavigationStore = (options: NavigationStoreOptions) => {
 
   // the content page to come back to, carried by the links to a full view: it survives a share or a new tab
   const parentPageQuery = computed(() => {
-    const parentPage = contentPageOf(route.path) ?? contentPageOf(returnLink.value?.path.split(/[?#]/)[0])
+    const parentPage = parentPageOf(route.path, returnLink.value)
     return parentPage ? { parentPage: parentPage.path } : {}
   })
 
@@ -195,9 +195,9 @@ const createNavigationStore = (options: NavigationStoreOptions) => {
    * the tab pointing at the group's root page. Mirrors the breadcrumb, which derives
    * the parent from the page's real group rather than from URL string matching.
    */
-  const setActivePageGroup = (group?: { _id?: string, rootPage?: string }) => {
+  const setActivePageGroup = (group?: { _id?: string, rootPath?: string }) => {
     _activePageGroupId.value = group?._id
-    _activePageGroupRootPath.value = group?.rootPage ? `/pages/${group.rootPage}` : undefined
+    _activePageGroupRootPath.value = group?.rootPath
   }
 
   /** Allow to override breadcrumb visibility per page */

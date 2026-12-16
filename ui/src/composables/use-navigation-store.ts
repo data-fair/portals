@@ -53,7 +53,7 @@ export const useNavigationStore = () => {
     activePageGroupId: ref<string | undefined>(undefined),
     returnLink: ref<{ path: string, title: string } | undefined>(undefined),
     parentPageQuery: ref({}),
-    isMenuItemActive: (_item: any, _currentPath: string): boolean => false,
+    isMenuItemActive: (_item: any, _currentPath: string, _groupId?: string): boolean => false,
     isExternalLink,
     resolveLink: (_link: any) => undefined,
     resolveLinkTitle,

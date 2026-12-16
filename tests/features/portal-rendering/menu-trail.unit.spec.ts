@@ -1,6 +1,6 @@
 import { test } from '@playwright/test'
 import assert from 'node:assert/strict'
-import { findMenuTrail, menuTrailBreadcrumbs, findActiveMenuIndex, menuPathBreadcrumbs, groupBreadcrumbs } from '../../../portal/app/utils/nav-active.ts'
+import { findMenuTrail, menuTrailBreadcrumbs, findActiveMenuIndex, menuPathBreadcrumbs, groupBreadcrumbs, groupRootPath, hasVisibleEntries } from '../../../portal/app/utils/nav-active.ts'
 import { resolvePageRefs, expandGroupPagesMenus, type PortalPageEntry } from '../../../portal/app/utils/page-refs.ts'
 import type { MenuItem } from '../../../api/types/portal/index.ts'
 
@@ -66,6 +66,22 @@ test.describe('breadcrumb from the menu', () => {
   })
 })
 
+test.describe('entries shown in the navigation bar', () => {
+  const header = { _id: 'p4', slug: 'indicators', title: 'Indicators page' }
+  const hidden = page('p2', 'water', { hidden: true })
+
+  test('a submenu opens for its header page or a visible entry, an empty one has nothing to open', () => {
+    assert.equal(hasVisibleEntries(submenu('Indicators', [hidden, page('p1', 'presentation')])), true)
+    assert.equal(hasVisibleEntries(submenu('Indicators', [hidden], header)), true)
+    assert.equal(hasVisibleEntries(submenu('Indicators', [hidden])), false)
+    assert.equal(hasVisibleEntries(submenu('Indicators', [])), false)
+  })
+
+  test('a submenu with only hidden pages keeps its tab, lit up on them', () => {
+    assert.equal(findActiveMenuIndex([submenu('Indicators', [hidden]), submenu('Other', [page('p2', 'water')])], '/pages/water'), 0)
+  })
+})
+
 test.describe('pages of a group outside of the menu', () => {
   const docsMenu = [
     { type: 'standard', subtype: 'home' },
@@ -87,6 +103,14 @@ test.describe('pages of a group outside of the menu', () => {
     assert.deepEqual(groupBreadcrumbs(docsMenu, { title: 'Courses', rootPage: 'other' }), [{ title: 'Courses', to: '/pages/other' }])
     assert.deepEqual(groupBreadcrumbs(docsMenu, { title: 'Courses' }), [])
     assert.deepEqual(groupBreadcrumbs(docsMenu, { title: 'Courses', rootPage: 'applications' }).map(item => item.title), ['Visualizations'])
+  })
+
+  test('a root page belonging to its group is found in the menu, and is not its own parent', () => {
+    const group = { title: 'Courses', slug: 'courses', rootPage: 'all' }
+    const items = [{ type: 'generic', pageRef: { _id: 'p-all', slug: 'all', title: 'All courses', group: { _id: 'g', slug: 'courses', title: 'Courses' } } }] as MenuItem[]
+    assert.equal(groupRootPath(items, group), '/pages-courses/all')
+    assert.deepEqual(groupBreadcrumbs(items, group, 'a-course'), [{ title: 'All courses', to: '/pages-courses/all' }])
+    assert.deepEqual(groupBreadcrumbs([], group, 'all'), [])
   })
 })
 
@@ -132,14 +156,17 @@ test.describe('pages of a group in the menu', () => {
     assert.deepEqual(items, [{ title: 'News', type: 'submenu', group: { _id: 'g1' }, children: [{ type: 'generic', pageRef: { _id: 'a', slug: 'a', title: 'Bravo', group } }] }])
   })
 
-  test('without any page, links to its header page or is left out', () => {
+  test('without any page, stays as an empty submenu', () => {
     const headerPage = { _id: 'c', slug: 'c', title: 'Other' }
     const items: Record<string, unknown>[] = [
       { type: 'group-pages', title: 'Empty', group: { _id: 'g2' }, headerPage },
       { type: 'group-pages', title: 'Gone', group: { _id: 'g2' } }
     ]
     expandGroupPagesMenus(items, entries)
-    assert.deepEqual(items, [{ title: 'Empty', type: 'generic', pageRef: headerPage }])
+    assert.deepEqual(items, [
+      { title: 'Empty', type: 'submenu', headerPage, group: { _id: 'g2' }, children: [] },
+      { title: 'Gone', type: 'submenu', group: { _id: 'g2' }, children: [] }
+    ])
   })
 })
 

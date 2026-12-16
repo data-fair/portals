@@ -10,7 +10,7 @@
         with-return
       />
       <v-container
-        :class="{ 'pt-0': showTopBreadcrumbs || returnLink, 'px-lg-16': tocGutter }"
+        :class="{ 'pt-0': showTopBreadcrumbs || (returnLink && !isIframe), 'px-lg-16': tocGutter }"
         :fluid="isFluid"
       >
         <slot />

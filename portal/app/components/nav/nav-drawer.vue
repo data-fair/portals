@@ -48,8 +48,8 @@ const { drawer, appBarBottom } = useNavigationStore()
 
 // One divider at each group boundary (never doubled): before an item only when it,
 // or the item before it, is a group.
-const isGroup = (item?: MenuItem) => item?.type === 'submenu' && !!item.children?.length
-const visibleNavigation = computed(() => navigation.filter(item => !item.hidden && (item.type !== 'submenu' || !item.children?.length || item.children.some(child => !child.hidden))))
+const isGroup = (item?: MenuItem) => item?.type === 'submenu'
+const visibleNavigation = computed(() => navigation.filter(item => !item.hidden))
 const showDivider = (i: number) => i > 0 && (isGroup(visibleNavigation.value[i]) || isGroup(visibleNavigation.value[i - 1]))
 
 // When the drawer opens, move focus into the drawer so users don't have to tab out

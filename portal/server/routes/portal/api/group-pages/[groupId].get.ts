@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
   const entries = groupPages(await getPortalPages(portal), getRouterParam(event, 'groupId') as string, query.sort === 'date' ? 'date' : 'title', max && max > 0 ? max : undefined)
   const details = await portalMongo.pages.find<Pick<Page, '_id' | 'config'>>(
     { _id: { $in: entries.map(e => e._id) } },
-    { projection: { _id: 1, 'config.description': 1, 'config.thumbnail': 1 } }
+    { projection: { _id: 1, 'config.description': 1 } }
   ).toArray()
   const byId = new Map(details.map(p => [p._id, p.config]))
   return entries.map(entry => ({
@@ -20,7 +20,6 @@ export default defineEventHandler(async (event) => {
     slug: entry.slug,
     path: pageEntryPath(entry),
     date: entry.date,
-    description: byId.get(entry._id)?.description,
-    thumbnail: byId.get(entry._id)?.thumbnail
+    description: byId.get(entry._id)?.description
   }))
 })

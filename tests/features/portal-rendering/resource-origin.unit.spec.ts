@@ -1,6 +1,6 @@
 import { test } from '@playwright/test'
 import assert from 'node:assert/strict'
-import { contentPageOf, nextOrigin, resourceOf } from '../../../portal/app/utils/resource-origin.ts'
+import { contentPageOf, nextOrigin, parentPageOf, resourceOf } from '../../../portal/app/utils/resource-origin.ts'
 
 test.describe('origin of a resource page', () => {
   test('the resource of a path, its views included', () => {
@@ -39,6 +39,14 @@ test.describe('parent page of a full view, from its url', () => {
     assert.deepEqual(contentPageOf('/pages-group-1/water'), { type: 'generic', slug: 'water', path: '/pages-group-1/water' })
     assert.deepEqual(contentPageOf('/news/opening'), { type: 'news', slug: 'opening', path: '/news/opening' })
     assert.deepEqual(contentPageOf('/event/fair'), { type: 'event', slug: 'fair', path: '/event/fair' })
+  })
+
+  test('carried from the content page, then by its application only', () => {
+    const origin = { path: '/pages/water?tab=1', title: 'Water' }
+    assert.equal(parentPageOf('/news/opening')?.path, '/news/opening')
+    assert.equal(parentPageOf('/applications/viz', origin)?.path, '/pages/water')
+    assert.equal(parentPageOf('/datasets/abc', origin), undefined)
+    assert.equal(parentPageOf('/applications/viz'), undefined)
   })
 
   test('anything else is ignored', () => {

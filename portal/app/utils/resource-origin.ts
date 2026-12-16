@@ -28,3 +28,7 @@ export const contentPageOf = (path: unknown) => {
   const type = match[1] === 'news' || match[1] === 'event' ? match[1] : 'generic'
   return { type, slug: match[2]!, path: match[0] }
 }
+
+/** The content page a link to a full view carries: the current one, or the one the current application was opened from */
+export const parentPageOf = (path: string, origin?: ResourceOrigin) =>
+  contentPageOf(path) ?? (path.startsWith('/applications/') ? contentPageOf(origin?.path.split(/[?#]/)[0]) : undefined)
