@@ -68,7 +68,8 @@ const createNavigationStore = (options: NavigationStoreOptions) => {
     for (const el of document.querySelectorAll<HTMLElement>('.page-title--anchored')) {
       const top = el.getBoundingClientRect().top + window.scrollY
       const shown = top - collapsed - anchorGap < Math.max(appBarScrollThreshold, window.scrollY)
-      el.style.setProperty('--toc-scroll-offset', `${(shown ? full : collapsed) + anchorGap}px`)
+      // the root scroll-padding-top already keeps a full app bar above: the margin is what remains (negative once the bar collapses)
+      el.style.setProperty('--toc-scroll-offset', `${(shown ? full : collapsed) + anchorGap - full}px`)
     }
   }
   if (import.meta.client) {

@@ -43,7 +43,7 @@ test.describe('fragments of a meta-only dataset', () => {
     await expect(panelB).toHaveAttribute('aria-expanded', 'true')
     await expect(panelA).toHaveAttribute('aria-expanded', 'false')
 
-    await page.getByRole('link', { name: 'Horaires - Ouvrir la documentation d\'API en pleine page' }).click()
+    await page.getByRole('link', { name: 'API - Horaires', exact: true }).click()
     // the page of a fragment is skipped: its sub-pages hang on its parent
     const breadcrumbs = page.locator('.v-breadcrumbs')
     await expect(breadcrumbs.getByText('Horaires - Documentation de l\'API')).toBeVisible()
