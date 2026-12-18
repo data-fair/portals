@@ -13,11 +13,7 @@
         cols="12"
         class="d-flex"
       >
-        <v-skeleton-loader
-          :class="$vuetify.theme.current.dark ? 'w-100' : 'w-100 skeleton'"
-          height="200"
-          type="article"
-        />
+        <card-skeleton />
       </v-col>
     </v-row>
 
@@ -35,7 +31,7 @@
 
     <!-- List of portals -->
     <template v-else>
-      <v-row class="d-flex align-stretch">
+      <v-row class="d-flex align-stretch df-card-grid">
         <v-col
           v-for="portal in displayPortals"
           :key="portal._id"
@@ -79,6 +75,7 @@
 <script setup lang="ts">
 import type { Portal } from '#api/types/portal/index'
 import { mdiMonitorDashboard } from '@mdi/js'
+import cardSkeleton from '~/components/card/card-skeleton.vue'
 
 const session = useSessionAuthenticated()
 const showAll = useBooleanSearchParam('showAll')
