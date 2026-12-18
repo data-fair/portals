@@ -44,6 +44,10 @@
     v-else-if="element.type === 'breadcrumbs'"
     :element="element"
   />
+  <page-element-group-pages
+    v-else-if="element.type === 'group-pages'"
+    :element="element"
+  />
 
   <!-- Functional blocks -->
   <page-element-search

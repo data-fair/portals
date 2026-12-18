@@ -89,6 +89,7 @@ export const genericPage = {
         cols: { md: 6 }
       },
       properties: {
+        _id: { type: 'string' },
         slug: { type: 'string' },
         title: { type: 'string' },
         group: {
@@ -130,6 +131,7 @@ export const eventPage = {
         cols: { md: 6 }
       },
       properties: {
+        _id: { type: 'string' },
         slug: { type: 'string' },
         title: { type: 'string' }
       }
@@ -163,6 +165,7 @@ export const newsPage = {
         cols: { md: 6 }
       },
       properties: {
+        _id: { type: 'string' },
         slug: { type: 'string' },
         title: { type: 'string' }
       }
@@ -208,6 +211,48 @@ export const externalLink = {
       default: true
     },
     icon: { $ref: 'https://github.com/data-fair/portals/common-defs#/$defs/icon' }
+  }
+}
+
+// The pages of a group published on the portal, listed automatically (a menu entry and a page element)
+export const groupPagesProperties = {
+  group: {
+    type: 'object',
+    title: 'Group',
+    'x-i18n-title': { fr: 'Groupe' },
+    required: ['_id', 'title', 'slug'],
+    layout: {
+      getItems: {
+        url: '/portals-manager/api/groups?select=_id,title,slug',
+        itemsResults: 'data.results',
+        itemTitle: 'item.title',
+        itemKey: 'item._id'
+      },
+      cols: { md: 6 }
+    },
+    properties: {
+      _id: { type: 'string' },
+      title: { type: 'string' },
+      slug: { type: 'string' }
+    }
+  },
+  sort: {
+    type: 'string',
+    title: 'Order',
+    'x-i18n-title': { fr: 'Ordre' },
+    default: 'title',
+    oneOf: [
+      { const: 'title', title: 'Alphabetical order', 'x-i18n-title': { fr: 'Ordre alphabétique' } },
+      { const: 'date', title: 'Most recent first (creation date)', 'x-i18n-title': { fr: "Les plus récentes d'abord (date de création)" } }
+    ],
+    layout: { cols: { md: 3 } }
+  },
+  max: {
+    type: 'integer',
+    title: 'Maximum number of pages',
+    'x-i18n-title': { fr: 'Nombre maximum de pages' },
+    minimum: 1,
+    layout: { cols: { md: 3 } }
   }
 }
 
@@ -261,6 +306,7 @@ const baseGenericPage = {
         cols: { md: 6 }
       },
       properties: {
+        _id: { type: 'string' },
         slug: { type: 'string' },
         title: { type: 'string' },
         group: {
@@ -302,6 +348,7 @@ const baseEventPage = {
         cols: { md: 6 }
       },
       properties: {
+        _id: { type: 'string' },
         slug: { type: 'string' },
         title: { type: 'string' }
       }
@@ -335,6 +382,7 @@ const baseNewsPage = {
         cols: { md: 6 }
       },
       properties: {
+        _id: { type: 'string' },
         slug: { type: 'string' },
         title: { type: 'string' }
       }
@@ -453,6 +501,7 @@ const linkItemTitleFn = (item) => {
   else if (item.type === 'news') target = pageRefTitle('News page', item.pageRef)
   else if (item.type === 'external') target = item.href ? `Link: ${item.href}` : 'Link, address to fill in'
   else if (item.type === 'submenu') target = 'Submenu'
+  else if (item.type === 'group-pages') target = item.group?.title ? `Pages of the group: ${item.group.title}` : 'Pages of a group'
   else return 'Link not configured'
   return item.title ? `${item.title} · ${target}` : target
 }
@@ -485,6 +534,7 @@ const linkItemTitleFrFn = (item) => {
   else if (item.type === 'news') target = pageRefTitle("Page d'actualité", item.pageRef)
   else if (item.type === 'external') target = item.href ? `Lien : ${item.href}` : 'Lien, adresse à saisir'
   else if (item.type === 'submenu') target = 'Sous-menu'
+  else if (item.type === 'group-pages') target = item.group?.title ? `Pages du groupe : ${item.group.title}` : "Pages d'un groupe"
   else return 'Lien non configuré'
   return item.title ? `${item.title} · ${target}` : target
 }

@@ -9,13 +9,30 @@
     tabindex="-1"
     style="list-style: none"
   >
+    <!-- Header page of the submenu, first and set apart from the entries -->
+    <template v-if="headerPage">
+      <li>
+        <v-list-item
+          :title="resolveLinkTitle(headerEntry!, locale)"
+          :active="isItemActive(headerEntry!)"
+          :to="resolveLink(headerEntry!)"
+          :role="undefined"
+          color="primary"
+          tabindex="0"
+          link
+        />
+      </li>
+      <li v-if="entries.length">
+        <v-divider />
+      </li>
+    </template>
     <li
-      v-for="(link, j) of children"
+      v-for="(link, j) of entries"
       :key="j"
     >
       <v-list-item
         :title="resolveLinkTitle(link, locale)"
-        :append-icon="link.type === 'submenu' && link.children.length ? mdiChevronRight : undefined"
+        :append-icon="hasVisibleEntries(link) ? mdiChevronRight : undefined"
         :active="isItemActive(link)"
         :to="link.type !== 'submenu' && !isExternalLink(link) ? resolveLink(link) : undefined"
         :href="link.type !== 'submenu' && isExternalLink(link) ? resolveLink(link) : undefined"
@@ -39,7 +56,7 @@
         </template>
         <!-- no aria-haspopup: same rationale as the top level in nav-tabs.vue -->
         <v-menu
-          v-if="link.type === 'submenu' && link.children?.length"
+          v-if="link.type === 'submenu' && hasVisibleEntries(link)"
           :open-on-focus="false"
           :activator-props="{ 'aria-haspopup': undefined, 'aria-owns': undefined }"
           activator="parent"
@@ -48,6 +65,7 @@
         >
           <nav-tabs-menu-item
             :children="link.children"
+            :header-page="link.headerPage"
             :list-label="link.title"
           />
         </v-menu>
@@ -66,20 +84,25 @@
 <script setup lang="ts">
 import type { MenuItem } from '#api/types/portal'
 import { mdiChevronRight } from '@mdi/js'
+import { hasVisibleEntries } from '../../utils/nav-active'
 
-defineProps<{
+const props = defineProps<{
   children: MenuItem[]
+  headerPage?: Extract<MenuItem, { type: 'submenu' }>['headerPage']
   listId?: string
   listLabel?: string
 }>()
 
+const entries = computed(() => props.children.filter(child => !child.hidden))
+const headerEntry = computed(() => props.headerPage && { type: 'generic', pageRef: props.headerPage } as MenuItem)
+
 const route = useRoute()
 const { locale, t } = useI18n()
-const { isMenuItemActive, isExternalLink, resolveLink, resolveLinkTitle, linkRel } = useNavigationStore()
+const { isMenuItemActive, isExternalLink, resolveLink, resolveLinkTitle, activePageGroupId, linkRel } = useNavigationStore()
 
 /** Check if the given item is active based on the current route */
 function isItemActive (item: MenuItem): boolean {
-  return isMenuItemActive(item, route.path)
+  return isMenuItemActive(item, route.path, activePageGroupId.value)
 }
 
 </script>

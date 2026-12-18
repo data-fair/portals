@@ -49,7 +49,8 @@ const groups = [
     icon: mdiNavigationVariant,
     items: [
       { from: navigation, def: 'element-button', title: 'Navigation button', 'x-i18n-title': { fr: 'Bouton de navigation' } },
-      { from: navigation, def: 'element-menu', title: 'Navigation menu', 'x-i18n-title': { fr: 'Menu de navigation' } }
+      { from: navigation, def: 'element-menu', title: 'Navigation menu', 'x-i18n-title': { fr: 'Menu de navigation' } },
+      { from: navigation, def: 'element-group-pages', title: 'Pages of a group', 'x-i18n-title': { fr: "Pages d'un groupe" } }
     ]
   },
   {

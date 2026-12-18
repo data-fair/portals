@@ -36,13 +36,14 @@ type BreadcrumbItem = NonNullable<VBreadcrumbs['$props']['items']>[number]
 definePageMeta({ layout: 'full' })
 
 const { setBreadcrumbs } = useNavigationStore()
+const { portal } = usePortalStore()
 const { t } = useI18n()
 const route = useRoute()
 
 const standardPagesFetch = await useFetch<Record<string, boolean>>('/portal/api/pages/standard-exists', { watch: false })
 const datasetsCatalogExists = computed(() => standardPagesFetch.data.value?.datasets || false)
 
-const datasetFetch = await useLocalFetch<{ title: string, summary: string, description: string, updatedAt?: string, partOf?: Dataset['partOf'] }>(`/data-fair/api/v1/datasets/${route.params.ref}`)
+const datasetFetch = await useLocalFetch<{ title: string, summary: string, description: string, updatedAt?: string, partOf?: Dataset['partOf'], publicationSites?: string[] }>(`/data-fair/api/v1/datasets/${route.params.ref}`)
 const parentDataset = useParentDataset(datasetFetch.data.value?.partOf)
 
 watch([datasetFetch.data, datasetsCatalogExists, parentDataset], () => {
@@ -53,7 +54,8 @@ watch([datasetFetch.data, datasetsCatalogExists, parentDataset], () => {
     items.push({ title: parentDataset.value.title, to: `/datasets/${parentDataset.value.slug}` })
     items.push({ title: `${datasetFetch.data.value?.title || t('dataset')} - ${t('apiDoc')}` })
   } else {
-    items.push({ title: datasetFetch.data.value?.title || t('dataset'), to: '/datasets/' + route.params.ref })
+    const title = datasetFetch.data.value?.title || t('dataset')
+    items.push(datasetFetch.data.value?.publicationSites?.includes('data-fair-portals:' + portal.value._id) ? { title, to: '/datasets/' + route.params.ref } : { title })
     items.push({ title: t('apiDoc') })
   }
   setBreadcrumbs(items)

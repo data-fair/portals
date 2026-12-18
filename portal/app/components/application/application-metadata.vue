@@ -90,7 +90,7 @@
         <action-btn
           :to="{
             path: `/applications/${application.slug}/full`,
-            query: $route.query
+            query: { ...$route.query, ...parentPageQuery }
           }"
           :action-style="metadataConfig.actionsStyle"
           :icon="mdiFullscreen"
@@ -155,6 +155,7 @@ import { mdiFullscreen } from '@mdi/js'
 
 const { application } = defineProps<{ application: Application, dataUpdatedAt?: string }>()
 const { portalConfig } = usePortalStore()
+const { parentPageQuery } = useNavigationStore()
 const { t } = useI18n()
 const { dayjs } = useLocaleDayjs()
 const { departmentLabel } = useDisplayOwner()

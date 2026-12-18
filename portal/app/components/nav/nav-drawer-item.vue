@@ -33,7 +33,7 @@
   </template>
 
   <!-- Level 1: group with subtitle -->
-  <template v-else-if="level === 1 && item.type === 'submenu' && item.children?.length">
+  <template v-else-if="level === 1 && item.type === 'submenu'">
     <li v-if="showDivider">
       <v-divider />
     </li>
@@ -51,7 +51,7 @@
       </v-list-subheader>
     </li>
     <nav-drawer-item
-      v-for="(child, i) of item.children"
+      v-for="(child, i) of submenuEntries"
       :key="`child-${i}`"
       :item="child"
       :level="2"
@@ -89,7 +89,7 @@
   </template>
 
   <!-- Level 2+: collapsible/expandable group -->
-  <template v-else-if="level >= 2 && item.type === 'submenu' && item.children?.length">
+  <template v-else-if="level >= 2 && item.type === 'submenu'">
     <li>
       <v-list-group
         v-model="isGroupOpen"
@@ -119,7 +119,7 @@
         </template>
         <ul style="margin: 0; padding: 0; list-style: none">
           <nav-drawer-item
-            v-for="(child, i) of item.children"
+            v-for="(child, i) of submenuEntries"
             :key="`child-${i}`"
             :item="child"
             :level="level + 1"
@@ -148,9 +148,16 @@ const props = defineProps<{
 
 const route = useRoute()
 const { locale, t } = useI18n()
-const { isMenuItemActive, isExternalLink, resolveLink, resolveLinkTitle, linkRel } = useNavigationStore()
+const { isMenuItemActive, isExternalLink, resolveLink, resolveLinkTitle, activePageGroupId, linkRel } = useNavigationStore()
 
-const isActive = computed(() => isMenuItemActive(props.item, route.path))
+const isActive = computed(() => isMenuItemActive(props.item, route.path, activePageGroupId.value))
+
+// the header page of a submenu comes first among its entries
+const submenuEntries = computed(() => {
+  if (props.item.type !== 'submenu') return []
+  const entries = props.item.children.filter(child => !child.hidden)
+  return props.item.headerPage ? [{ type: 'generic', pageRef: props.item.headerPage } as MenuItem, ...entries] : entries
+})
 
 // For submenu groups at level 2+, track if they should be open
 const isGroupOpen = ref(false)
