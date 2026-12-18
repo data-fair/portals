@@ -18,6 +18,12 @@ export default {
     },
     {
       comp: 'card',
+      title: 'Visualisations of the users',
+      'x-i18n-title': { fr: 'Visualisations des utilisateurs' },
+      children: ['userVisualisations']
+    },
+    {
+      comp: 'card',
       title: 'Additional iframe pages',
       'x-i18n-title': { fr: 'Pages supplémentaires en iframe' },
       children: ['accountPages']
@@ -25,6 +31,42 @@ export default {
   },
   required: ['navigationColor', 'hidePages', 'accountPages'],
   properties: {
+    userVisualisations: {
+      type: 'object',
+      title: '',
+      properties: {
+        enabled: {
+          type: 'boolean',
+          title: 'Let logged-in users create their own visualisations from the public datasets of the portal',
+          'x-i18n-title': { fr: 'Permettre aux utilisateurs connectés de créer leurs propres visualisations à partir des jeux de données publics du portail' },
+          default: false
+        },
+        baseApplications: {
+          type: 'array',
+          title: 'Application models offered (all public ones when empty)',
+          'x-i18n-title': { fr: "Modèles d'applications proposés (tous les modèles publics si vide)" },
+          items: { type: 'string' },
+          layout: {
+            if: 'parent.data?.enabled',
+            getItems: {
+              url: '/data-fair/api/v1/base-applications?size=1000&select=url,title',
+              itemsResults: 'data.results',
+              itemTitle: 'item.title',
+              itemKey: 'item.url'
+            },
+            cols: { md: 8 }
+          }
+        },
+        maxPerUser: {
+          type: 'integer',
+          title: 'Maximum number per user',
+          'x-i18n-title': { fr: 'Nombre maximum par utilisateur' },
+          default: 20,
+          minimum: 1,
+          layout: { if: 'parent.data?.enabled', cols: { md: 4 } }
+        }
+      }
+    },
     navigationColor: {
       $ref: 'https://github.com/data-fair/portals/common-defs#/$defs/color-background',
       title: 'Personal space navigation bar color',

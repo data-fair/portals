@@ -100,6 +100,19 @@
         </v-list-item>
       </li>
 
+      <li v-if="portalConfig.personal.userVisualisations?.enabled && !isPortalOwner">
+        <v-list-item
+          :prepend-icon="mdiChartBar"
+          :role="undefined"
+          to="/me/visualisations"
+          tabindex="0"
+        >
+          <v-list-item-title class="text-wrap">
+            {{ t('myVisualisations') }}
+          </v-list-item-title>
+        </v-list-item>
+      </li>
+
       <li v-if="portalConfig.reuses?.allowUserReuses && !isPortalOwner">
         <v-list-item
           :prepend-icon="mdiPageNext"
@@ -219,6 +232,7 @@
     manageNotifications: Manage My Notifications
     myAccount: My Account
     myReuses: My Reuses
+    myVisualisations: My visualisations
     newWindow: New window
     organizationManagement: Organization Management
     personalAccount: Personal Account
@@ -235,6 +249,7 @@
     manageNotifications: Gérer mes notifications
     myAccount: Mon compte
     myReuses: Mes réutilisations
+    myVisualisations: Mes visualisations
     newWindow: Nouvelle fenêtre
     organizationManagement: Gestion de l'organisation
     personalAccount: Compte personnel
@@ -244,7 +259,7 @@
 </i18n>
 
 <script setup lang="ts">
-import { mdiAccount, mdiBell, mdiAccountGroup, mdiCloudKey, mdiUpload, mdiCogTransferOutline, mdiPageNext, mdiWrench } from '@mdi/js'
+import { mdiAccount, mdiBell, mdiAccountGroup, mdiChartBar, mdiCloudKey, mdiUpload, mdiCogTransferOutline, mdiPageNext, mdiWrench } from '@mdi/js'
 import { useDisplay } from 'vuetify'
 
 const { t } = useI18n()

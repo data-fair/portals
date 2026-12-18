@@ -191,7 +191,12 @@ const getPublicationSite = (portal: Portal) => {
   }
   publicationSite.settings = {
     staging: !!portal.staging,
-    contributorDepartments: portal.contributorDepartments || []
+    contributorDepartments: portal.contributorDepartments || [],
+    // a portal without authentication has no users to create visualisations
+    userVisualisations: {
+      ...portal.config.personal?.userVisualisations,
+      enabled: !!portal.config.personal?.userVisualisations?.enabled && portal.config.authentication !== 'none'
+    }
   }
   return publicationSite
 }
