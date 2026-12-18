@@ -5,6 +5,8 @@ import slug from 'slugify'
 import { type SessionStateAuthenticated, assertAccountRole, httpError } from '@data-fair/lib-express'
 import eventsQueue, { type PushEvent } from '@data-fair/lib-node/events-queue.js'
 import { renderMarkdown } from '@data-fair/portals-shared-markdown'
+import { privateAxiosInstance as axios } from '@data-fair/lib-node/axios.js'
+import config from '#config'
 import mongo from '#mongo'
 import { assertOwnerPortals } from '../portals/service.ts'
 import { transferResourceImages } from '../images/service.ts'
@@ -115,7 +117,34 @@ export const patchReuse = async (
   return updatedReuse
 }
 
+const dataFairSecretHeaders = () => {
+  if (!config.privateDataFairUrl || !config.secretKeys.dataFair) {
+    throw httpError(500, 'config.privateDataFairUrl and config.secretKeys.dataFair are required to receive proposed visualisations')
+  }
+  return { 'x-secret-key': config.secretKeys.dataFair }
+}
+
+const deleteApplicationCopy = async (reuse: Reuse) => {
+  if (!reuse.applicationCopy) return
+  await axios.delete(`${config.privateDataFairUrl}/api/v1/applications/${reuse.applicationCopy.id}/site-copy`, { headers: dataFairSecretHeaders() })
+}
+
+// the portal keeps its own copy of the proposed visualisation: the author may change or delete theirs afterwards
+const copyProposedApplication = async (reuse: Reuse, portal: Portal): Promise<Reuse['applicationCopy']> => {
+  const source = reuse.config.application?.id
+  if (!source) return undefined
+  if (reuse.applicationCopy?.source === source) return reuse.applicationCopy
+  await deleteApplicationCopy(reuse)
+  const { data } = await axios.post(`${config.privateDataFairUrl}/api/v1/applications/${source}/site-copy`, {
+    site: `data-fair-portals:${portal._id}`,
+    owner: portal.owner,
+    submitter: { type: reuse.owner.type, id: reuse.owner.id }
+  }, { headers: dataFairSecretHeaders() })
+  return { id: data.id, source }
+}
+
 export const deleteReuse = async (reuse: Reuse) => {
+  await deleteApplicationCopy(reuse)
   await mongo.images.deleteMany({
     'owner.type': reuse.owner.type,
     'owner.id': reuse.owner.id,
@@ -226,10 +255,13 @@ export const submitReuse = async (reuse: Reuse, portalId: string, session: Sessi
     portalId
   }
 
+  const applicationCopy = await copyProposedApplication(validatedReuse, portal)
+
   // Update reuse with new owner, submitter, and add to requestedPortals
   const updatedReuse = await patchReuse(validatedReuse, {
     owner: portal.owner,
     submitter,
+    ...(applicationCopy ? { applicationCopy } : {}),
     requestedPortals: [...new Set([...validatedReuse.requestedPortals, portalId])]
   }, session, { skipOwnerRoleCheck: true, forceNewSlug: true })
 

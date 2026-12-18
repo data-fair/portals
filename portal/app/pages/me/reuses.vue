@@ -6,7 +6,7 @@
   <d-frame-wrapper
     :iframe-title="t('myReuses')"
     :adapter.prop="stateChangeAdapter"
-    :src="`/portals-manager/embed/reuses?portalId=${portal._id}`"
+    :src="`/portals-manager/embed/reuses?portalId=${portal._id}${portalConfig.personal.userVisualisations?.enabled ? '&userVisualisations=true' : ''}`"
     class="fill-height"
     resize="no"
     sync-path="/me/reuses/"
@@ -29,7 +29,7 @@ import createStateChangeAdapter from '@data-fair/frame/lib/vue-router/state-chan
 
 const { t } = useI18n()
 const { setBreadcrumbs } = useNavigationStore()
-const { portal } = usePortalStore()
+const { portal, portalConfig } = usePortalStore()
 
 // Handle navigation from the iframe to the parent app
 const stateChangeAdapter = createStateChangeAdapter(useRouter())

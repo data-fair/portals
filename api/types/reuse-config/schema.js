@@ -88,6 +88,32 @@ export default {
         }
       }
     },
+    application: {
+      type: 'object',
+      title: 'Visualisation',
+      description: 'A visualisation you created on this portal, shown on the page of the reuse once accepted.',
+      'x-i18n-description': {
+        fr: 'Une visualisation que vous avez créée sur ce portail, affichée sur la page de la réutilisation une fois acceptée.'
+      },
+      required: ['id'],
+      layout: {
+        if: 'context.isEmbed ? !!context.userVisualisations : !!data',
+        getItems: {
+          // eslint-disable-next-line no-template-curly-in-string
+          url: "/data-fair/api/v1/applications?${context.isEmbed ? 'originSite=' + encodeURIComponent('data-fair-portals:' + context.portalId) + '&' : ''}mine=true&select=id,title&size=20",
+          qSearchParam: 'q',
+          itemsResults: 'data.results',
+          itemTitle: 'item.title',
+          itemKey: 'item.id'
+        },
+        cols: { md: 4 }
+      },
+      additionalProperties: false,
+      properties: {
+        id: { type: 'string' },
+        title: { type: 'string' }
+      }
+    },
     datasets: {
       type: 'array',
       title: 'Datasets',

@@ -16,6 +16,7 @@
       v-else-if="reuseConfig && reuseFetch.data.value"
       :reuse-config="reuseConfig"
       :slug="slug"
+      :application-id="reuseFetch.data.value.applicationCopy?.id"
       :reuses-catalog-exists="reusesCatalogExists"
       :edit-href="reuseEditLink.visible.value ? reuseEditLink.href.value : undefined"
     />
@@ -51,7 +52,7 @@ providePageImageSrc('reuses', slug)
 
 type BreadcrumbItem = NonNullable<VBreadcrumbs['$props']['items']>[number]
 
-const reuseFetch = await useFetch<Pick<Reuse, '_id' | 'slug' | 'config' | 'updatedAt'>>(`/portal/api/reuses/${slug}`, { watch: false })
+const reuseFetch = await useFetch<Pick<Reuse, '_id' | 'slug' | 'config' | 'updatedAt' | 'applicationCopy'>>(`/portal/api/reuses/${slug}`, { watch: false })
 const reuseEditLink = useEditResourceLink('reuse', computed(() => reuseFetch.data.value))
 const reuseConfig = computed(() => reuseFetch.data.value?.config)
 

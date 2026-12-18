@@ -44,6 +44,17 @@ export default {
     requestedPortals: {
       type: 'array',
       items: { type: 'string' }
+    },
+    applicationCopy: {
+      type: 'object',
+      readOnly: true,
+      description: 'The copy of the proposed visualisation (config.application) that data-fair keeps in the account of the portal owner.',
+      additionalProperties: false,
+      required: ['id', 'source'],
+      properties: {
+        id: { type: 'string' },
+        source: { type: 'string' }
+      }
     }
   }
 }

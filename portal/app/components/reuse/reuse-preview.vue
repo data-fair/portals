@@ -52,6 +52,16 @@
     v-html="/*eslint-disable-line vue/no-v-html*/annotateLinks(reuseConfig._descriptionHtml)"
   />
 
+  <!-- Visualisation proposed with the reuse (the portal's own copy of it) -->
+  <d-frame-wrapper
+    v-if="applicationId"
+    :iframe-title="reuseConfig.title"
+    :src="`/data-fair/app/${applicationId}?d-frame=true&primary=${encodeURIComponent($vuetify.theme.current.colors.primary as string)}`"
+    class="mb-6"
+    aspect-ratio
+    sync-params
+  />
+
   <!-- Image -->
   <div
     v-if="(portalConfig.reuses.page.showImage ?? true) && reuseConfig.image"
@@ -132,9 +142,10 @@ import type { ImageRef } from '#api/types/image-ref/index.ts'
 import { mdiChevronLeft, mdiArrowTopRight, mdiPencil } from '@mdi/js'
 import { withQuery } from 'ufo'
 
-const { reuseConfig, slug, reusesCatalogExists, editHref } = defineProps<{
+const { reuseConfig, slug, reusesCatalogExists, editHref, applicationId } = defineProps<{
   reuseConfig: ReuseConfig
   slug: string
+  applicationId?: string
   reusesCatalogExists?: boolean
   editHref?: string
 }>()

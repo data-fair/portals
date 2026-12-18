@@ -365,6 +365,8 @@ const submittedReusesFetch = useFetch<{ results: Reuse[], count: number }>($apiP
 const submittedReuses = computed<Reuse[]>(() => submittedReusesFetch.data.value?.results || [])
 
 const portalId = useStringSearchParam('portalId')
+// the portal offers its users to create visualisations, one of them may be proposed with a reuse
+const userVisualisations = useStringSearchParam('userVisualisations')
 
 /** Id of the reuse currently being edited */
 const editingReuseId = ref<string | null>(null)
@@ -378,7 +380,7 @@ const vjsfOptions = computed<VjsfOptions>(() => ({
   density: 'compact',
   updateOn: 'blur',
   initialValidation: 'always',
-  context: { isEmbed: true },
+  context: { isEmbed: true, portalId: portalId.value, userVisualisations: userVisualisations.value === 'true' },
   pluginsOptions: {
     markdown: {
       cspNonce: $cspNonce,
