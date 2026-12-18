@@ -13,6 +13,7 @@ export const agentGuide = {
 - « Liste de jeux de données » shows the latest datasets (3 by default); « Catalogue de données » lists and searches them all.
 - Cards need their content and actions lists, even empty; tabs need an alignment.
 - Keep Mermaid diagrams narrow (top to bottom, short labels): wide ones are scaled down until unreadable.
+- Every image gets an alternative text giving the information it carries (on a chart, the message to remember), unless it is marked decorative; every iframe gets a title and every Mermaid diagram a text alternative.
 - Labels in sentence case.`,
   fr: `Édition d'une page d'un portail de données.
 
@@ -24,5 +25,6 @@ export const agentGuide = {
 - « Liste de jeux de données » montre les derniers jeux (3 par défaut) ; « Catalogue de données » les liste et permet de les chercher tous.
 - Les cartes demandent leurs listes de contenu et d'actions, même vides ; les onglets demandent un alignement.
 - Garder les diagrammes Mermaid étroits (de haut en bas, libellés courts) : un diagramme large est réduit jusqu'à devenir illisible.
+- Chaque image reçoit un texte alternatif qui donne l'information qu'elle porte (sur un graphique, le message à retenir), sauf si elle est marquée décorative ; chaque iframe reçoit un titre et chaque diagramme Mermaid une alternative textuelle.
 - Libellés en casse de phrase.`
 }
