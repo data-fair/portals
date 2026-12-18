@@ -10,9 +10,11 @@
       :class="{ 'ml-8': navBarConfig.align === 'left', 'nav-tabs': true }"
       show-arrows
     >
-      <template
+      <div
         v-for="{ link, i } of tabs"
         :key="i"
+        role="listitem"
+        class="d-flex"
       >
         <v-menu
           v-if="link.type === 'submenu' && hasVisibleEntries(link)"
@@ -78,7 +80,7 @@
             />
           </template>
         </v-tab>
-      </template>
+      </div>
     </v-tabs>
   </nav>
 </template>
@@ -130,6 +132,9 @@ function sanitizeTabsAria () {
   if (!root) return
   const tablist = root.querySelector('[role="tablist"]')
   if (tablist) tablist.removeAttribute('role')
+  // a list of page links (RGAA 9.3), each wrapped in a role="listitem"
+  const content = root.querySelector('.v-slide-group__content')
+  if (content && content.getAttribute('role') !== 'list') content.setAttribute('role', 'list')
   root.querySelectorAll('.v-tab').forEach((tab) => {
     if (tab.getAttribute('role') === 'tab') tab.removeAttribute('role')
     if (tab.hasAttribute('aria-selected')) tab.removeAttribute('aria-selected')

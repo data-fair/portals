@@ -61,11 +61,11 @@
         <v-list-item
           :prepend-icon="mdiBell"
           :role="undefined"
-          to="/me/notifications"
+          to="/me/manage-notifications"
           tabindex="0"
         >
           <v-list-item-title class="text-wrap">
-            {{ t('myNotifications') }}
+            {{ t('manageNotifications') }}
           </v-list-item-title>
         </v-list-item>
       </li>
@@ -216,8 +216,8 @@
     backToPortal: Back to portal
     backOffice: Go to Back Office
     contribute: Contribute
+    manageNotifications: Manage My Notifications
     myAccount: My Account
-    myNotifications: My Notifications
     myReuses: My Reuses
     newWindow: New window
     organizationManagement: Organization Management
@@ -232,8 +232,8 @@
     backToPortal: Retour au portail
     backOffice: Aller au Back-Office
     contribute: Contribuer
+    manageNotifications: Gérer mes notifications
     myAccount: Mon compte
-    myNotifications: Mes notifications
     myReuses: Mes réutilisations
     newWindow: Nouvelle fenêtre
     organizationManagement: Gestion de l'organisation

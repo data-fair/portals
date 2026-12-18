@@ -91,7 +91,7 @@ watch([datasetFetch.data, datasetsCatalogExists, parentDataset], () => {
 }, { immediate: true })
 
 usePageSeo({
-  title: () => datasetFetch.data.value?.title || t('dataset'),
+  title: () => `${datasetFetch.data.value?.title || t('dataset')} - ${t('table')}`,
   description: () => datasetFetch.data.value?.summary,
   ogImage: () => thumbnailUrl.value,
   noindex: true

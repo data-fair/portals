@@ -35,6 +35,7 @@
       <df-notification-queue
         v-else
         events-url="/events"
+        notifications-path="/me/notifications"
       />
 
       <div

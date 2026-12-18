@@ -2,17 +2,25 @@
   <div class="layout-skip-links">
     <nav
       :aria-label="t('quickAccess')"
-      class="bg-surface d-flex ga-4 pa-2 justify-center"
+      class="bg-surface pa-2"
     >
-      <a
-        v-for="target in targets"
-        :key="target.id"
-        :href="`#${target.id}`"
-        class="text-primary"
-        @click.prevent="skipTo(target.id)"
+      <ul
+        class="d-flex ga-4 justify-center pa-0 ma-0"
+        style="list-style: none"
       >
-        {{ t(target.labelKey) }}
-      </a>
+        <li
+          v-for="target in targets"
+          :key="target.id"
+        >
+          <a
+            :href="`#${target.id}`"
+            class="text-primary"
+            @click.prevent="skipTo(target.id)"
+          >
+            {{ t(target.labelKey) }}
+          </a>
+        </li>
+      </ul>
     </nav>
   </div>
 </template>

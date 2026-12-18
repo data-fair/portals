@@ -11,7 +11,7 @@
         />
         <error-not-found
           v-else
-          style="max-height: 300px"
+          class="default-illustration"
         />
       </template>
       <template v-else-if="statusCode === 401 || statusCode === 403">
@@ -24,7 +24,7 @@
         />
         <error-forbidden
           v-else
-          style="max-height: 300px"
+          class="default-illustration"
         />
       </template>
       <template v-else>
@@ -37,7 +37,7 @@
         />
         <error-server
           v-else
-          style="max-height: 300px"
+          class="default-illustration"
         />
       </template>
       <component
@@ -122,3 +122,11 @@ const getErrorImageSrc = (type: 'notFound' | 'forbidden' | 'fallback') => {
   return getPortalImageSrc(image, false)
 }
 </script>
+
+<style scoped>
+.default-illustration {
+  max-width: 100%;
+  height: auto;
+  max-height: 300px;
+}
+</style>

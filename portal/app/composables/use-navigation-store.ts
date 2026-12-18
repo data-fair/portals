@@ -72,10 +72,13 @@ const createNavigationStore = (options: NavigationStoreOptions) => {
     for (const el of document.querySelectorAll<HTMLElement>('.page-title--anchored')) {
       const top = el.getBoundingClientRect().top + window.scrollY
       const shown = top - collapsed - anchorGap < Math.max(appBarScrollThreshold, window.scrollY)
-      el.style.setProperty('--toc-scroll-offset', `${(shown ? full : collapsed) + anchorGap}px`)
+      // the root scroll-padding-top already keeps a full app bar above: the margin is what remains (negative once the bar collapses)
+      el.style.setProperty('--toc-scroll-offset', `${(shown ? full : collapsed) + anchorGap - full}px`)
     }
   }
   if (import.meta.client) {
+    // keyboard focus scrolls keep the focused element below the app bar, which shows fully again on Shift+Tab (WCAG 2.4.11)
+    watchEffect(() => { document.documentElement.style.scrollPaddingTop = `${appBarHeights.value.full}px` })
     window.addEventListener('scroll', updateAnchorMargins, { passive: true })
     onScopeDispose(() => window.removeEventListener('scroll', updateAnchorMargins))
     useNuxtApp().hook('page:finish', updateAnchorMargins)
