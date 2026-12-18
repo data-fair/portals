@@ -7,7 +7,7 @@
   >
     <action-btn
       v-if="showAction('fullscreen')"
-      :to="{ path: `/applications/${application.slug}/full`, query: $route.query }"
+      :to="{ path: `/applications/${application.slug}/full`, query: { ...$route.query, ...parentPageQuery } }"
       :action-style="actionStyle"
       :icon="mdiFullscreen"
       :resource-title="application.title"
@@ -70,6 +70,7 @@ const { application, actions = [] } = defineProps<{
 
 const { t } = useI18n()
 const { preview } = usePortalStore()
+const { parentPageQuery } = useNavigationStore()
 
 const showAction = (action: ApplicationAction) => actions.includes(action)
 

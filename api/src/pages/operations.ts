@@ -106,3 +106,17 @@ export const pagePath = (page: Page): string => {
     default: return standardPaths[page.type] ?? '/'
   }
 }
+
+export const metadataSlug = (type: Page['type'], config?: PageConfig) => {
+  if (type === 'generic') return config?.genericMetadata?.slug
+  if (type === 'news') return config?.newsMetadata?.slug
+  if (type === 'event') return config?.eventMetadata?.slug
+}
+
+/** The previous slugs of a page whose published config changes, undefined when its slug stays */
+export const nextPreviousSlugs = (page: Pick<Page, 'type' | 'config' | 'previousSlugs'>, newConfig: PageConfig): string[] | undefined => {
+  const oldSlug = metadataSlug(page.type, page.config)
+  const newSlug = metadataSlug(page.type, newConfig)
+  if (!oldSlug || !newSlug || oldSlug === newSlug) return
+  return [...new Set([...(page.previousSlugs ?? []), oldSlug])].filter(s => s !== newSlug)
+}

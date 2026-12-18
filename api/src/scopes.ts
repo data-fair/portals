@@ -83,6 +83,7 @@ export const scopedOperations = {
   listPages: { method: 'get', path: '/pages', family: 'pages', tier: 'read' },
   createPage: { method: 'post', path: '/pages', family: 'pages', tier: 'write', bodyTiers: { portals: 'admin' } },
   getPage: { method: 'get', path: '/pages/{id}', family: 'pages', tier: 'read' },
+  getPageMenus: { method: 'get', path: '/pages/{id}/menus', family: 'pages', tier: 'read' },
   updatePage: { method: 'patch', path: '/pages/{id}', family: 'pages', tier: 'write', bodyTiers: { portals: 'admin', requestedPortals: 'admin', owner: 'admin' } },
   deletePage: { method: 'delete', path: '/pages/{id}', family: 'pages', tier: 'admin' },
   publishPageDraft: { method: 'post', path: '/pages/{id}/draft', family: 'pages', tier: 'admin' },

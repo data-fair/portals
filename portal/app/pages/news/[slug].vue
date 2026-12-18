@@ -44,7 +44,6 @@ const slug = route.params.slug as string
 
 const { t } = useI18n()
 const { portalConfig } = usePortalStore()
-const { setBreadcrumbs, setShowBreadcrumbs } = useNavigationStore()
 const getPageImageSrc = providePageImageSrc('news', slug)
 
 const standardPagesFetch = await useFetch<Record<string, boolean>>('/portal/api/pages/standard-exists', { watch: false })
@@ -60,13 +59,12 @@ const errorTitle = computed(() => {
   return t('newsError')
 })
 
-watch([() => pageConfigFetch.data.value, newsCatalogExists], ([pageConfig]) => {
+await useContentPageLocation(pageConfigFetch.data, () => pageConfigFetch.data.value?.newsMetadata?.slug && `/news/${pageConfigFetch.data.value.newsMetadata.slug}`, (pageConfig) => {
   const items: (LinkItem | BreadcrumbItem)[] = []
-  if (newsCatalogExists.value) { items.push({ type: 'standard', subtype: 'news-catalog' }) }
+  if (newsCatalogExists.value) items.push({ type: 'standard', subtype: 'news-catalog' })
   items.push({ title: pageConfig?.title || t('news') })
-  setBreadcrumbs(items)
-  setShowBreadcrumbs(pageConfig?.showBreadcrumbs)
-}, { immediate: true })
+  return items
+})
 
 usePageSeo({
   title: () => (pageConfigFetch.data.value?.title || t('news')) + ' - ' + portalConfig.value.title,

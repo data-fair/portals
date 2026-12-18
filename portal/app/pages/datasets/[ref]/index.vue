@@ -362,20 +362,11 @@
       </template>
 
       <!-- Back to datasets link -->
-      <v-row
-        v-if="datasetsCatalogExists"
-        class="my-4 justify-center"
-      >
-        <nav-link
-          :link="{
-            type: 'standard',
-            subtype: 'datasets',
-            title: t('backToDatasets'),
-            icon: { custom: mdiChevronLeft }
-          }"
-          :config="portalConfig.navLinksConfig"
-        />
-      </v-row>
+      <nav-return
+        :catalog-exists="datasetsCatalogExists"
+        :catalog-title="t('backToDatasets')"
+        catalog="datasets"
+      />
     </template>
   </layout-page>
 </template>
@@ -424,7 +415,7 @@ import type { Reuse } from '#api/types/reuse/index.js'
 import type { HeadingTag } from '#api/types/page-elements/index.ts'
 import type { LinkItem } from '#api/types/portal'
 import type { VBreadcrumbs } from 'vuetify/components'
-import { mdiOpenInNew, mdiChevronLeft } from '@mdi/js'
+import { mdiOpenInNew } from '@mdi/js'
 import { withQuery } from 'ufo'
 
 type BreadcrumbItem = NonNullable<VBreadcrumbs['$props']['items']>[number]

@@ -11,13 +11,13 @@
       show-arrows
     >
       <div
-        v-for="(link, i) of navigation"
+        v-for="{ link, i } of tabs"
         :key="i"
         role="listitem"
         class="d-flex"
       >
         <v-menu
-          v-if="link?.type === 'submenu' && link.children.length"
+          v-if="link.type === 'submenu' && hasVisibleEntries(link)"
           content-class="rounded-t-0"
           @update:model-value="(open) => onMenuToggle(i, open)"
         >
@@ -49,6 +49,7 @@
           </template>
           <nav-tabs-menu-item
             :children="link.children"
+            :header-page="link.headerPage"
             :list-id="`nav-submenu-${i}`"
             :list-label="link.title"
             @keydown="(e: KeyboardEvent) => onMenuKeydown(i, e)"
@@ -96,7 +97,7 @@
 <script setup lang="ts">
 import type { MenuItem, NavBar } from '#api/types/portal'
 import { mdiChevronDown } from '@mdi/js'
-import { findActiveMenuIndex } from '../../utils/nav-active'
+import { findActiveMenuIndex, hasVisibleEntries } from '../../utils/nav-active'
 
 const { navigation } = defineProps<{
   navigation: MenuItem[]
@@ -105,8 +106,11 @@ const { navigation } = defineProps<{
 
 const route = useRoute()
 const { locale, t } = useI18n()
-const { isExternalLink, resolveLink, resolveLinkTitle, activePageGroupRootPath, linkRel } = useNavigationStore()
+const { isExternalLink, resolveLink, resolveLinkTitle, activePageGroupRootPath, activePageGroupId, linkRel } = useNavigationStore()
 const { preview } = usePortalStore()
+
+// a tab keeps the index of its menu entry, the one findActiveMenuIndex gives
+const tabs = computed(() => navigation.map((link, i) => ({ link, i })).filter(({ link }) => !link.hidden))
 
 const navRootRef = ref<HTMLElement>()
 
@@ -197,7 +201,7 @@ onUnmounted(() => {
 })
 
 /** Get the active tab index based on the current route (and the current page's group) */
-const computedActiveTab = computed(() => findActiveMenuIndex(navigation, route.path, activePageGroupRootPath.value))
+const computedActiveTab = computed(() => findActiveMenuIndex(navigation, route.path, activePageGroupRootPath.value, activePageGroupId.value))
 
 /** Writable model for v-model */
 const modelTab = ref<number | undefined>(computedActiveTab.value)
