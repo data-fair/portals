@@ -7,7 +7,7 @@
     :icon="actionStyle === 'icon' ? icon : undefined"
     :prepend-icon="actionStyle === 'full' ? icon : undefined"
     :title="tooltip || text"
-    :aria-label="resourceTitle ? resourceTitle + ' - ' + (tooltip || text) : (tooltip || text)"
+    :aria-label="ariaLabel"
     :text="actionStyle !== 'icon' ? text : undefined"
     :density="actionStyle === 'icon' ? 'comfortable' : undefined"
     :size="actionStyle !== 'icon' ? 'small' : undefined"
@@ -22,7 +22,7 @@
 import type { RouteLocationRaw } from 'vue-router'
 import type { DatasetCard } from '#api/types/portal/index.js'
 
-const { actionStyle = 'full' } = defineProps<{
+const { actionStyle = 'full', resourceTitle, text, tooltip } = defineProps<{
   /** Button destination */
   to?: RouteLocationRaw
   /** Button style */
@@ -39,4 +39,9 @@ const { actionStyle = 'full' } = defineProps<{
   block?: boolean
 }>()
 
+// the accessible name starts with the visible text when there is one (RGAA 6.1 / WCAG 2.5.3 label in name)
+const ariaLabel = computed(() => {
+  const label = actionStyle === 'icon' ? (tooltip || text) : text
+  return resourceTitle ? `${label} - ${resourceTitle}` : label
+})
 </script>

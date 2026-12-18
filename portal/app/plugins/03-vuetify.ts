@@ -80,7 +80,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       prefersDark = hints.value?.prefersColorScheme === 'dark'
     } else {
       prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false
-      prefersHC = window.matchMedia?.('(forced-colors: active)').matches ?? false
+      prefersHC = window.matchMedia?.('(forced-colors: active), (prefers-contrast: more)').matches ?? false
     }
 
     if (portalConfig.theme.hcDark && prefersDark && prefersHC) return 'hc-dark'
