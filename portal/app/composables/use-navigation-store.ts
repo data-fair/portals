@@ -72,6 +72,8 @@ const createNavigationStore = (options: NavigationStoreOptions) => {
     }
   }
   if (import.meta.client) {
+    // keyboard focus scrolls keep the focused element below the app bar, which shows fully again on Shift+Tab (WCAG 2.4.11)
+    watchEffect(() => { document.documentElement.style.scrollPaddingTop = `${appBarHeights.value.full}px` })
     window.addEventListener('scroll', updateAnchorMargins, { passive: true })
     onScopeDispose(() => window.removeEventListener('scroll', updateAnchorMargins))
     useNuxtApp().hook('page:finish', updateAnchorMargins)
