@@ -109,7 +109,56 @@ test.describe('portal rendering', () => {
     }))
     expect(imgWidth).toBeLessThanOrEqual(colWidth)
     expect(imgWidth / imgHeight).toBeCloseTo(1032 / 807, 1)
-    await expect(page.getByText('Caption')).toBeVisible()
+    // the legend is the figure's caption (RGAA 1.9)
+    await expect(page.getByRole('figure', { name: 'Caption' }).getByText('Caption')).toBeVisible()
+  })
+
+  test('should enlarge a zoomable image from the keyboard', async ({ page, goToPortal }) => {
+    const portal = (await user1.post('/api/portals', {
+      config: { title: 'Zoom Portal', menu: { children: [] } }
+    })).data
+    const url = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="teal"/></svg>')
+    await user1.post('/api/pages', {
+      type: 'generic',
+      config: {
+        title: 'Zoom',
+        genericMetadata: { slug: 'zoom' },
+        elements: [{ type: 'image', url, height: 200, title: 'Screenshot', zoomable: true }]
+      },
+      portals: [portal._id],
+      owner: portal.owner
+    })
+
+    await goToPortal(portal._id, '/pages/zoom')
+    const zoom = page.getByRole('button', { name: "Agrandir l'image : Screenshot" })
+    const dialog = page.getByRole('dialog', { name: 'Screenshot' })
+    // the button does nothing until the page is hydrated
+    await expect(async () => {
+      await zoom.press('Enter')
+      await expect(dialog).toBeVisible({ timeout: 1000 })
+    }).toPass({ timeout: 15_000 })
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(zoom).toBeFocused()
+  })
+
+  test('should link the contact phone and mark the required fields', async ({ page, goToPortal }) => {
+    const portal = (await user1.post('/api/portals', {
+      config: { title: 'Contact Portal', menu: { children: [] }, contactInformations: { phone: '+33 2 97 26 22 41' } }
+    })).data
+    await user1.post('/api/pages', {
+      type: 'contact',
+      config: { title: 'Contact', elements: [{ type: 'contact', showInfo: true }] },
+      portals: [portal._id],
+      owner: portal.owner
+    })
+
+    await goToPortal(portal._id, '/contact')
+    // spaces are not allowed in a tel: URL (W3C validator, RGAA 8.2)
+    await expect(page.locator('a[href^="tel:"]')).toHaveAttribute('href', 'tel:+33297262241', { timeout: 10_000 })
+    for (const label of ['Email', 'Sujet', 'Message']) {
+      await expect(page.getByRole('textbox', { name: label })).toHaveAttribute('aria-required', 'true')
+    }
   })
 
   test('should justify a text block', async ({ page, goToPortal }) => {

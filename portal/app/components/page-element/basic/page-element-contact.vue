@@ -19,6 +19,7 @@
               v-model="message.from"
               :label="t('email')"
               :rules="[rules.required(), rules.email()]"
+              aria-required="true"
               type="email"
               autocomplete="email"
             />
@@ -36,6 +37,7 @@
                   :label="field.label"
                   :rules="field.required ? [rules.required()] : []"
                   :clearable="!field.required"
+                  :aria-required="field.required ? 'true' : undefined"
                 />
 
                 <!-- Select field -->
@@ -45,6 +47,7 @@
                   :label="field.label"
                   :items="field.options || []"
                   :rules="field.required ? [rules.required(), ...(field.multiple ? [rules.minLength(1)] : [])] : []"
+                  :aria-required="field.required ? 'true' : undefined"
                   :multiple="field.multiple"
                   :clearable="!field.required"
                 />
@@ -58,6 +61,7 @@
                   :loading="datasetsFetch?.status.value === 'pending'"
                   :rules="field.required ? [rules.required()] : []"
                   :clearable="!field.required"
+                  :aria-required="field.required ? 'true' : undefined"
                   item-title="title"
                   item-value="id"
                 />
@@ -71,6 +75,7 @@
                   :loading="applicationsFetch?.status.value === 'pending'"
                   :rules="field.required ? [rules.required()] : []"
                   :clearable="!field.required"
+                  :aria-required="field.required ? 'true' : undefined"
                   item-title="title"
                   item-value="id"
                 />
@@ -83,6 +88,7 @@
               v-model="message.subject"
               :label="t('subject')"
               :rules="subjectRules"
+              :aria-required="element.defaultFields?.requiredSubject !== false ? 'true' : undefined"
               :counter="150"
             />
             <v-textarea
@@ -90,6 +96,7 @@
               v-model="message.text"
               :label="t('message')"
               :rules="messageRules"
+              :aria-required="element.defaultFields?.requiredMessage !== false ? 'true' : undefined"
               :counter="msgMaxLength > 0 ? msgMaxLength : undefined"
             />
 
@@ -145,7 +152,7 @@
                 v-if="portalConfig.contactInformations.phone"
                 :prepend-icon="mdiPhone"
                 :aria-label="t('phoneAriaLabel', { value: portalConfig.contactInformations.phoneLabel || portalConfig.contactInformations.phone })"
-                :href="`tel:${portalConfig.contactInformations.phone}`"
+                :href="`tel:${portalConfig.contactInformations.phone.replace(/\s/g, '')}`"
               >
                 {{ portalConfig.contactInformations.phoneLabel || portalConfig.contactInformations.phone }}
               </v-list-item>

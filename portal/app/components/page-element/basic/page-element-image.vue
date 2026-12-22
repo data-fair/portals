@@ -8,11 +8,11 @@
         - Otherwise: Informative. Uses 'element.title' as the alternative text.
       3. Linked Images: Functional content. 'isPresentation' is incompatible here as links
         must have an accessible name.
-      4. Zoomed/Interactive Images: Primarily for mouse users. However, for A11y safety,
-        the presentation attributes are mirrored to ensure consistency across devices
-        and prevent screen readers from announcing "ghost" interactive elements.
+      4. Zoomable Images: a button named after the image opens the enlarged image in a dialog.
+      5. Legend: the image and its legend are grouped in <figure> / <figcaption>.
   -->
-  <div
+  <component
+    :is="element.legend ? 'figure' : 'div'"
     v-if="src"
     :class="[
       'd-flex flex-column',
@@ -58,43 +58,65 @@
         :fetchpriority="element.fetchPriority ? 'high' : undefined"
       >
     </NuxtLink>
+    <v-dialog
+      v-else-if="element.zoomable && zoomedSrc"
+      v-model="zoomed"
+      :aria-label="element.title || t('enlargedImage')"
+      width="auto"
+    >
+      <template #activator="{ props: activatorProps }">
+        <button
+          v-bind="activatorProps"
+          :aria-label="element.title ? t('zoomInTitle', { title: element.title }) : t('zoomIn')"
+          :class="['zoom-btn d-flex justify-center', (element.cover || element.banner) && 'w-100']"
+          type="button"
+        >
+          <img
+            ref="img"
+            :alt="element.title"
+            :style="imgStyle"
+            :class="frameClass"
+            :src="src"
+            :fetchpriority="element.fetchPriority ? 'high' : undefined"
+          >
+        </button>
+      </template>
+      <img
+        :alt="element.title"
+        :src="zoomedSrc"
+        class="zoom-overlay-img"
+        @click="zoomed = false"
+      >
+    </v-dialog>
     <img
       v-else
       ref="img"
       :alt="!element.isPresentation ? element.title : ''"
-      :style="imgStyle + ((element.zoomable && zoomedSrc) ? 'cursor:zoom-in;' : '')"
+      :style="imgStyle"
       :class="frameClass"
       :src="src"
       :fetchpriority="element.fetchPriority ? 'high' : undefined"
-      @click="element.zoomable ? zoomed = true : undefined"
     >
-    <div
+    <figcaption
       v-if="element.legend"
       class="text-center text-body-small font-italic mt-2"
     >
       {{ element.legend }}
-    </div>
-  </div>
-  <v-overlay
-    v-if="element.zoomable && zoomedSrc"
-    :model-value="zoomed"
-    class="align-center justify-center"
-    style="cursor:zoom-out"
-    @click="zoomed = false"
-  >
-    <img
-      :alt="!element.isPresentation ? element.title : ''"
-      :src="zoomedSrc"
-      class="zoom-overlay-img"
-    >
-  </v-overlay>
+    </figcaption>
+  </component>
 </template>
 
 <i18n lang="yaml">
   en:
     newWindow: New window
+    zoomIn: Enlarge the image
+    zoomInTitle: 'Enlarge the image: {title}'
+    enlargedImage: Enlarged image
   fr:
     newWindow: Nouvelle fenêtre
+    zoomIn: Agrandir l'image
+    zoomInTitle: "Agrandir l'image : {title}"
+    enlargedImage: Image agrandie
 </i18n>
 
 <script setup lang="ts">
@@ -186,12 +208,23 @@ const altLinkTitle = computed(() => {
   margin-left: calc(50% - 50vw);
 }
 
+figure {
+  margin: 0;
+}
+
+.zoom-btn {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: zoom-in;
+}
+
 /* The zoomed image renders at its natural size: without these constraints,
-   an image wider than the window overflows the flex-centered overlay and
-   gets clipped on both sides. */
+   an image wider than the window overflows the dialog and gets clipped. */
 .zoom-overlay-img {
-  max-width: 95vw;
-  max-height: 95vh;
+  max-width: calc(100vw - 48px);
+  max-height: calc(100vh - 48px);
   object-fit: contain;
+  cursor: zoom-out;
 }
 </style>

@@ -72,6 +72,11 @@ test.describe('content page table of contents', () => {
       await toc.locator('.v-list-item', { hasText: 'Paramètres avancés' }).click()
       return page.evaluate(() => location.hash)
     }, { timeout: 15_000 }).toBe('#parametres-avances')
+
+    // the transparent drawer of the table of contents must not catch the clicks on the scroll to top button
+    await page.mouse.wheel(0, 5000)
+    await page.getByRole('button', { name: 'Remonter au début de la page' }).click()
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
   })
 
   // The header and navigation bar are a single app bar (header + extension), not two
