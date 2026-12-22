@@ -38,7 +38,6 @@ const loadPortalPages = async (portal: RequestPortal) => {
       slug: metadata.slug,
       title: config.title,
       group: group ? { _id: group._id, slug: group.slug, title: group.title } : undefined,
-      groupRootPage: group?.rootPage,
       date: config.newsMetadata?.date ?? config.eventMetadata?.startDate ?? page.createdAt
     })
   }

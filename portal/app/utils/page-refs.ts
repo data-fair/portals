@@ -7,7 +7,6 @@ export type PortalPageEntry = {
   slug: string
   title: string
   group?: { _id: string, slug: string, title: string }
-  groupRootPage?: string
   date?: string
 }
 
