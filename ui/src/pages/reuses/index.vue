@@ -21,6 +21,23 @@
       </v-col>
     </v-row>
 
+    <!-- List fetch failed -->
+    <df-layout-fetch-error
+      v-else-if="reusesFetch.error.value"
+      :error="reusesFetch.error.value"
+    >
+      <template #actions>
+        <v-btn
+          :prepend-icon="mdiRefresh"
+          color="primary"
+          variant="flat"
+          @click="reusesFetch.refresh()"
+        >
+          {{ t('retry') }}
+        </v-btn>
+      </template>
+    </df-layout-fetch-error>
+
     <!-- No reuses, or none matching the filters -->
     <df-layout-empty-state
       v-else-if="!displayReuses.length"
@@ -63,21 +80,25 @@
 
 <i18n lang="yaml">
   en:
+    retry: Retry
     createReuse: Create a new reuse
     noReusesCreated: You haven't created any reuses yet.
     noReusesDisplayed: No results match the search criteria.
+    reuses: Reuses
     reusesDisplayed: No reuses | {displayed}/{count} reuse displayed | {displayed}/{count} reuses displayed
 
   fr:
+    retry: Réessayer
     createReuse: Créer une nouvelle réutilisation
     noReusesCreated: Vous n'avez pas encore créé de réutilisation.
     noReusesDisplayed: Aucun résultat ne correspond aux critères de recherche.
+    reuses: Réutilisations
     reusesDisplayed: Aucune réutilisation | {displayed}/{count} réutilisation affichée | {displayed}/{count} réutilisations affichées
 
 </i18n>
 
 <script setup lang="ts">
-import { mdiPageNext } from '@mdi/js'
+import { mdiPageNext, mdiRefresh } from '@mdi/js'
 import type { ReusesGetRes, ReusesFacets } from '#api/doc/reuses/get-res'
 
 const showAll = useBooleanSearchParam('showAll')
@@ -99,7 +120,7 @@ const reusesParams = computed(() => {
   return params
 })
 
-const reusesFetch = useFetch<ReusesGetRes>($apiPath + '/reuses', { query: reusesParams })
+const reusesFetch = useFetch<ReusesGetRes>($apiPath + '/reuses', { query: reusesParams, notifError: false })
 const facets = computed<ReusesFacets>(() => reusesFetch.data.value?.facets ?? { portals: {}, requestedPortals: {} })
 const isFiltered = computed(() => !!search.value || portals.value.length > 0 || requestedPortals.value.length > 0)
 const displayReuses = computed(() => {
@@ -111,7 +132,7 @@ const displayReuses = computed(() => {
 watch(
   [() => reusesFetch.data.value?.count, () => displayReuses.value.length],
   ([count, displayed]) => {
-    setBreadcrumbs([{ text: t('reusesDisplayed', { count: count ?? 0, displayed }) }])
+    setBreadcrumbs([{ text: count === undefined ? t('reuses') : t('reusesDisplayed', { count, displayed }) }])
   },
   { immediate: true }
 )

@@ -13,6 +13,17 @@ test.describe('portals UI', () => {
     await expect(page.getByText('Vous n\'avez pas encore créé de portail')).toBeVisible({ timeout: 10_000 })
   })
 
+  test('a failed list fetch shows the error, never the empty state, and can be retried', async ({ page, goToWithAuth }) => {
+    await page.route('**/portals-manager/api/portals?*', route => route.fulfill({ status: 500, contentType: 'text/plain', body: 'list broken' }))
+    await goToWithAuth('/portals-manager/portals', 'test_portals_admin')
+    await expect(page.getByText('list broken')).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByText('Vous n\'avez pas encore créé de portail')).toHaveCount(0)
+
+    await page.unroute('**/portals-manager/api/portals?*')
+    await page.getByRole('button', { name: 'Réessayer' }).click()
+    await expect(page.getByText('Vous n\'avez pas encore créé de portail')).toBeVisible()
+  })
+
   test('should display portals list', { tag: '@smoke' }, async ({ page, goToWithAuth }) => {
     // Create a portal via API
     await user1.post('/api/portals', { config: { title: 'Test Portal E2E', menu: { children: [] } } })

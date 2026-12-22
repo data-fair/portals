@@ -21,6 +21,23 @@
       </v-col>
     </v-row>
 
+    <!-- List fetch failed -->
+    <df-layout-fetch-error
+      v-else-if="pagesFetch.error.value"
+      :error="pagesFetch.error.value"
+    >
+      <template #actions>
+        <v-btn
+          :prepend-icon="mdiRefresh"
+          color="primary"
+          variant="flat"
+          @click="pagesFetch.refresh()"
+        >
+          {{ t('retry') }}
+        </v-btn>
+      </template>
+    </df-layout-fetch-error>
+
     <!-- No pages, or none matching the filters -->
     <df-layout-empty-state
       v-else-if="!displayPages.length"
@@ -69,6 +86,7 @@
 
 <i18n lang="yaml">
   en:
+    retry: Retry
     pages: Pages
     groupTitle:
       standard: Standard pages
@@ -81,6 +99,7 @@
     pagesDisplayed: No pages | {displayed}/{count} page displayed | {displayed}/{count} pages displayed
 
   fr:
+    retry: Réessayer
     pages: Pages
     groupTitle:
       standard: Pages standard
@@ -95,7 +114,7 @@
 </i18n>
 
 <script setup lang="ts">
-import { mdiViewDashboardEdit } from '@mdi/js'
+import { mdiRefresh, mdiViewDashboardEdit } from '@mdi/js'
 import { useAgentState } from '@data-fair/lib-vue-agents'
 import { PAGES_LIST_GUIDANCE } from '~/utils/agent-editor-guidance'
 import type { Page } from '#api/types/page'
@@ -137,7 +156,7 @@ const pagesParams = computed(() => {
   if (showAll.value) params.showAll = 'true'
   return params
 })
-const pagesFetch = useFetch<PagesGetRes>($apiPath + '/pages', { query: pagesParams })
+const pagesFetch = useFetch<PagesGetRes>($apiPath + '/pages', { query: pagesParams, notifError: false })
 const facets = computed<PagesFacets>(() => pagesFetch.data.value?.facets ?? { types: {}, groups: {} })
 
 const displayPages = computed(() => {
@@ -174,7 +193,7 @@ const getPageGroupId = (page: Page) => {
 watch(
   [() => pagesFetch.data.value?.count, () => displayPages.value.length],
   ([count, displayed]) => {
-    setBreadcrumbs([{ text: t('pagesDisplayed', { count: count ?? 0, displayed }) }])
+    setBreadcrumbs([{ text: count === undefined ? t('pages') : t('pagesDisplayed', { count, displayed }) }])
   },
   { immediate: true }
 )
