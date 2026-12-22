@@ -6,6 +6,13 @@
       :title="applicationFetch.error.value.statusCode === 404 ? t('notFound') : t('error')"
     />
 
+    <!-- An application of the portal owner has its own page, without the provenance banner -->
+    <page-error
+      v-else-if="application && !application.originSite"
+      :status-code="404"
+      :title="t('notFound')"
+    />
+
     <template v-else-if="application">
       <page-element-title
         :element="{
@@ -55,7 +62,7 @@ const { t } = useI18n()
 const route = useRoute()
 const { portal, portalConfig } = usePortalStore()
 
-const applicationFetch = await useLocalFetch<{ title: string, summary?: string }>(`/data-fair/api/v1/applications/${route.params.id}`)
+const applicationFetch = await useLocalFetch<{ title: string, summary?: string, originSite?: string }>(`/data-fair/api/v1/applications/${route.params.id}`)
 const application = computed(() => applicationFetch.data.value)
 
 usePageSeo({

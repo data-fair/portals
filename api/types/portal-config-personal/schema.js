@@ -49,9 +49,10 @@ export default {
           layout: {
             if: 'parent.data?.enabled',
             getItems: {
-              url: '/data-fair/api/v1/base-applications?size=1000&select=url,title',
+              url: '/data-fair/api/v1/base-applications?size=1000&select=url,title,version',
               itemsResults: 'data.results',
-              itemTitle: 'item.title',
+              // a model is offered version by version
+              itemTitle: 'item.version ? item.title + " (" + item.version + ")" : item.title',
               itemKey: 'item.url'
             },
             cols: { md: 8 }

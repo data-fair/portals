@@ -31,6 +31,7 @@
                 v-if="reuse?.config"
                 :reuse-config="reuse.config"
                 :slug="reuse.slug"
+                :application-id="reuse.applicationCopy?.id"
               />
             </v-tabs-window-item>
 
@@ -42,6 +43,7 @@
                 v-if="reuse?.draftConfig"
                 :reuse-config="reuse.draftConfig"
                 :slug="reuse.slug"
+                :application-id="reuse.applicationCopy?.id"
               />
             </v-tabs-window-item>
 

@@ -43,6 +43,13 @@ export const createReuse = async (reuse: Reuse) => {
   await mongo.reuses.insertOne(reuse)
 }
 
+const dataFairSecretHeaders = () => {
+  if (!config.privateDataFairUrl || !config.secretKeys.dataFair) {
+    throw httpError(500, 'config.privateDataFairUrl and config.secretKeys.dataFair are required to receive proposed visualisations')
+  }
+  return { 'x-secret-key': config.secretKeys.dataFair }
+}
+
 export const patchReuse = async (
   reuse: Reuse,
   patch: Partial<Reuse>,
@@ -96,6 +103,12 @@ export const patchReuse = async (
   const addedPortals = patch.portals ? patch.portals.filter(portalId => !reuse.portals.includes(portalId)) : []
   const removedPortals = patch.portals ? reuse.portals.filter(portalId => !patch.portals!.includes(portalId)) : []
 
+  // the copy of a proposed visualisation opens to the public with the first publication of its reuse, and closes with the last
+  if (updatedReuse.applicationCopy && !!reuse.portals.length !== !!updatedReuse.portals.length) {
+    await axios.patch(`${config.privateDataFairUrl}/api/v1/applications/${updatedReuse.applicationCopy.id}/site-copy`,
+      { public: !!updatedReuse.portals.length }, { headers: dataFairSecretHeaders() })
+  }
+
   await mongo.reuses.updateOne({ _id: reuse._id }, { $set: fullPatch })
   await cleanUnusedImages(updatedReuse)
 
@@ -115,13 +128,6 @@ export const patchReuse = async (
   }
 
   return updatedReuse
-}
-
-const dataFairSecretHeaders = () => {
-  if (!config.privateDataFairUrl || !config.secretKeys.dataFair) {
-    throw httpError(500, 'config.privateDataFairUrl and config.secretKeys.dataFair are required to receive proposed visualisations')
-  }
-  return { 'x-secret-key': config.secretKeys.dataFair }
 }
 
 const deleteApplicationCopy = async (reuse: Reuse) => {
