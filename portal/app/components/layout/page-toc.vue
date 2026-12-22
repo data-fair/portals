@@ -12,9 +12,10 @@
         floating
       />
 
+      <!-- the transparent drawer spans the whole height: let clicks through to the buttons fixed beneath it (scroll to top) -->
       <v-navigation-drawer
         :aria-label="t('tableOfContents')"
-        :style="{ top: `${appBarBottom}px` }"
+        :style="{ top: `${appBarBottom}px`, pointerEvents: 'none' }"
         color="transparent"
         location="right"
         permanent
@@ -23,6 +24,7 @@
         <v-sheet
           color="background"
           class="rounded-bs-md"
+          style="pointer-events: auto"
         >
           <toc-list
             :sections="sections"
