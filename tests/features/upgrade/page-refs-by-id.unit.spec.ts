@@ -1,6 +1,6 @@
 import { test } from '@playwright/test'
 import assert from 'node:assert/strict'
-import { fillPageRefIds, rootPagesAsHeaderPages, pageIdsIndex } from '../../../upgrade/2.38.0/page-refs-by-id.ts'
+import { fillPageRefIds, rootPagesAsHeaderPages, pageIdsIndex } from '../../../upgrade/2.39.0/page-refs-by-id.ts'
 
 const ids: Record<string, string> = { 'generic:about': 'p1', 'news:launch': 'p2', 'generic:water': 'p3', 'generic:indicators': 'p4' }
 const resolve = ({ type, slug }: { type: string, slug: string }) => ids[`${type}:${slug}`]
