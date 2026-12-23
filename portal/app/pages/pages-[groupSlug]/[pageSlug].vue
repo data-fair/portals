@@ -14,31 +14,28 @@
 </template>
 
 <script setup lang="ts">
+import { groupBreadcrumbs } from '~/utils/nav-active'
 import type { PageConfig } from '#api/types/page'
 
 const route = useRoute<'/pages/pages-[groupSlug]/[pageSlug]'>()
 const { portalConfig } = usePortalStore()
-const { setBreadcrumbs, setShowBreadcrumbs, setActivePageGroup } = useNavigationStore()
 const getPageImageSrc = providePageImageSrc('generic', route.params.pageSlug as string)
 
 const pageConfigFetch = await useFetch<PageConfig>(`/portal/api/pages/generic/${route.params.pageSlug}`, { watch: false })
 provide('page-config', pageConfigFetch.data)
 
-// The page also answers without its group or under another one: all these URLs point to its group URL
-const groupSlug = pageConfigFetch.data.value?.genericMetadata?.group?.slug
-const pagePath = `/pages${groupSlug ? `-${groupSlug}` : ''}/${route.params.pageSlug}`
+// The page answers under its former slugs and under any group: all these URLs redirect to its canonical path
+const pagePath = computed(() => {
+  const metadata = pageConfigFetch.data.value?.genericMetadata
+  return metadata && `/pages${metadata.group ? `-${metadata.group.slug}` : ''}/${metadata.slug}`
+})
 
-watch(() => pageConfigFetch.data.value, (pageConfig) => {
-  // Breadcrumbs with group if available, linking to its root page when defined
-  const group = pageConfig?.genericMetadata?.group
-  setBreadcrumbs([
-    ...(group?.title ? [{ title: group.title, to: group.rootPage ? `/pages/${group.rootPage}` : undefined }] : []),
+await useContentPageLocation(pageConfigFetch.data, () => pagePath.value, (pageConfig) => {
+  return [
+    ...groupBreadcrumbs(portalConfig.value.menu.children, pageConfig?.genericMetadata?.group, pageConfig?.genericMetadata?.slug),
     { title: pageConfig?.title || portalConfig.value.title }
-  ])
-  setShowBreadcrumbs(pageConfig?.showBreadcrumbs)
-  // Let the nav bar highlight the tab pointing at this group's root page
-  setActivePageGroup(group)
-}, { immediate: true })
+  ]
+})
 
 usePageSeo({
   title: () => pageConfigFetch.data.value?.title
@@ -46,13 +43,13 @@ usePageSeo({
     : portalConfig.value.title,
   description: () => pageConfigFetch.data.value?.description,
   ogImage: () => pageConfigFetch.data.value?.thumbnail ? getPageImageSrc(pageConfigFetch.data.value.thumbnail) : undefined,
-  canonicalPath: pagePath
+  canonicalPath: pagePath.value
 })
 
 useJsonLd(() => {
   const pageConfig = pageConfigFetch.data.value
   if (!pageConfig) return []
-  const url = useRequestURL().origin + pagePath
+  const url = useRequestURL().origin + pagePath.value
 
   return createWebPageSchema({
     id: url,

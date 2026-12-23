@@ -15,7 +15,8 @@ export default router
 
 router.get('', requireOperationScope('listGroups'), async (req, res) => {
   const session = reqSessionAuthenticated(req)
-  assertAccountRole(session, session.account, 'admin')
+  // a contributor picks a group in the page editor
+  assertAccountRole(session, session.account, ['admin', 'contrib'])
 
   const params = req.query as Record<string, string>
   const sort = findUtils.sort(params.sort || 'createdAt:-1')

@@ -84,6 +84,11 @@
             type="warning"
             variant="outlined"
           />
+          <page-edit-menu
+            v-if="pageMenus[portal._id]"
+            :menu="pageMenus[portal._id]!"
+            :page-title="page.config.title"
+          />
           <v-row class="my-0">
             <v-switch
               :model-value="isPublished(portal)"
@@ -164,6 +169,7 @@
 <script setup lang="ts">
 import type { Portal } from '#api/types/portal'
 import type { Page } from '#api/types/page'
+import type { PageMenu } from './page-edit-menu.vue'
 import { getAccountRole } from '@data-fair/lib-vue/session'
 import { getErrorMsg } from '@data-fair/lib-vue/ui-notif.js'
 
@@ -191,6 +197,11 @@ const portalRole = (portal: PartialPortal): string | null => {
 const standardPagesFetch = useFetch<{ results: Pick<Page, '_id' | 'type' | 'portals' | 'config' | 'title'>[] }>($apiPath + '/pages', {
   query: { type: 'home,contact,accessibility,terms-of-service,legal-notice,privacy-policy,cookie-policy,datasets,applications,reuses,event-catalog,news-catalog', select: '_id,type,portals,config.title,title', size: 10000 }
 })
+
+// where the page sits in the menus of its portals, or of those that still link to it, for the portals the user can edit
+const menusFetch = useFetch<{ results: PageMenu[] }>(() => page.value && ['generic', 'news', 'event'].includes(page.value.type) ? `${$apiPath}/pages/${page.value._id}/menus` : null)
+const pageMenus = computed(() => Object.fromEntries((menusFetch.data.value?.results ?? []).map(menu => [menu._id, menu])))
+watch([() => page.value?.portals, () => page.value?.requestedPortals], () => menusFetch.refresh())
 
 const warnings = computed(() => {
   const warnings = []

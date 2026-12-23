@@ -16,7 +16,7 @@
       <!-- no link in preview -->
       <card-overlay-link
         v-if="!preview"
-        :to="`/applications/${application.slug}${cardConfig.openInFullPage ? '/full' : ''}`"
+        :to="cardConfig.openInFullPage ? fullViewLink : `/applications/${application.slug}`"
         :label="application.title"
       />
 
@@ -162,7 +162,7 @@
             >
               <application-preview :application="application" />
               <action-btn
-                :to="`/applications/${application.slug}/full`"
+                :to="fullViewLink"
                 :action-style="cardConfig.actionsStyle"
                 :icon="mdiFullscreen"
                 :resource-title="application.title"
@@ -191,7 +191,7 @@
               block
             />
             <action-btn
-              :to="`/applications/${application.slug}/full`"
+              :to="fullViewLink"
               :action-style="cardConfig.actionsStyle"
               :icon="mdiFullscreen"
               :resource-title="application.title"
@@ -230,11 +230,13 @@ const { application, cardConfig } = defineProps<{
 
 const { dayjs } = useLocaleDayjs()
 const { portalConfig, preview } = usePortalStore()
+const { parentPageQuery } = useNavigationStore()
 const getPortalImageSrc = usePortalImageSrc()
 const { t } = useI18n()
 const hoverFx = useHoverConfig(() => cardConfig.hover)
 const thumbnail = computed(() => ({ show: true, location: 'center', crop: true, ...cardConfig.thumbnail }))
 const actionsLocation = computed(() => cardConfig.actionsLocation ?? 'bottom')
+const fullViewLink = computed(() => ({ path: `/applications/${application.slug}/full`, query: parentPageQuery.value }))
 const ownerDisplay = computed(() => cardConfig.ownerDisplay ?? 'avatar')
 
 const candidates = computed(() => applicationThumbnailCandidates(
