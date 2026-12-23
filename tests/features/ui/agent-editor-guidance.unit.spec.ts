@@ -223,7 +223,7 @@ test.describe('agent editor guidance', () => {
   test('pages list guidance points to the creation wizard', () => {
     // on the pages list the assistant knew nothing of the wizard and invented a « + » button,
     // a portal choice and a publish step in its first reply
-    expect(PAGES_LIST_GUIDANCE).toContain('« Créer une nouvelle page »')
+    expect(PAGES_LIST_GUIDANCE).toContain('« Créer une page »')
     expect(PAGES_LIST_GUIDANCE).toContain('wizard')
     expect(PAGES_LIST_GUIDANCE.length).toBeLessThanOrEqual(EVENT_DETAIL_MAX_CHARS)
   })

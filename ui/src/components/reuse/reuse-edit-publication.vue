@@ -1,6 +1,12 @@
 <template>
   <v-alert
-    v-if="!portals?.length"
+    v-if="portalsFetch.error.value"
+    :text="getErrorMsg(portalsFetch.error.value)"
+    color="error"
+    variant="outlined"
+  />
+  <v-alert
+    v-else-if="portals && !portals.length"
     :title="t('noPortal')"
     type="warning"
     variant="outlined"
@@ -15,7 +21,7 @@
       </v-btn>
     </template>
   </v-alert>
-  <template v-else-if="reuse">
+  <template v-else-if="portals && reuse">
     <v-table density="comfortable">
       <thead>
         <tr>
@@ -142,6 +148,7 @@
 
 <script setup lang="ts">
 import type { Portal } from '#api/types/portal'
+import { getErrorMsg } from '@data-fair/lib-vue/ui-notif.js'
 import { mdiOpenInNew } from '@mdi/js'
 
 const { t } = useI18n()
@@ -150,7 +157,7 @@ const session = useSessionAuthenticated()
 const { patchReuse, reuse } = useReuseStore()
 
 type PartialPortal = Pick<Portal, '_id' | 'title' | 'ingress' | 'owner' | 'staging'>
-const portalsFetch = useFetch<{ results: PartialPortal[] }>($apiPath + '/portals', { query: { select: '_id,title,ingress,owner', size: 10000 } })
+const portalsFetch = useFetch<{ results: PartialPortal[] }>($apiPath + '/portals', { query: { select: '_id,title,ingress,owner', size: 10000 }, notifError: false })
 const portals = computed(() => portalsFetch.data.value?.results)
 
 const hasDepartmentPortals = computed(() => {

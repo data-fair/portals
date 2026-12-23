@@ -21,6 +21,13 @@
       </v-col>
     </v-row>
 
+    <!-- List fetch failed -->
+    <df-layout-fetch-error
+      v-else-if="pagesFetch.error.value"
+      :error="pagesFetch.error.value"
+      :retry="pagesFetch.refresh"
+    />
+
     <!-- No pages, or none matching the filters -->
     <df-layout-empty-state
       v-else-if="!displayPages.length"
@@ -75,7 +82,7 @@
       event: Events
       news: News
       default: Other pages
-    createPage: Create a new page
+    createPage: Create a page
     noPagesCreated: You haven't created any page yet.
     noPagesDisplayed: No result matches your criteria.
     pagesDisplayed: No pages | {displayed}/{count} page displayed | {displayed}/{count} pages displayed
@@ -87,7 +94,7 @@
       event: Événements
       news: Actualités
       default: Autres pages
-    createPage: Créer une nouvelle page
+    createPage: Créer une page
     noPagesCreated: Vous n'avez pas encore créé de page.
     noPagesDisplayed: Aucun résultat ne correspond à vos critères.
     pagesDisplayed: Aucune page | {displayed}/{count} page affichée | {displayed}/{count} pages affichées
@@ -137,7 +144,7 @@ const pagesParams = computed(() => {
   if (showAll.value) params.showAll = 'true'
   return params
 })
-const pagesFetch = useFetch<PagesGetRes>($apiPath + '/pages', { query: pagesParams })
+const pagesFetch = useFetch<PagesGetRes>($apiPath + '/pages', { query: pagesParams, notifError: false })
 const facets = computed<PagesFacets>(() => pagesFetch.data.value?.facets ?? { types: {}, groups: {} })
 
 const displayPages = computed(() => {
@@ -174,7 +181,7 @@ const getPageGroupId = (page: Page) => {
 watch(
   [() => pagesFetch.data.value?.count, () => displayPages.value.length],
   ([count, displayed]) => {
-    setBreadcrumbs([{ text: t('pagesDisplayed', { count: count ?? 0, displayed }) }])
+    setBreadcrumbs([{ text: count === undefined ? t('pages') : t('pagesDisplayed', { count, displayed }) }])
   },
   { immediate: true }
 )

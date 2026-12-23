@@ -71,6 +71,13 @@
           </v-card>
         </v-slide-y-transition>
 
+        <v-alert
+          v-if="fontAssetsFetch.error.value"
+          :text="getErrorMsg(fontAssetsFetch.error.value)"
+          color="error"
+          variant="outlined"
+        />
+
         <!-- Font families grouped by name -->
         <v-card
           v-for="(variants, familyName) in fontsByFamily"
@@ -281,6 +288,7 @@
 
 <script setup lang="ts">
 import type { FontAsset } from '#api/types/font-asset'
+import { getErrorMsg } from '@data-fair/lib-vue/ui-notif.js'
 import { mdiDelete, mdiPencil, mdiPlus } from '@mdi/js'
 
 const { t, locale } = useI18n()
@@ -290,7 +298,7 @@ setBreadcrumbs([
   { text: t('fontAssets') }
 ])
 
-const fontAssetsFetch = useFetch<{ results: FontAsset[], count: number }>($apiPath + '/font-assets')
+const fontAssetsFetch = useFetch<{ results: FontAsset[], count: number }>($apiPath + '/font-assets', { notifError: false })
 
 // Group assets by font family name
 const fontsByFamily = computed(() => {

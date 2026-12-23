@@ -34,6 +34,14 @@
           {{ t('createNew') }}
         </v-btn>
 
+        <v-alert
+          v-if="draftReusesFetch.error.value"
+          :text="getErrorMsg(draftReusesFetch.error.value)"
+          class="mb-4"
+          color="error"
+          variant="outlined"
+        />
+
         <!-- List of drafts -->
         <template v-if="draftReuses.length">
           <v-card
@@ -216,7 +224,7 @@
 
         <!-- Empty state -->
         <div
-          v-else
+          v-else-if="draftReusesFetch.data.value && !draftReusesFetch.error.value"
           class="text-center text-medium-emphasis text-body-small py-6"
         >
           {{ t('noDrafts') }}
@@ -227,6 +235,14 @@
     <!-- Submissions -->
     <v-card :title="t('submittedSection')">
       <v-card-text>
+        <v-alert
+          v-if="submittedReusesFetch.error.value"
+          :text="getErrorMsg(submittedReusesFetch.error.value)"
+          class="mb-4"
+          color="error"
+          variant="outlined"
+        />
+
         <!-- List of submissions -->
         <template v-if="submittedReuses.length">
           <v-card
@@ -248,7 +264,7 @@
 
         <!-- Empty state -->
         <div
-          v-else
+          v-else-if="submittedReusesFetch.data.value && !submittedReusesFetch.error.value"
           class="text-center text-medium-emphasis text-body-small py-6"
         >
           {{ t('noSubmitted') }}
@@ -263,7 +279,7 @@
     cancel: Cancel
     confirmDeleteReuse: Do you really want to delete the reuse "{title}"? Deletion is permanent and data cannot be recovered.
     create: Create
-    createNew: Create a new reuse
+    createNew: Create a reuse
     createNewReuse: New reuse
     delete: Delete
     deletingReuse: Deleting reuse
@@ -305,7 +321,7 @@
     cancel: Annuler
     confirmDeleteReuse: Voulez-vous vraiment supprimer la réutilisation "{title}" ? La suppression est définitive et les données ne pourront pas être récupérées.
     create: Créer
-    createNew: Créer une nouvelle réutilisation
+    createNew: Créer une réutilisation
     createNewReuse: Nouvelle réutilisation
     delete: Supprimer
     deletingReuse: Suppression de la réutilisation
@@ -346,6 +362,7 @@
 
 <script setup lang="ts">
 import { renderMarkdown } from '@data-fair/portals-shared-markdown'
+import { getErrorMsg } from '@data-fair/lib-vue/ui-notif.js'
 import { mdiPageNext } from '@mdi/js'
 import type { Options as VjsfOptions } from '@koumoul/vjsf'
 import type { Reuse } from '#api/types/reuse/index'
@@ -354,14 +371,14 @@ const { t, locale } = useI18n()
 const { dayjs } = useLocaleDayjs()
 
 // Fetch draft reuses (owned by user)
-const draftReusesFetch = useFetch<{ results: Reuse[], count: number }>($apiPath + '/reuses?size=100')
+const draftReusesFetch = useFetch<{ results: Reuse[], count: number }>($apiPath + '/reuses?size=100', { notifError: false })
 const draftReuses = ref<Reuse[]>([])
 watch(() => draftReusesFetch.data.value?.results, (results) => {
   if (results) draftReuses.value = results
 }, { immediate: true })
 
 // Fetch submitted reuses (submitted by user)
-const submittedReusesFetch = useFetch<{ results: Reuse[], count: number }>($apiPath + '/reuses?isSubmitter=true&size=100')
+const submittedReusesFetch = useFetch<{ results: Reuse[], count: number }>($apiPath + '/reuses?isSubmitter=true&size=100', { notifError: false })
 const submittedReuses = computed<Reuse[]>(() => submittedReusesFetch.data.value?.results || [])
 
 const portalId = useStringSearchParam('portalId')

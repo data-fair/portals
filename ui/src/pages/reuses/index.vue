@@ -21,6 +21,13 @@
       </v-col>
     </v-row>
 
+    <!-- List fetch failed -->
+    <df-layout-fetch-error
+      v-else-if="reusesFetch.error.value"
+      :error="reusesFetch.error.value"
+      :retry="reusesFetch.refresh"
+    />
+
     <!-- No reuses, or none matching the filters -->
     <df-layout-empty-state
       v-else-if="!displayReuses.length"
@@ -63,15 +70,17 @@
 
 <i18n lang="yaml">
   en:
-    createReuse: Create a new reuse
+    createReuse: Create a reuse
     noReusesCreated: You haven't created any reuses yet.
     noReusesDisplayed: No results match the search criteria.
+    reuses: Reuses
     reusesDisplayed: No reuses | {displayed}/{count} reuse displayed | {displayed}/{count} reuses displayed
 
   fr:
-    createReuse: Créer une nouvelle réutilisation
+    createReuse: Créer une réutilisation
     noReusesCreated: Vous n'avez pas encore créé de réutilisation.
     noReusesDisplayed: Aucun résultat ne correspond aux critères de recherche.
+    reuses: Réutilisations
     reusesDisplayed: Aucune réutilisation | {displayed}/{count} réutilisation affichée | {displayed}/{count} réutilisations affichées
 
 </i18n>
@@ -99,7 +108,7 @@ const reusesParams = computed(() => {
   return params
 })
 
-const reusesFetch = useFetch<ReusesGetRes>($apiPath + '/reuses', { query: reusesParams })
+const reusesFetch = useFetch<ReusesGetRes>($apiPath + '/reuses', { query: reusesParams, notifError: false })
 const facets = computed<ReusesFacets>(() => reusesFetch.data.value?.facets ?? { portals: {}, requestedPortals: {} })
 const isFiltered = computed(() => !!search.value || portals.value.length > 0 || requestedPortals.value.length > 0)
 const displayReuses = computed(() => {
@@ -111,7 +120,7 @@ const displayReuses = computed(() => {
 watch(
   [() => reusesFetch.data.value?.count, () => displayReuses.value.length],
   ([count, displayed]) => {
-    setBreadcrumbs([{ text: t('reusesDisplayed', { count: count ?? 0, displayed }) }])
+    setBreadcrumbs([{ text: count === undefined ? t('reuses') : t('reusesDisplayed', { count, displayed }) }])
   },
   { immediate: true }
 )

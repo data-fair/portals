@@ -95,7 +95,7 @@
     cancel: Cancel
     create: Create
     save: Save
-    createNewGroup: Create a new group
+    createNewGroup: Create a group
     editGroup: Edit a group
     selectGroup: Select a group
     titleLabel: Group title
@@ -111,7 +111,7 @@
     cancel: Annuler
     create: Créer
     save: Enregistrer
-    createNewGroup: Créer un nouveau groupe
+    createNewGroup: Créer un groupe
     editGroup: Modifier un groupe
     selectGroup: Choisir un groupe
     titleLabel: Titre du groupe

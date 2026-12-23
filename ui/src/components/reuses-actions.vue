@@ -93,7 +93,7 @@
 
 <i18n lang="yaml">
   en:
-    createNewReuse: Create a new reuse
+    createNewReuse: Create a reuse
     showAllReuses: Show all reuses
     portal: Portal
     requestedPortals: Requested publications
@@ -101,7 +101,7 @@
     reuseSubmittedForValidation: A reuse has been submitted for validation
 
   fr:
-    createNewReuse: Créer une nouvelle réutilisation
+    createNewReuse: Créer une réutilisation
     showAllReuses: Voir toutes les réutilisations
     portal: Portail
     requestedPortals: Publications demandées

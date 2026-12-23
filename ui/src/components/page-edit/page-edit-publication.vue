@@ -1,6 +1,12 @@
 <template>
   <v-alert
-    v-if="!portals?.length"
+    v-if="portalsFetch.error.value"
+    :text="getErrorMsg(portalsFetch.error.value)"
+    color="error"
+    variant="outlined"
+  />
+  <v-alert
+    v-else-if="portals && !portals.length"
     :title="t('noPortal')"
     type="warning"
     variant="outlined"
@@ -15,7 +21,7 @@
       </v-btn>
     </template>
   </v-alert>
-  <template v-else-if="page">
+  <template v-else-if="portals && page">
     <v-alert
       v-if="warnings.length"
       :title="t('warning.title')"
@@ -159,6 +165,7 @@
 import type { Portal } from '#api/types/portal'
 import type { Page } from '#api/types/page'
 import { getAccountRole } from '@data-fair/lib-vue/session'
+import { getErrorMsg } from '@data-fair/lib-vue/ui-notif.js'
 
 const { t } = useI18n()
 const { departmentLabel } = useDisplayOwner()
@@ -166,7 +173,7 @@ const session = useSessionAuthenticated()
 const { patchPage, page, pageUrl } = usePageStore()
 
 type PartialPortal = Pick<Portal, '_id' | 'title' | 'ingress' | 'owner' | 'staging' | 'contributorDepartments'>
-const portalsFetch = useFetch<{ results: PartialPortal[] }>($apiPath + '/portals', { query: { select: '_id,title,ingress,owner,staging,contributorDepartments', size: 10000 } })
+const portalsFetch = useFetch<{ results: PartialPortal[] }>($apiPath + '/portals', { query: { select: '_id,title,ingress,owner,staging,contributorDepartments', size: 10000 }, notifError: false })
 const portals = computed(() => portalsFetch.data.value?.results)
 
 // A user who is contrib/admin in a department listed in contributorDepartments inherits that role on the portal.

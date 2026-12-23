@@ -21,6 +21,13 @@
       </v-col>
     </v-row>
 
+    <!-- List fetch failed -->
+    <df-layout-fetch-error
+      v-else-if="portalsFetch.error.value"
+      :error="portalsFetch.error.value"
+      :retry="portalsFetch.refresh"
+    />
+
     <!-- No portals, or none matching the search -->
     <df-layout-empty-state
       v-else-if="!displayPortals.length"
@@ -64,14 +71,16 @@
 <i18n lang="yaml">
   en:
     noPortalsCreated: You haven't created any portals yet.
-    createPortal: Create a new portal
+    createPortal: Create a portal
     noPortalsDisplayed: No results match the search criteria.
+    portals: Portals
     portalDisplayed: No portals | {displayed}/{count} portal displayed | {displayed}/{count} portals displayed
 
   fr:
     noPortalsCreated: Vous n'avez pas encore créé de portail.
-    createPortal: Créer un nouveau portail
+    createPortal: Créer un portail
     noPortalsDisplayed: Aucun résultat ne correspond aux critères de recherche.
+    portals: Portails
     portalDisplayed: Aucun portail | {displayed}/{count} portail affiché | {displayed}/{count} portails affichés
 
 </i18n>
@@ -109,7 +118,7 @@ const portalsParams = computed(() => {
   return params
 })
 
-const portalsFetch = useFetch<{ results: Portal[], count: number }>($apiPath + '/portals', { query: portalsParams })
+const portalsFetch = useFetch<{ results: Portal[], count: number }>($apiPath + '/portals', { query: portalsParams, notifError: false })
 
 const displayPortals = computed(() => {
   const portals = (portalsFetch.data.value?.results ?? [])
@@ -124,7 +133,7 @@ const displayPortals = computed(() => {
 watch(
   [() => portalsFetch.data.value?.count, () => displayPortals.value.length],
   ([count, displayed]) => {
-    setBreadcrumbs([{ text: t('portalDisplayed', { count: count ?? 0, displayed }) }])
+    setBreadcrumbs([{ text: count === undefined ? t('portals') : t('portalDisplayed', { count, displayed }) }])
   },
   { immediate: true }
 )
