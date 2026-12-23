@@ -97,20 +97,11 @@
       </template>
 
       <!-- Back to applications link -->
-      <v-row
-        v-if="applicationsCatalogExists"
-        class="my-4 justify-center"
-      >
-        <nav-link
-          :link="{
-            type: 'standard',
-            subtype: 'applications',
-            title: t('backToApplications'),
-            icon: { custom: mdiChevronLeft }
-          }"
-          :config="portalConfig.navLinksConfig"
-        />
-      </v-row>
+      <nav-return
+        :catalog-exists="applicationsCatalogExists"
+        :catalog-title="t('backToApplications')"
+        catalog="applications"
+      />
     </template>
   </layout-page>
 </template>
@@ -135,7 +126,6 @@ import type { Application, Dataset } from '#api/types/index.ts'
 import type { HeadingTag } from '#api/types/page-elements/index.ts'
 import type { LinkItem } from '#api/types/portal'
 import type { VBreadcrumbs } from 'vuetify/components'
-import { mdiChevronLeft } from '@mdi/js'
 import { withQuery } from 'ufo'
 
 type BreadcrumbItem = NonNullable<VBreadcrumbs['$props']['items']>[number]

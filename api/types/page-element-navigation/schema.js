@@ -1,4 +1,4 @@
-import { linkItemTitle, linkItemTitleFr } from '../common-links/schema.js'
+import { linkItemTitle, linkItemTitleFr, groupPagesProperties } from '../common-links/schema.js'
 
 export default {
   $id: 'https://github.com/data-fair/portals/page-element-navigation',
@@ -145,5 +145,33 @@ export default {
         mb: { $ref: 'https://github.com/data-fair/portals/page-elements-defs#/$defs/margin-bottom' }
       }
     },
+    'element-group-pages': {
+      type: 'object',
+      title: 'GroupPagesElement',
+      'x-i18n-title': {
+        en: 'Pages of a group',
+        fr: "Pages d'un groupe"
+      },
+      description: 'The pages of the group published on the portal, listed by themselves.',
+      'x-i18n-description': { fr: 'Les pages du groupe publiées sur le portail, listées automatiquement.' },
+      required: ['type', 'group'],
+      properties: {
+        type: { const: 'group-pages' },
+        uuid: { type: 'string', layout: 'none' },
+        ...structuredClone(groupPagesProperties),
+        display: {
+          type: 'string',
+          title: 'Display',
+          'x-i18n-title': { fr: 'Affichage' },
+          default: 'list',
+          oneOf: [
+            { const: 'list', title: 'List', 'x-i18n-title': { fr: 'Liste' } },
+            { const: 'cards', title: 'Cards', 'x-i18n-title': { fr: 'Vignettes' } }
+          ],
+          layout: { cols: { md: 6 } }
+        },
+        mb: { $ref: 'https://github.com/data-fair/portals/page-elements-defs#/$defs/margin-bottom' }
+      }
+    }
   }
 }

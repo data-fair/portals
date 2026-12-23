@@ -10,7 +10,7 @@ import mongo from '#mongo'
 import { duplicateImage, transferResourceImages } from '../images/service.ts'
 import { assertNbPagesLimit } from '../limits/service.ts'
 import { assertOwnerPortals } from '../portals/service.ts'
-import { traversePageElements, resolvePageAnchors } from './operations.ts'
+import { traversePageElements, resolvePageAnchors, nextPreviousSlugs, metadataSlug } from './operations.ts'
 
 const debug = debugModule('pages')
 
@@ -141,6 +141,16 @@ const throwSlugConflict = (err: any) => {
   }
 }
 
+// a slug taken by a page stops being the former slug of another one, so a former slug leads to one page only
+const releasePreviousSlug = async (page: Page) => {
+  const slug = metadataSlug(page.type, page.config)
+  if (!slug) return
+  await mongo.pages.updateMany(
+    { _id: { $ne: page._id }, 'owner.type': page.owner.type, 'owner.id': page.owner.id, type: page.type, previousSlugs: slug },
+    { $pull: { previousSlugs: slug } }
+  )
+}
+
 export const createPage = async (page: Page, sourcePageId?: string) => {
   debug('createPage', page)
   validateMetadata(page)
@@ -156,6 +166,7 @@ export const createPage = async (page: Page, sourcePageId?: string) => {
     throwSlugConflict(err)
     throw err
   }
+  await releasePreviousSlug(page)
   // as a PATCH of its portals: a standard page created on portals replaces the page of its type
   // there, instead of leaving two home pages that alternate
   const standardReplacements = (page.portals.length && standardPageTypes.includes(page.type))
@@ -239,10 +250,13 @@ export const patchPage = async (page: Page, patch: Partial<Page>, session: Sessi
     await transferResourceImages({ type: 'page', _id: page._id }, page.owner, patch.owner)
   }
 
-  const fullPatch = {
+  const fullPatch: Partial<Page> = {
     ...patch,
     updatedAt: new Date().toISOString()
   }
+  // the former slug keeps answering, with a redirection to the new one
+  const previousSlugs = patch.config && nextPreviousSlugs(page, patch.config)
+  if (previousSlugs) fullPatch.previousSlugs = previousSlugs
   const updatedPage = { ...page, ...fullPatch }
 
   try {
@@ -251,6 +265,8 @@ export const patchPage = async (page: Page, patch: Partial<Page>, session: Sessi
     throwSlugConflict(err)
     throw err
   }
+
+  if (previousSlugs) await releasePreviousSlug(updatedPage)
 
   // Send events
   const onlyDraftChanged = Object.keys(patch).length === 1 && patch.draftConfig

@@ -2,6 +2,7 @@ import type { VBreadcrumbs } from 'vuetify/components'
 import type { MenuItem } from '#api/types/portal/index.ts'
 import type { SimpleLinkItem, LinkItem } from '#api/types/common-links/index.ts'
 import { resolveMenuLink as resolveLink, isMenuItemActive } from '../utils/nav-active'
+import { nextOrigin, parentPageOf, type ResourceOrigin } from '../utils/resource-origin'
 import { annotateLinks as annotateHtmlLinks, linkRel as baseLinkRel } from '../../../shared/markdown/link-rel.ts'
 
 type BreadcrumbItem = BreadcrumbItems[number]
@@ -23,6 +24,9 @@ const createNavigationStore = (options: NavigationStoreOptions) => {
   const isIframe = options.isIframe
   const showBreadcrumbsOverride = ref<boolean | undefined>(undefined) // Store if page config overrides portal breadcrumb visibility
   const _activePageGroupRootPath = ref<string | undefined>(undefined) // Root-page path of the current page's group, used to light up its nav tab
+  const _activePageGroupId = ref<string | undefined>(undefined) // Group of the current page, lights up the tab of a « pages of a group » entry
+  // « Back to <origin> » of a resource page, set on the client only
+  const returnLink = ref<ResourceOrigin | undefined>(undefined)
 
   // Scrolled past the app bar threshold (mirrors layout-app-bar's
   // scroll-threshold). Drives the app bar transparency and the drawer offset.
@@ -129,13 +133,38 @@ const createNavigationStore = (options: NavigationStoreOptions) => {
   // Remove JSON-LD scripts on client-side navigation to prevent unsynced content
   if (import.meta.client) {
     const router = useRouter()
-    router.beforeEach(() => {
+    // the origin of a resource page lives in its history entry: vue-router keeps extra keys of history.state
+    const entryOrigin = (): ResourceOrigin | null | undefined => history.state?.resourceOrigin
+    const setEntryOrigin = (origin: ResourceOrigin | null) => history.replaceState({ ...history.state, resourceOrigin: origin }, '')
+    // only a new entry has no key: an entry reached by back/forward keeps the origin it got first
+    if (entryOrigin() === undefined) setEntryOrigin(null)
+    let left: { origin: ResourceOrigin | null, title?: string } = { origin: null }
+    router.beforeEach((to, from) => {
       document.querySelectorAll('script[type="application/ld+json"]').forEach(el => el.remove())
       // Reset the active group so a stale root page can't light up a tab on the next
       // route; group pages re-set it once their config is fetched.
       _activePageGroupRootPath.value = undefined
+      _activePageGroupId.value = undefined
+      // a page hiding its breadcrumb (home, 404) must not hide the next one's
+      if (to.path !== from.path) showBreadcrumbsOverride.value = undefined
+      // the page left is still rendered: its breadcrumb ends with its title
+      const last = _breadcrumbs.value.at(-1)
+      left = { origin: entryOrigin() ?? null, title: typeof last === 'object' ? last.title : last }
     })
+    router.afterEach((to, from, failure) => {
+      if (failure) return
+      if (entryOrigin() === undefined) setEntryOrigin(nextOrigin(to.fullPath, from.fullPath, left.origin, left.title))
+      // the first navigation is the hydration: the link waits for the mount
+      if (from.matched.length) returnLink.value = entryOrigin() ?? undefined
+    })
+    onMounted(() => { returnLink.value = entryOrigin() ?? undefined })
   }
+
+  // the content page to come back to, carried by the links to a full view: it survives a share or a new tab
+  const parentPageQuery = computed(() => {
+    const parentPage = parentPageOf(route.path, returnLink.value)
+    return parentPage ? { parentPage: parentPage.path } : {}
+  })
 
   const setBreadcrumbs = (breadcrumbInputs: (SimpleLinkItem | BreadcrumbItem)[]) => {
     const { $i18n } = useNuxtApp()
@@ -169,8 +198,9 @@ const createNavigationStore = (options: NavigationStoreOptions) => {
    * the tab pointing at the group's root page. Mirrors the breadcrumb, which derives
    * the parent from the page's real group rather than from URL string matching.
    */
-  const setActivePageGroup = (group?: { rootPage?: string }) => {
-    _activePageGroupRootPath.value = group?.rootPage ? `/pages/${group.rootPage}` : undefined
+  const setActivePageGroup = (group?: { _id?: string, rootPath?: string }) => {
+    _activePageGroupId.value = group?._id
+    _activePageGroupRootPath.value = group?.rootPath
   }
 
   /** Allow to override breadcrumb visibility per page */
@@ -233,6 +263,9 @@ const createNavigationStore = (options: NavigationStoreOptions) => {
     clearBreadcrumbs,
     setActivePageGroup,
     activePageGroupRootPath: _activePageGroupRootPath,
+    activePageGroupId: _activePageGroupId,
+    returnLink,
+    parentPageQuery,
     isMenuItemActive,
     isExternalLink,
     resolveLink,

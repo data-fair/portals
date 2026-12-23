@@ -53,6 +53,13 @@ export default {
     requestedPortals: {
       type: 'array',
       items: { type: 'string' }
+    },
+    previousSlugs: {
+      type: 'array',
+      title: 'Previous slugs',
+      description: 'Former slugs of the published page: the portal answers them with a permanent redirection to its current path.',
+      readOnly: true,
+      items: { type: 'string' }
     }
   }
 }
