@@ -51,12 +51,12 @@
 
 <i18n lang="yaml">
   en:
-    createNewPortal: Create a new portal
+    createNewPortal: Create a portal
     showAllPortals: Show all portals
     manageFontAssets: Manage fonts
 
   fr:
-    createNewPortal: Créer un nouveau portail
+    createNewPortal: Créer un portail
     showAllPortals: Voir tous les portails
     manageFontAssets: Gérer les polices de caractères
 

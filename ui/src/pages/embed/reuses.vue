@@ -279,7 +279,7 @@
     cancel: Cancel
     confirmDeleteReuse: Do you really want to delete the reuse "{title}"? Deletion is permanent and data cannot be recovered.
     create: Create
-    createNew: Create a new reuse
+    createNew: Create a reuse
     createNewReuse: New reuse
     delete: Delete
     deletingReuse: Deleting reuse
@@ -321,7 +321,7 @@
     cancel: Annuler
     confirmDeleteReuse: Voulez-vous vraiment supprimer la réutilisation "{title}" ? La suppression est définitive et les données ne pourront pas être récupérées.
     create: Créer
-    createNew: Créer une nouvelle réutilisation
+    createNew: Créer une réutilisation
     createNewReuse: Nouvelle réutilisation
     delete: Supprimer
     deletingReuse: Suppression de la réutilisation

@@ -25,18 +25,8 @@
     <df-layout-fetch-error
       v-else-if="portalsFetch.error.value"
       :error="portalsFetch.error.value"
-    >
-      <template #actions>
-        <v-btn
-          :prepend-icon="mdiRefresh"
-          color="primary"
-          variant="flat"
-          @click="portalsFetch.refresh()"
-        >
-          {{ t('retry') }}
-        </v-btn>
-      </template>
-    </df-layout-fetch-error>
+      :retry="portalsFetch.refresh"
+    />
 
     <!-- No portals, or none matching the search -->
     <df-layout-empty-state
@@ -80,17 +70,15 @@
 
 <i18n lang="yaml">
   en:
-    retry: Retry
     noPortalsCreated: You haven't created any portals yet.
-    createPortal: Create a new portal
+    createPortal: Create a portal
     noPortalsDisplayed: No results match the search criteria.
     portals: Portals
     portalDisplayed: No portals | {displayed}/{count} portal displayed | {displayed}/{count} portals displayed
 
   fr:
-    retry: Réessayer
     noPortalsCreated: Vous n'avez pas encore créé de portail.
-    createPortal: Créer un nouveau portail
+    createPortal: Créer un portail
     noPortalsDisplayed: Aucun résultat ne correspond aux critères de recherche.
     portals: Portails
     portalDisplayed: Aucun portail | {displayed}/{count} portail affiché | {displayed}/{count} portails affichés
@@ -99,7 +87,7 @@
 
 <script setup lang="ts">
 import type { Portal } from '#api/types/portal/index'
-import { mdiMonitorDashboard, mdiRefresh } from '@mdi/js'
+import { mdiMonitorDashboard } from '@mdi/js'
 
 const session = useSessionAuthenticated()
 const showAll = useBooleanSearchParam('showAll')

@@ -25,18 +25,8 @@
     <df-layout-fetch-error
       v-else-if="pagesFetch.error.value"
       :error="pagesFetch.error.value"
-    >
-      <template #actions>
-        <v-btn
-          :prepend-icon="mdiRefresh"
-          color="primary"
-          variant="flat"
-          @click="pagesFetch.refresh()"
-        >
-          {{ t('retry') }}
-        </v-btn>
-      </template>
-    </df-layout-fetch-error>
+      :retry="pagesFetch.refresh"
+    />
 
     <!-- No pages, or none matching the filters -->
     <df-layout-empty-state
@@ -86,27 +76,25 @@
 
 <i18n lang="yaml">
   en:
-    retry: Retry
     pages: Pages
     groupTitle:
       standard: Standard pages
       event: Events
       news: News
       default: Other pages
-    createPage: Create a new page
+    createPage: Create a page
     noPagesCreated: You haven't created any page yet.
     noPagesDisplayed: No result matches your criteria.
     pagesDisplayed: No pages | {displayed}/{count} page displayed | {displayed}/{count} pages displayed
 
   fr:
-    retry: Réessayer
     pages: Pages
     groupTitle:
       standard: Pages standard
       event: Événements
       news: Actualités
       default: Autres pages
-    createPage: Créer une nouvelle page
+    createPage: Créer une page
     noPagesCreated: Vous n'avez pas encore créé de page.
     noPagesDisplayed: Aucun résultat ne correspond à vos critères.
     pagesDisplayed: Aucune page | {displayed}/{count} page affichée | {displayed}/{count} pages affichées
@@ -114,7 +102,7 @@
 </i18n>
 
 <script setup lang="ts">
-import { mdiRefresh, mdiViewDashboardEdit } from '@mdi/js'
+import { mdiViewDashboardEdit } from '@mdi/js'
 import { useAgentState } from '@data-fair/lib-vue-agents'
 import { PAGES_LIST_GUIDANCE } from '~/utils/agent-editor-guidance'
 import type { Page } from '#api/types/page'

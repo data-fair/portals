@@ -183,7 +183,7 @@
 <i18n lang="yaml">
   en:
     cancel: Cancel
-    createNewPage: Create a new page
+    createNewPage: Create a page
     newPageTitle: New Page Title
     showAllPages: Show all pages
     deleteGroup: Delete a group
@@ -222,7 +222,7 @@
 
   fr:
     cancel: Annuler
-    createNewPage: Créer une nouvelle page
+    createNewPage: Créer une page
     newPageTitle: Titre de la nouvelle page
     showAllPages: Voir toutes les pages
     deleteGroup: Supprimer un groupe

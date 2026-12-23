@@ -75,7 +75,7 @@ test.describe('agent host state of the editors', () => {
 
   test('the pages list points to the creation wizard', async ({ page, goToWithAuth }) => {
     await goToWithAuth('/portals-manager/pages', 'test_portals_admin')
-    await expect.poll(async () => (await readAgentState(page)).pages ?? '', { timeout: 30_000 }).toContain('« Créer une nouvelle page »')
+    await expect.poll(async () => (await readAgentState(page)).pages ?? '', { timeout: 30_000 }).toContain('« Créer une page »')
   })
 
   test('the page editor reports a draft save the API refused', async ({ page, goToWithAuth }) => {
