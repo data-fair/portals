@@ -13,6 +13,7 @@ const othersMatch = (filters: Record<string, any>, own?: string) => {
   return Object.keys($match).length ? [{ $match }] : []
 }
 
+// read by the dashboard of data-fair (facets.requestedPortals with size=0): changing it needs a coordinated release
 export const pageFacets = (query: Record<string, any>, showAll: boolean, allFilters: Record<string, any> = {}) => {
   // the text search narrows every facet, and mongo accepts $text only in the first stage
   const { $text, ...filters } = allFilters
